@@ -26,6 +26,16 @@ WEB="odoo-$ENV"
 DB_SERVICE="odoo-db-$ENV"
 ADDONS_PATH=/mnt/extra-addons,/usr/lib/python3/dist-packages/odoo/addons
 
+# Die Odoo-Version kommt aus Git (.env.example), nicht aus der .env auf dem Server.
+# Exportiert hat sie Vorrang vor der .env, die docker compose sonst liest.
+ODOO_VERSION="$(sed -n 's/^ODOO_VERSION=//p' .env.example | tr -d '\r')"
+if [ -z "$ODOO_VERSION" ]; then
+    echo "ODOO_VERSION fehlt in .env.example" >&2
+    exit 2
+fi
+export ODOO_VERSION
+echo "== Odoo-Version laut Git: $ODOO_VERSION"
+
 compose() {
     docker compose --profile "$ENV" "$@"
 }

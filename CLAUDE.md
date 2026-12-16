@@ -6,7 +6,7 @@
 
 ## 2. Technische Infrastruktur & Versionierung
 - Plattform: Odoo Community Edition (Docker auf Hostinger VPS sowie lokaler Docker Dev-Container).
-- Version: Gesteuert über `.env` (`ODOO_VERSION=20.0`).
+- Version: Gesteuert über `.env.example` in Git (`ODOO_VERSION=20.0`); `ops/deploy.sh` nimmt sie von dort, eine `.env` auf dem Server kann sie nicht überschreiben.
 - Environments auf dem VPS:
   - **PROD:** `odoo.ebike-haus.de` (Deploy aus `main`-Branch)
   - **DEV:** `odoo-dev.ebike-haus.de` (Deploy aus `dev`-Branch)

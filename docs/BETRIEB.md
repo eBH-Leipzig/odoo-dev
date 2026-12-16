@@ -37,7 +37,7 @@ und neu pushen, oder die Sicherung `vor-deploy` zurückspielen.
 
 ## Odoo-Versionswechsel (z. B. 19 → 20)
 
-Die Version steht in `ODOO_VERSION` (`.env.example`, `Dockerfile.dev`, `docker-compose.yml`)
+Die Version steht in `ODOO_VERSION` in `.env.example` (maßgeblich, `deploy.sh` exportiert sie; eine Server-`.env` zählt nicht), außerdem als Vorgabe in `Dockerfile.dev` und `docker-compose.yml`
 und im Test-Image in `deploy.yml`. Odoo Community kann eine Datenbank nicht selbst auf die
 nächste Hauptversion heben (Upgrade-Dienst nur Enterprise, OpenUpgrade kommt erst Monate später).
 `ops/deploy.sh` vergleicht deshalb die Hauptversion der Datenbank mit der des Images:

@@ -82,5 +82,5 @@ leer neu anlegen und nach [`EINRICHTUNG.md`](EINRICHTUNG.md) neu einrichten (Ein
 | [MODUL] | Version | `ODOO_VERSION=20.0` in `.env.example`, `Dockerfile.dev`, `docker-compose.yml`; Test-Image `odoo:20.0` in `deploy.yml`; Doku/Agent-Regeln auf 20.0 |
 | [MODUL] | `ebh_base` 20.0.1.0.0 | nur Versionsnummer, Funktion unverändert |
 | [MODUL] | `ebh_mail` 20.0.1.0.0 | Rechte von `ir.model.access.csv` auf das neue Odoo-20-Format `security/ir.access.csv`; `set_param`/`get_param` → `set_str`/`get_str`. Getestet gegen Odoo-20-Core: 15 Tests grün (ebh_base 6, ebh_mail 9), black/flake8 sauber |
-| [MODUL] | `ops/deploy.sh` | erkennt einen Wechsel der Hauptversion: DEV → Sicherung `vor-wechsel-odoo19`, Datenbank und Dateiablage neu, `-i base`; PROD → Abbruch ohne Änderung (siehe [`BETRIEB.md`](BETRIEB.md)) |
+| [MODUL] | `ops/deploy.sh` | nimmt `ODOO_VERSION` aus `.env.example` (die `.env` auf dem Server stand noch auf 19.0 und hätte das Image auf 19 gehalten); erkennt einen Wechsel der Hauptversion: DEV → Sicherung `vor-wechsel-odoo19`, Datenbank und Dateiablage neu, `-i base`; PROD → Abbruch ohne Änderung (siehe [`BETRIEB.md`](BETRIEB.md)) |
 | [SERVER] | PROD auf Odoo 20 | offen, Sache des Programmierers (PROD ist noch leer, daher wie DEV neu anlegen) |
