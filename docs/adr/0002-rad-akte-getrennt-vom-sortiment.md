@@ -23,7 +23,9 @@ Werkstatt, Leasing und Versicherung brauchen für beide Arten dieselbe Akte (Kun
 1. **Eigenes Modell `ebh.fahrrad`** für alle Räder beim Kunden, mit Chatter (Änderungen protokolliert).
 2. **Beim Verkauf wird kopiert, nicht verknüpft:** Wird ein Artikel aus einer Kategorie mit „Fahrräder: Rad-Akte beim Verkauf anlegen“ (`product.category.ebh_fahrrad`, gilt für Unterkategorien) mit Seriennummer an einen Kunden geliefert (Lieferung oder Kasse), legt Odoo die Akte an. Kopiert werden Marke/Modell (über das Modell, das auf den Verkaufsartikel zeigt; sonst Artikelname als Bezeichnung), EBH-Nummer (= Seriennummer) und Rahmennummer (= „Interne Referenz“ der Seriennummer). Der Verweis auf Seriennummer, Artikel und Lieferung bleibt nur als Herkunft („bei uns gekauft“). Danach hängt die Akte nicht mehr am Sortiment.
 3. **Modellkatalog getrennt vom Sortiment:** `ebh.fahrrad.marke` (nur bewusst anlegen, nur Verkauf-Admins; keine Schnellanlage beim Tippen) und `ebh.fahrrad.modell` mit optionalem Verkaufsartikel, passenden Ersatzteilen und Notizen/Diagnosen. Jede Marke bekommt automatisch das Platzhalter-Modell „unbekannt“.
-4. **Rahmennummer** wird normalisiert (Großbuchstaben, ohne Leer-/Trennzeichen) und ist unter aktiven Rädern eindeutig. Besitzerwechsel = Kunde an der vorhandenen Akte ändern.
+4. **Rahmennummer** wird gespeichert, wie sie eingegeben wurde (Hersteller schreiben sie unterschiedlich, gesucht wird nach dem Original; Vorgabe Wolfgang 17.12.2026). Nur zum Vergleichen und Suchen gibt es eine zweite, intern normalisierte Fassung (Großbuchstaben, ohne Leer-/Trennzeichen). Darüber ist die Rahmennummer unter aktiven Rädern eindeutig. Besitzerwechsel = Kunde an der vorhandenen Akte ändern.
+5. **Weitere Nummer** als freies Feld (BikeID, Seriennummer des Herstellers o. ä.), durchsuchbar.
+6. **Leasing beim Verkauf:** Geht der Verkaufsauftrag an eine Leasinggesellschaft (Stichwort „Leasinggesellschaft“ am Kunden oder Rechnungsempfänger), wird sie an der Akte eingetragen; Kunde der Akte ist die Lieferadresse (der Fahrer). Servicepaket, Vertrag und Versicherung kommen mit dem Leasing-Baustein.
 
 ## Folgen
 

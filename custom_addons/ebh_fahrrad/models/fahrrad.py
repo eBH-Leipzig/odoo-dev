@@ -7,7 +7,11 @@ from odoo.exceptions import ValidationError
 
 
 def rahmennummer_normalisieren(wert):
-    """Großbuchstaben, ohne Leer- und Trennzeichen – so vergleichen wir."""
+    """Nur zum Vergleichen und Suchen: Großbuchstaben, ohne Leer-/Trennzeichen.
+
+    Gespeichert und angezeigt wird die Rahmennummer so, wie sie eingegeben
+    wurde (Hersteller schreiben sie unterschiedlich).
+    """
     if not wert:
         return False
     return re.sub(r"[\s\-_./]", "", wert).upper() or False
@@ -28,6 +32,8 @@ class EbhFahrrad(models.Model):
     _order = "create_date desc, id desc"
     _rec_names_search = [
         "rahmennummer",
+        "rahmennummer_vergleich",
+        "zusatznummer",
         "ebh_nummer",
         "bezeichnung",
         "modell_id.name",
@@ -62,7 +68,26 @@ class EbhFahrrad(models.Model):
     baujahr = fields.Char(string="Baujahr")
 
     # Identifikation
-    rahmennummer = fields.Char(string="Rahmennummer", tracking=True, index=True)
+    rahmennummer = fields.Char(
+        string="Rahmennummer",
+        tracking=True,
+        index=True,
+        help="So eintragen, wie sie am Rahmen steht.",
+    )
+    rahmennummer_vergleich = fields.Char(
+        string="Rahmennummer (zum Suchen)",
+        compute="_compute_rahmennummer_vergleich",
+        store=True,
+        index=True,
+        help="Ohne Leer- und Trennzeichen, Großbuchstaben. Findet die Nummer "
+        "auch, wenn sie anders getippt wird.",
+    )
+    zusatznummer = fields.Char(
+        string="Weitere Nummer",
+        tracking=True,
+        index=True,
+        help="BikeID, Seriennummer des Herstellers, Akkunummer o. ä.",
+    )
     ebh_nummer = fields.Char(
         string="EBH-Nummer",
         readonly=True,
@@ -105,6 +130,11 @@ class EbhFahrrad(models.Model):
     versicherung_nummer = fields.Char(string="Versicherungsnummer", tracking=True)
 
     notiz = fields.Html(string="Notizen")
+
+    @api.depends("rahmennummer")
+    def _compute_rahmennummer_vergleich(self):
+        for rad in self:
+            rad.rahmennummer_vergleich = rahmennummer_normalisieren(rad.rahmennummer)
 
     @api.depends("lot_id")
     def _compute_von_uns(self):
@@ -151,11 +181,14 @@ class EbhFahrrad(models.Model):
                     )
                 )
 
-    @api.constrains("rahmennummer", "active")
+    @api.constrains("rahmennummer_vergleich", "active")
     def _check_rahmennummer_eindeutig(self):
-        for rad in self.filtered(lambda r: r.rahmennummer and r.active):
+        for rad in self.filtered(lambda r: r.rahmennummer_vergleich and r.active):
             doppelt = self.search(
-                [("id", "!=", rad.id), ("rahmennummer", "=", rad.rahmennummer)],
+                [
+                    ("id", "!=", rad.id),
+                    ("rahmennummer_vergleich", "=", rad.rahmennummer_vergleich),
+                ],
                 limit=1,
             )
             if doppelt:
@@ -172,8 +205,9 @@ class EbhFahrrad(models.Model):
 
     @api.model
     def _werte_vorbereiten(self, vals):
-        if "rahmennummer" in vals:
-            vals["rahmennummer"] = rahmennummer_normalisieren(vals["rahmennummer"])
+        for feld in ("rahmennummer", "zusatznummer"):
+            if isinstance(vals.get(feld), str):
+                vals[feld] = vals[feld].strip() or False
         if vals.get("modell_id") and not vals.get("marke_id"):
             modell = self.env["ebh.fahrrad.modell"].browse(vals["modell_id"])
             vals["marke_id"] = modell.marke_id.id
@@ -205,6 +239,7 @@ class EbhFahrrad(models.Model):
             [("product_tmpl_id", "=", product.product_tmpl_id.id)], limit=1
         )
         datum = picking.date_done if picking and picking.date_done else False
+        leasing = self._ebh_leasing_aus_verkauf(picking)
         return self.create(
             {
                 "partner_id": partner.id,
@@ -218,8 +253,25 @@ class EbhFahrrad(models.Model):
                 "lot_id": lot.id,
                 "product_id": product.id,
                 "verkauf_picking_id": picking.id if picking else False,
+                "leasing_partner_id": leasing.id,
                 "kaufdatum": (
                     fields.Date.context_today(self, timestamp=datum) if datum else False
                 ),
             }
         )
+
+    @api.model
+    def _ebh_leasing_aus_verkauf(self, picking):
+        """Leasinggesellschaft, wenn der Verkauf an eine ging.
+
+        Erkannt am Stichwort „Leasinggesellschaft“ beim Rechnungsempfänger oder
+        Kunden des Verkaufsauftrags. Servicepaket und Vertrag bleiben leer.
+        """
+        auftrag = picking.sale_id if picking else False
+        if not auftrag:
+            return self.env["res.partner"]
+        for partner in (auftrag.partner_invoice_id, auftrag.partner_id):
+            firma = partner.commercial_partner_id
+            if "Leasinggesellschaft" in firma.category_id.mapped("name"):
+                return firma
+        return self.env["res.partner"]

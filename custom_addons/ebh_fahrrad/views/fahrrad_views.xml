@@ -10,6 +10,7 @@
                 <field name="modell_id" />
                 <field name="bezeichnung" optional="show" />
                 <field name="rahmennummer" />
+                <field name="zusatznummer" optional="show" />
                 <field name="ebh_nummer" optional="show" />
                 <field name="von_uns" optional="show" />
                 <field name="leasing_partner_id" optional="show" />
@@ -58,6 +59,7 @@
                         </group>
                         <group string="Nummern">
                             <field name="rahmennummer" />
+                            <field name="zusatznummer" placeholder="BikeID, Seriennr. …" />
                             <field name="ebh_nummer" invisible="not ebh_nummer" />
                             <field name="kaufdatum" />
                             <field name="von_uns" invisible="1" />
@@ -108,7 +110,11 @@
         <field name="model">ebh.fahrrad</field>
         <field name="arch" type="xml">
             <search>
-                <field name="rahmennummer" />
+                <field
+                    name="rahmennummer"
+                    filter_domain="['|', '|', ('rahmennummer', 'ilike', self), ('rahmennummer_vergleich', 'ilike', self), ('zusatznummer', 'ilike', self)]"
+                />
+                <field name="zusatznummer" />
                 <field name="partner_id" />
                 <field name="marke_id" />
                 <field name="modell_id" />

@@ -40,5 +40,6 @@ API
 Versionen
 =========
 
+* 20.0.1.1.0 – Rahmennummer wie eingegeben (Vergleich/Suche ohne Leer- und Trennzeichen), Feld „Weitere Nummer“, Leasinggesellschaft beim Verkauf automatisch.
 * 20.0.1.0.1 – Kaufdatum in Ortszeit (nicht UTC).
 * 20.0.1.0.0 – erste Version.

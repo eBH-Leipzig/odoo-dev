@@ -101,9 +101,11 @@ class TestFahrrad(TransactionCase):
             }
         )
         self.assertEqual(rad.marke_id, self.marke)
-        self.assertEqual(rad.rahmennummer, "AB1234")
+        # Rahmennummer bleibt wie eingegeben, nur äußere Leerzeichen weg
+        self.assertEqual(rad.rahmennummer, "ab-12 34")
+        self.assertEqual(rad.rahmennummer_vergleich, "AB1234")
         self.assertFalse(rad.von_uns)
-        self.assertEqual(rad.display_name, "TestMarke Vitalo Klapprad · AB1234")
+        self.assertEqual(rad.display_name, "TestMarke Vitalo Klapprad · ab-12 34")
         self.assertEqual(self.kunde.ebh_fahrrad_count, 1)
 
     def test_rahmennummer_doppelt_verboten(self):
@@ -139,7 +141,7 @@ class TestFahrrad(TransactionCase):
         self.assertEqual(rad.modell_id, self.modell)
         self.assertEqual(rad.marke_id, self.marke)
         self.assertEqual(rad.ebh_nummer, "EBH-9001")
-        self.assertEqual(rad.rahmennummer, "WTU12345")
+        self.assertEqual(rad.rahmennummer, "WTU 123 45")
         self.assertEqual(rad.verkauf_picking_id, picking)
         self.assertTrue(rad.von_uns)
         self.assertEqual(
@@ -192,3 +194,58 @@ class TestFahrrad(TransactionCase):
         )
         self._liefern(self.rad_artikel, lot2, False)
         self.assertFalse(self.env["ebh.fahrrad"].search([("lot_id", "=", lot2.id)]))
+
+    def test_suche_ueber_nummern(self):
+        rad = self.env["ebh.fahrrad"].create(
+            {
+                "partner_id": self.kunde.id,
+                "rahmennummer": "WAW 2024-77",
+                "zusatznummer": "BikeID 555-ABC",
+            }
+        )
+        suche = self.env["ebh.fahrrad"].name_search
+        self.assertIn(rad.id, [r[0] for r in suche("WAW 2024")])
+        self.assertIn(rad.id, [r[0] for r in suche("WAW202477")])
+        self.assertIn(rad.id, [r[0] for r in suche("555-ABC")])
+
+    def test_verkauf_an_leasinggesellschaft(self):
+        tag = self.env["res.partner.category"].search(
+            [("name", "=", "Leasinggesellschaft")], limit=1
+        ) or self.env["res.partner.category"].create({"name": "Leasinggesellschaft"})
+        leasing = self.env["res.partner"].create(
+            {"name": "Test Leasing GmbH", "is_company": True, "category_id": tag.ids}
+        )
+        lot = self.env["stock.lot"].create(
+            {"name": "EBH-9010", "product_id": self.rad_artikel.id}
+        )
+        self.env["stock.quant"]._update_available_quantity(
+            self.rad_artikel, self.warehouse.lot_stock_id, 1, lot_id=lot
+        )
+        auftrag = self.env["sale.order"].create(
+            {
+                "partner_id": leasing.id,
+                "partner_shipping_id": self.kunde.id,
+                "order_line": [
+                    (0, 0, {"product_id": self.rad_artikel.id, "product_uom_qty": 1})
+                ],
+            }
+        )
+        auftrag.action_confirm()
+        picking = auftrag.picking_ids
+        picking.action_assign()
+        picking.move_line_ids.lot_id = lot
+        picking.move_ids.picked = True
+        picking._action_done()
+        rad = self.env["ebh.fahrrad"].search([("lot_id", "=", lot.id)])
+        # Fahrer (Lieferadresse) ist der Kunde, Leasinggesellschaft wird gesetzt
+        self.assertEqual(rad.partner_id, self.kunde)
+        self.assertEqual(rad.leasing_partner_id, leasing)
+        self.assertFalse(rad.leasing_paket)
+
+    def test_normaler_verkauf_ohne_leasing(self):
+        lot = self.env["stock.lot"].create(
+            {"name": "EBH-9011", "product_id": self.rad_artikel.id}
+        )
+        self._liefern(self.rad_artikel, lot, self.kunde)
+        rad = self.env["ebh.fahrrad"].search([("lot_id", "=", lot.id)])
+        self.assertFalse(rad.leasing_partner_id)
