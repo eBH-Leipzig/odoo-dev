@@ -1,6 +1,6 @@
 # eBike-Haus Leipzig (eBH) - Odoo WaWi Development
 
-Entwicklungsumgebung und Custom-Module für das Warenwirtschafts- und Kassensystem des eBike-Haus Leipzig auf Basis von Odoo 19 Community Edition.
+Entwicklungsumgebung und Custom-Module für das Warenwirtschafts- und Kassensystem des eBike-Haus Leipzig auf Basis von Odoo 20 Community Edition.
 
 ## 🚀 Schnellstart & Lokale Entwicklung
 

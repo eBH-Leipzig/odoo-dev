@@ -64,11 +64,11 @@ def _configure_alias_domain(env):
 
     # Set ir.config_parameter keys for backward compatibility
     config_params = env["ir.config_parameter"].sudo()
-    config_params.set_param("mail.catchall.domain", alias_domain_name)
-    config_params.set_param("mail.catchall.alias", catchall_alias)
-    config_params.set_param("mail.bounce.alias", bounce_alias)
-    config_params.set_param("mail.default.from", default_from)
-    config_params.set_param("mail.partner.alias", partner_alias)
+    config_params.set_str("mail.catchall.domain", alias_domain_name)
+    config_params.set_str("mail.catchall.alias", catchall_alias)
+    config_params.set_str("mail.bounce.alias", bounce_alias)
+    config_params.set_str("mail.default.from", default_from)
+    config_params.set_str("mail.partner.alias", partner_alias)
     _logger.info(
         "Configured alias domain '%s' "
         "(catchall: %s, bounce: %s, default_from: %s, partner: %s)",

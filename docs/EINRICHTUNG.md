@@ -1,8 +1,8 @@
-# Einrichtungs-Checkliste Odoo 19 (eBike-Haus)
+# Einrichtungs-Checkliste Odoo 20 (eBike-Haus)
 
 Wird in **DEV** (`odoo-dev.ebike-haus.de`) und später in **PROD** (`odoo.ebike-haus.de`)
 gleich abgearbeitet. Neue Einrichtungspunkte kommen hierher, nicht in Code.
-Grundlage: Dokument „Odoo-Neuaufbau auf Odoo 19: Bestand und Reihenfolge“ (23.10.2026).
+Grundlage: Dokument „Odoo-Neuaufbau auf Odoo 19: Bestand und Reihenfolge“ (23.10.2026), seit 16.12.2026 auf Odoo 20.
 Jede Ausführung wird in [`AENDERUNGSPROTOKOLL.md`](AENDERUNGSPROTOKOLL.md) eingetragen.
 
 Grundsatz: Standard vor Code. 1 Standard → 2 Einstellung/Recht → 3 Standard-Werkzeug

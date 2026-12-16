@@ -27,6 +27,7 @@ Kontenrahmen.
 Versionen
 =========
 
+* 20.0.1.0.0 – Umstellung auf Odoo 20 (Funktion unverändert).
 * 19.0.1.1.0 – Firmendaten und automatisches Laden von SKR04 entfernt.
 * 19.0.1.0.2 – Lager-Daten entfernt.
 * 19.0.1.0.1 – Kontenrahmen SKR04 statt SKR03.

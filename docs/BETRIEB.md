@@ -35,6 +35,24 @@ Das Odoo-Basis-Image wird beim Deploy nicht neu gezogen; Odoo-Updates sind ein e
 Schlägt `-u` fehl, bleibt Odoo gestoppt. Dann Log in GitHub Actions lesen, Fehler beheben
 und neu pushen, oder die Sicherung `vor-deploy` zurückspielen.
 
+## Odoo-Versionswechsel (z. B. 19 → 20)
+
+Die Version steht in `ODOO_VERSION` (`.env.example`, `Dockerfile.dev`, `docker-compose.yml`)
+und im Test-Image in `deploy.yml`. Odoo Community kann eine Datenbank nicht selbst auf die
+nächste Hauptversion heben (Upgrade-Dienst nur Enterprise, OpenUpgrade kommt erst Monate später).
+`ops/deploy.sh` vergleicht deshalb die Hauptversion der Datenbank mit der des Images:
+
+- **DEV:** Sicherung `vor-wechsel-odoo<alt>` (DB + Dateiablage), dann `dev_db` und die
+  Dateiablage leeren und neu mit `-i base` anlegen. Die Einrichtung wird danach nach
+  [`EINRICHTUNG.md`](EINRICHTUNG.md) neu gemacht. Die Sicherung fällt wie alle nach 7 Tagen weg.
+- **PROD:** Abbruch vor jeder Änderung, Odoo läuft weiter. Wechsel nur von Hand: solange PROD
+  leer ist, wie DEV (sichern, neu anlegen, nach Checkliste einrichten); mit echten Daten über
+  OpenUpgrade in einer Kopie testen.
+
+Eigene Module beim Wechsel mitziehen: Manifest-Version auf die neue Hauptversion, Tests
+gegen den neuen Core laufen lassen. Odoo 20 hat u. a. `ir.model.access` durch `ir.access`
+(Datei `security/ir.access.csv`) und `get_param`/`set_param` durch `get_str`/`set_str` usw. ersetzt.
+
 ## Backup
 
 `bash ops/backup.sh dev|prod [kennung]` schreibt nach `/docker/backups/<env>/`:

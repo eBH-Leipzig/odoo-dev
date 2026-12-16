@@ -6,7 +6,7 @@ Das System dient als Warenwirtschaft (WaWi), Kasse (POS), Werkstattverwaltung un
 
 ## 2. Technische Umgebung & Stack
 - **System:** Odoo Community Edition (Laufend in Docker auf Hostinger VPS sowie lokaler Docker Dev-Container)
-- **Version:** Definiert in `.env` (`ODOO_VERSION=19.0`)
+- **Version:** Definiert in `.env` (`ODOO_VERSION=20.0`)
 - **Datenbank:** PostgreSQL 16
 - **Lokale Dev-Umgebung (`docker-compose.yml`, `Dockerfile.dev`):**
   - Dev-Container mit vorinstallierten Tools: `debugpy`, `ipdb`, `pylint-odoo`, `flake8`, `black`, `coverage`, `pytest`.
@@ -23,7 +23,7 @@ Das System dient als Warenwirtschaft (WaWi), Kasse (POS), Werkstattverwaltung un
 - **Was tun, wenn `odoo_core/` fehlt oder leer ist?**
   Falls der Ordner nicht existiert oder leer ist, lade den Odoo Core automatisch herunter mit:
   ```bash
-  git clone --depth 1 -b 19.0 https://github.com/odoo/odoo.git odoo_core
+  git clone --depth 1 -b 20.0 https://github.com/odoo/odoo.git odoo_core
   ```
 
 ## 4. Strenge Entwicklungsregeln für Odoo
@@ -35,10 +35,10 @@ Das System dient als Warenwirtschaft (WaWi), Kasse (POS), Werkstattverwaltung un
    - Keine veralteten `attrs="..."`-Attribute in XML! Nutze direkte Attribute wie `invisible="not is_ebike"`, `readonly="state == 'done'"` oder `required="is_ebike"`.
 4. **Vollständige Modulstruktur bereitstellen:**
    Jedes neue Modul benötigt:
-   - `__manifest__.py` (mit korrekten `depends`, `license: LGPL-3`, `version: 19.0.1.0.0`)
+   - `__manifest__.py` (mit korrekten `depends`, `license: LGPL-3`, `version: 20.0.1.0.0`)
    - `__init__.py` (rekursiv in Unterordnern)
    - `models/` und `views/`
-   - `security/ir.model.access.csv` (falls neue Modelle angelegt werden!)
+   - `security/ir.access.csv` (falls neue Modelle angelegt werden! Format ab Odoo 20 siehe CLAUDE.md)
    - `tests/` mit automatisierten Unit-Tests (Zero-Bug-Policy)
 5. **Odoo Mail Engine & Notification Safety (`mail.thread`):**
    - Beim Verknüpfen weitergeleiteter E-Mails oder externer Nachrichten im Chatter (`mail.thread`) niemals externe Kunden-Partner-IDs in `message_dict['partner_ids']` übergeben: Odoo interpretiert diese als externe Empfänger und versendet ungewollte ausgehende Benachrichtigungen.

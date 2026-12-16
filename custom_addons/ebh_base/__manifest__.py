@@ -3,7 +3,7 @@
 {
     "name": "eBH Basis-Einrichtung",
     "summary": "Basis-Apps und Einrichtungs-Prüfung für das eBike-Haus Leipzig",
-    "version": "19.0.1.1.0",
+    "version": "20.0.1.0.0",
     "category": "Hidden/Tools",
     "author": "eBike-Haus.de GmbH",
     "website": "https://ebike-haus.de",

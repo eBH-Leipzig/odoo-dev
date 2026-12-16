@@ -100,11 +100,11 @@ class TestEbhMail(TransactionCase):
         self.assertEqual(alias_domain.default_from, "support")
 
         params = self.env["ir.config_parameter"].sudo()
-        self.assertEqual(params.get_param("mail.catchall.domain"), "test.ebike-haus.de")
-        self.assertEqual(params.get_param("mail.catchall.alias"), "support")
-        self.assertEqual(params.get_param("mail.bounce.alias"), "mail-bounce")
-        self.assertEqual(params.get_param("mail.default.from"), "support")
-        self.assertEqual(params.get_param("mail.partner.alias"), "partner")
+        self.assertEqual(params.get_str("mail.catchall.domain"), "test.ebike-haus.de")
+        self.assertEqual(params.get_str("mail.catchall.alias"), "support")
+        self.assertEqual(params.get_str("mail.bounce.alias"), "mail-bounce")
+        self.assertEqual(params.get_str("mail.default.from"), "support")
+        self.assertEqual(params.get_str("mail.partner.alias"), "partner")
 
         # 4. Partner alias
         partner_alias = self.env["mail.alias"].search(

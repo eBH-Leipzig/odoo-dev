@@ -6,7 +6,7 @@
 
 ## 2. Technische Infrastruktur & Versionierung
 - Plattform: Odoo Community Edition (Docker auf Hostinger VPS sowie lokaler Docker Dev-Container).
-- Version: Gesteuert über `.env` (`ODOO_VERSION=19.0`).
+- Version: Gesteuert über `.env` (`ODOO_VERSION=20.0`).
 - Environments auf dem VPS:
   - **PROD:** `odoo.ebike-haus.de` (Deploy aus `main`-Branch)
   - **DEV:** `odoo-dev.ebike-haus.de` (Deploy aus `dev`-Branch)
@@ -26,10 +26,10 @@
   - Saubere Trennung: Datenmodell (`models/`), Benutzeroberfläche (`views/`), Sicherheit (`security/`) und Tests (`tests/`).
   - Keine veralteten Attribute in XML (nutze `invisible="..."`, `readonly="..."`).
 - **Sicherheit & Rechte:**
-  - Jedes neue Modell MUSS in `security/ir.model.access.csv` Berechtigungen definieren.
+  - Jedes neue Modell MUSS in `security/ir.access.csv` Berechtigungen definieren (ab Odoo 20: Spalten `id,name,model_id,group_id/id,operation,domain`, `model_id` = technischer Modellname, `operation` z. B. `crud` oder `ru`).
   - Verwende niemals rohe SQL-Befehle, sondern immer das Odoo-ORM (`self.env[...]`).
 - **Versions-Konvention im Manifest:**
-  - In `custom_addons/<module>/__manifest__.py` muss die Version mit der Odoo-Version beginnen (z. B. `'version': '19.0.1.0.0'`).
+  - In `custom_addons/<module>/__manifest__.py` muss die Version mit der Odoo-Version beginnen (z. B. `'version': '20.0.1.0.0'`).
 - **Odoo Mail Engine & Notification Safety (`mail.thread`):**
   - Beim Verknüpfen weitergeleiteter E-Mails oder externer Nachrichten im Chatter (`mail.thread`) niemals externe Kunden-Partner-IDs in `message_dict['partner_ids']` übergeben: Odoo behandelt diese als externe Empfänger und versendet ungewollte ausgehende Benachrichtigungen.
   - Den externen Kunden stattdessen ausschließlich als Autor (`author_id`) oder im Chatter-Nachrichtentext bzw. Metadaten vermerken.
@@ -103,7 +103,7 @@ Tests und Code-Quality-Prüfungen werden direkt im `odoo-dev`-Container ausgefü
 - **Was tun, wenn `odoo_core/` fehlt oder leer ist?**
   Falls der Ordner nicht existiert oder leer ist, lade den Odoo Core automatisch im Terminal herunter:
   ```bash
-  git clone --depth 1 -b 19.0 https://github.com/odoo/odoo.git odoo_core
+  git clone --depth 1 -b 20.0 https://github.com/odoo/odoo.git odoo_core
   ```
 - Externe Python-Pakete können in einer `requirements.txt` erfasst werden.
 

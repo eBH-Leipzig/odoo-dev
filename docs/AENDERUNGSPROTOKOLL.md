@@ -1,4 +1,4 @@
-# Änderungsprotokoll Odoo 19 (eBike-Haus)
+# Änderungsprotokoll Odoo 20 (eBike-Haus)
 
 Jede Änderung an DEV oder PROD mit Datum, System und Art. Grundlage für den
 gleichen Aufbau in PROD. Checkliste: [`EINRICHTUNG.md`](EINRICHTUNG.md).
@@ -70,3 +70,17 @@ keine Apps).
 |---|---|---|
 | [MODUL] | `CLAUDE.md` Abschnitt 8, `.zoorules` Schritt 7 | Agenten öffnen nur den PR `dev` → `main`; nie selbst mergen oder direkt auf `main` pushen – Freigabe und Merge nur durch den Programmierer. Schreibweise „eBike“ statt „E-Bike“ |
 | [SERVER] | Branch-Schutz `main` | offen: PR ist Pflicht, aber 0 Freigaben verlangt und für Admins nicht erzwungen – mindestens 1 Freigabe einstellen, damit die Regel auch technisch greift (Sache des Programmierers) |
+
+## 16.12.2026 – Umstellung auf Odoo 20 (Vorgabe Wolfgang), durch Claude
+
+DEV-Datenbank hatte nur Einstellungen, keine echten Daten (Aussage eBH). Odoo Community kann
+19 → 20 nicht selbst migrieren, OpenUpgrade 20.0 ist noch nicht fertig. Deshalb: DEV sichern,
+leer neu anlegen und nach [`EINRICHTUNG.md`](EINRICHTUNG.md) neu einrichten (Einträge unten).
+
+| Art | Änderung | Details |
+|---|---|---|
+| [MODUL] | Version | `ODOO_VERSION=20.0` in `.env.example`, `Dockerfile.dev`, `docker-compose.yml`; Test-Image `odoo:20.0` in `deploy.yml`; Doku/Agent-Regeln auf 20.0 |
+| [MODUL] | `ebh_base` 20.0.1.0.0 | nur Versionsnummer, Funktion unverändert |
+| [MODUL] | `ebh_mail` 20.0.1.0.0 | Rechte von `ir.model.access.csv` auf das neue Odoo-20-Format `security/ir.access.csv`; `set_param`/`get_param` → `set_str`/`get_str`. Getestet gegen Odoo-20-Core: 15 Tests grün (ebh_base 6, ebh_mail 9), black/flake8 sauber |
+| [MODUL] | `ops/deploy.sh` | erkennt einen Wechsel der Hauptversion: DEV → Sicherung `vor-wechsel-odoo19`, Datenbank und Dateiablage neu, `-i base`; PROD → Abbruch ohne Änderung (siehe [`BETRIEB.md`](BETRIEB.md)) |
+| [SERVER] | PROD auf Odoo 20 | offen, Sache des Programmierers (PROD ist noch leer, daher wie DEV neu anlegen) |

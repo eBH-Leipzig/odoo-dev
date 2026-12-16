@@ -11,7 +11,7 @@ services:
       context: .
       dockerfile: Dockerfile.dev
       args:
-        ODOO_VERSION: ${ODOO_VERSION:-19.0}
+        ODOO_VERSION: ${ODOO_VERSION:-20.0}
     depends_on:
       - odoo-db-prod
     environment:
@@ -55,7 +55,7 @@ services:
       context: .
       dockerfile: Dockerfile.dev
       args:
-        ODOO_VERSION: ${ODOO_VERSION:-19.0}
+        ODOO_VERSION: ${ODOO_VERSION:-20.0}
     depends_on:
       - odoo-db-dev
     environment:

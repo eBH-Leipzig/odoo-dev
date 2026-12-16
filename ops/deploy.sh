@@ -51,6 +51,28 @@ INITIALIZED="$(compose exec -T "$DB_SERVICE" sh -c \
     \"select 1 from pg_tables where tablename = 'ir_module_module'\"" \
     2>/dev/null || true)"
 
+# Odoo-Hauptversion der Datenbank (base-Modul, z. B. 19.0.1.3 -> 19) und des Images.
+# Eine Datenbank lässt sich in der Community-Version nicht einfach auf die nächste
+# Hauptversion heben (kein Upgrade-Dienst, OpenUpgrade erst später).
+VERSION_SWITCH=""
+if [ "$INITIALIZED" = 1 ]; then
+    DB_MAJOR="$(compose exec -T "$DB_SERVICE" sh -c \
+        "psql -U \"\$POSTGRES_USER\" -d $DB -tAc \
+        \"select split_part(latest_version, '.', 1) from ir_module_module where name = 'base'\"")"
+    IMAGE_MAJOR="$(compose run --rm --no-deps --label traefik.enable=false \
+        --entrypoint python3 "$WEB" -c \
+        'import odoo.release as r; print(r.version_info[0])' | tr -d '\r')"
+    echo "== Datenbank $DB: Odoo $DB_MAJOR, Image: Odoo $IMAGE_MAJOR"
+    if [ -n "$DB_MAJOR" ] && [ -n "$IMAGE_MAJOR" ] && [ "$DB_MAJOR" != "$IMAGE_MAJOR" ]; then
+        if [ "$ENV" = prod ]; then
+            echo "ABBRUCH: PROD-Datenbank ist Odoo $DB_MAJOR, Image ist Odoo $IMAGE_MAJOR." >&2
+            echo "Versionswechsel in PROD nur von Hand, siehe docs/BETRIEB.md. Odoo läuft unverändert weiter." >&2
+            exit 1
+        fi
+        VERSION_SWITCH="$DB_MAJOR"
+    fi
+fi
+
 if [ "$ENV" = prod ] && [ "$INITIALIZED" = 1 ]; then
     echo "== Sicherung vor dem Deploy"
     bash ops/backup.sh prod vor-deploy
@@ -58,6 +80,18 @@ fi
 
 echo "== Odoo stoppen ($WEB)"
 compose stop "$WEB"
+
+if [ -n "$VERSION_SWITCH" ]; then
+    # Nur DEV: sichern, dann Datenbank und Dateiablage leeren; danach -i base.
+    # Die Einrichtung steht in docs/EINRICHTUNG.md und wird neu geklickt.
+    echo "== Versionswechsel DEV: Odoo $VERSION_SWITCH -> neue leere Datenbank"
+    bash ops/backup.sh "$ENV" "vor-wechsel-odoo$VERSION_SWITCH"
+    compose exec -T "$DB_SERVICE" sh -c \
+        "dropdb -U \"\$POSTGRES_USER\" $DB && createdb -U \"\$POSTGRES_USER\" -O \"\$POSTGRES_USER\" $DB"
+    docker run --rm -v "odoo-dev_odoo-web-data-$ENV:/data" alpine:3.20 \
+        rm -rf "/data/filestore/$DB"
+    INITIALIZED=""
+fi
 
 odoo_once() {
     # Eigener Container ohne HTTP; von Traefik ausgenommen

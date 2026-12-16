@@ -5,7 +5,7 @@
     "summary": (
         "Mail server configuration, catchall routing, " "and unassigned mail handling"
     ),
-    "version": "19.0.1.0.0",
+    "version": "20.0.1.0.0",
     "category": "Productivity/Mail",
     "author": "eBike-Haus",
     "website": "https://ebike-haus.de",
@@ -16,7 +16,7 @@
         "ebh_base",
     ],
     "data": [
-        "security/ir.model.access.csv",
+        "security/ir.access.csv",
         "views/ebh_unassigned_mail_views.xml",
         "views/ebh_mail_menus.xml",
     ],
