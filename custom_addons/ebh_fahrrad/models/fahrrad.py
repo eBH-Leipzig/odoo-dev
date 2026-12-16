@@ -218,6 +218,8 @@ class EbhFahrrad(models.Model):
                 "lot_id": lot.id,
                 "product_id": product.id,
                 "verkauf_picking_id": picking.id if picking else False,
-                "kaufdatum": fields.Date.to_date(datum) if datum else False,
+                "kaufdatum": (
+                    fields.Date.context_today(self, timestamp=datum) if datum else False
+                ),
             }
         )

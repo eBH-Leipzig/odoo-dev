@@ -40,4 +40,5 @@ API
 Versionen
 =========
 
+* 20.0.1.0.1 – Kaufdatum in Ortszeit (nicht UTC).
 * 20.0.1.0.0 – erste Version.

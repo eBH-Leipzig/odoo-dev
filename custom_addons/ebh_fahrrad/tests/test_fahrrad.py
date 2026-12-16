@@ -1,5 +1,6 @@
 # Copyright 2026 eBike-Haus.de GmbH
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+from odoo import fields
 from odoo.exceptions import ValidationError
 from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
@@ -141,6 +142,10 @@ class TestFahrrad(TransactionCase):
         self.assertEqual(rad.rahmennummer, "WTU12345")
         self.assertEqual(rad.verkauf_picking_id, picking)
         self.assertTrue(rad.von_uns)
+        self.assertEqual(
+            rad.kaufdatum,
+            fields.Date.context_today(rad, timestamp=picking.date_done),
+        )
         # Akte bleibt, auch wenn der Artikel später archiviert wird
         self.rad_artikel.product_tmpl_id.active = False
         self.assertEqual(rad.modell_id, self.modell)
