@@ -64,6 +64,23 @@ Status: `[ ]` offen · `[x]` erledigt · `[~]` teilweise / mit Anmerkung
 |---|---|---|
 | Felder `x_keine_werbung` (Ja/Nein) und `x_keine_werbung_grund` (Widerspruch des Kunden / Interne Entscheidung) über den Entwicklermodus, im Kontaktformular anzeigen | [x] | [ ] |
 
+## Finanzen (aus Cycly)
+
+| Punkt | DEV | PROD |
+|---|---|---|
+| Journale: Postbank (1801, IBAN), Kasse Büro (1601), PayPal (1811), Kartenzahlung (3610 Transit Kartenzahlung) | [x] | [ ] |
+| Konto 4401 Erlöse 19 % USt Vermietung | [x] | [ ] |
+| Rechnungstext „Das Rechnungsdatum entspricht dem Leistungsdatum.“ | [x] | [ ] |
+| Kontonummern mit Collmex/Steuerberater abgleichen (Cycly-Nummern wirken teils wie SKR03) | [ ] | [ ] |
+
+## Partner (aus Cycly)
+
+| Punkt | DEV | PROD |
+|---|---|---|
+| Stichwörter Privatkunde, Geschäftskunde, Leasinggesellschaft, Versicherer, Hersteller | [x] | [ ] |
+| 13 Leasinggesellschaften, 4 Versicherer mit Servicepaketen/Tarifen in den Notizen, Debitorennummer als Referenz | [x] | [ ] |
+| Öffnungszeiten Di–Sa 10–18 als Firmenkalender; Ausnahmen (Winter, Weihnachten) | [~] | [ ] |
+
 ## Kasse
 
 | Punkt | DEV | PROD |
@@ -74,8 +91,8 @@ Status: `[ ]` offen · `[x]` erledigt · `[~]` teilweise / mit Anmerkung
 
 | Punkt | DEV | PROD |
 |---|---|---|
-| Je Mitarbeiter ein Benutzer; Artikel, Kategorien und Attribute anlegen nur für Admins | [~] | [ ] |
-| Benachrichtigungen „in Odoo“ statt per Mail | [~] | [ ] |
+| Je Mitarbeiter ein Benutzer (aus Cycly: Wolfgang, Sandra = Admin; Karl, Jan = Benutzer); Artikel anlegen nur für Admins (Odoo 20: Recht „Produkte erstellen“) | [x] | [ ] |
+| Benachrichtigungen „in Odoo“ statt per Mail | [x] | [ ] |
 | Später: technischer Benutzer „Claude“ mit eingeschränkten Rechten | [ ] | [ ] |
 
 ## E-Mail

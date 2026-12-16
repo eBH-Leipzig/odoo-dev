@@ -111,3 +111,23 @@ Neue leere Datenbank nach dem Deploy (Sicherung der alten: `/docker/backups/dev/
 
 Prüfung `ebh_get_setup_status()`: ok, keine Meldungen. Nicht übernommen (gab es auf DEV-19 auch nicht): Benutzer je Mitarbeiter.
 Offen: Passwort von `admin` (stand nach der Neuanlage auf dem Odoo-Standard) – setzt Wolfgang.
+
+### 16.12.2026 – Einrichtung aus Cycly übernommen (DEV), durch Claude
+
+Quelle: Cycly-Einstellungen (Mitarbeiter, Benutzer, Kontenplan, Zuweisungen, Bankkonten, PSPs, Leasinganbieter, Versicherungen, Öffnungszeiten, Filialeinstellungen). In Cycly nichts geändert.
+
+| Art | Änderung | Details |
+|---|---|---|
+| [EINST] | Benutzer | Wolfgang Schlicht (`wolfgang`) und Sandra Selle (`sandra`): Einstellungen + Administrator in Verkauf, Einkauf, Lager, Kasse, Buchhaltung, Projekt, „Produkte erstellen“. Karl Pfeiffer (`karl`) und Jan Müller (`jan`): Verkauf alle Dokumente, Einkauf, Lager, Kasse, Rechnungsstellung, Projekt – **ohne** „Produkte erstellen“ (neues Recht in Odoo 20, passt zur Regel „Artikel nur Admins“). Alle Deutsch, Europe/Berlin, Benachrichtigung „in Odoo“. Ohne Einladungsmail angelegt, noch ohne Passwort. Claudia (KI) noch nicht (technischer Benutzer „später“) |
+| [EINST] | Postbank | Journal „Bank“ → „Postbank“ (PB), Konto **1801 Postbank**, IBAN aus Cycly als Firmenkonto hinterlegt |
+| [EINST] | Kasse Büro | Journal „Kasse Büro“ (KBUE, bar), Konto **1601** |
+| [EINST] | PayPal | Journal „PayPal“ (PP, Bank), Konto **1811** |
+| [EINST] | Kartenzahlung | Konto 3610 → „Transit Kartenzahlung“, Typ Umlaufvermögen (wie Cycly „Zahlung - EFT → 3610“); Journal „Kartenzahlung (Terminal)“ (EC); Kassen-Zahlart „Karte (Terminal separat)“ bucht jetzt dorthin statt auf die Bank (offener Punkt vom 23.10. damit nach Cycly-Vorbild gelöst) |
+| [EINST] | Vermietung | Konto **4401** „Erlöse 19 % USt Vermietung“ (Ertrag, 19 %), wie Cycly-Umsatzkategorie „Vermietung“ |
+| [EINST] | Rechnungstext | Standard-Bedingungen: „Das Rechnungsdatum entspricht dem Leistungsdatum.“ (Cycly-Rechnungsbestimmung) |
+| [EINST] | Öffnungszeiten | Arbeitszeitkalender „Öffnungszeiten Laden (Di–Sa 10–18 Uhr)“ als Firmenkalender. Winterzeiten (11.11.–28.02. Mi–Fr) und Weihnachtspause (24.12.–02.01.) noch nicht abgebildet |
+| [EINST] | Kontakt-Stichwörter | Privatkunde, Geschäftskunde, Leasinggesellschaft, Versicherer, Hersteller |
+| [EINST] | Leasinggesellschaften | 13 Firmen aus Cycly (BLS, BusinessBike, Company Bike, Deutsche Dienstrad, Eleasa/MODULAT, eurorad, JobRad, Kazenmaier, Lease a Bike, linexo/PUROBIKE, Mein Dienstrad, Radelnde Mitarbeiter/PUROBIKE, RadimDienst/Ride) mit Adresse, Telefon, Mail; Servicepakete und Marke in den internen Notizen; Cycly-Debitorennummer im Feld „Referenz“ |
+| [EINST] | Versicherer | Alteos, assona (Straße fehlt in Cycly), FahrSicherung, WERTGARANTIE/Linexo – Tarife in den Notizen |
+
+Bewusst nicht übernommen (Datenübernahme, nächster Schritt): Kunden, Lieferanten, Hersteller-Debitoren (VanMoof, Prophete, Lemmo, Deruiz u. a.), weitere Leasing-Debitoren ohne Eintrag in der Leasingliste (AGL, MLF Mercator, PEAC), Produkte, Fahrzeuge, Arbeitswerte und Stundensätze (Extern 99 €/h, Lemmo 67,23 € netto). Mitarbeiter-Arbeitspläne brauchen die App Mitarbeiter (nicht installiert).
