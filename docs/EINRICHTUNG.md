@@ -91,7 +91,7 @@ Status: `[ ]` offen · `[x]` erledigt · `[~]` teilweise / mit Anmerkung
 
 | Punkt | DEV | PROD |
 |---|---|---|
-| Je Mitarbeiter ein Benutzer (aus Cycly: Wolfgang, Sandra = Admin; Karl, Jan = Benutzer); Artikel anlegen nur für Admins (Odoo 20: Recht „Produkte erstellen“) | [x] | [ ] |
+| Je Mitarbeiter ein Benutzer (aus Cycly: Wolfgang, Sandra = Admin; Karl, Jan = Benutzer); Artikel anlegen nur für Admins (Odoo 20: Recht „Produkte erstellen“). **Vorerst ohne Passwort, gearbeitet wird nur mit `admin`; Passwörter erst, wenn es produktiv wird (Vorgabe Wolfgang, 17.12.2026)** | [x] | [ ] |
 | Benachrichtigungen „in Odoo“ statt per Mail | [x] | [ ] |
 | Später: technischer Benutzer „Claude“ mit eingeschränkten Rechten | [ ] | [ ] |
 
