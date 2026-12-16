@@ -1,0 +1,275 @@
+[
+ {
+  "name": "ebh_sep_spez",
+  "string": "Spezifikationen",
+  "type": "separator"
+ },
+ {
+  "name": "ebh_rahmenart",
+  "string": "Rahmenart",
+  "type": "selection",
+  "selection": [
+   [
+    "diamant",
+    "Diamant"
+   ],
+   [
+    "trapez",
+    "Trapez"
+   ],
+   [
+    "tiefeinstieg",
+    "Tiefeinstieg"
+   ],
+   [
+    "unisex",
+    "Unisex"
+   ]
+  ]
+ },
+ {
+  "name": "ebh_rahmenmaterial",
+  "string": "Rahmenmaterial",
+  "type": "selection",
+  "selection": [
+   [
+    "aluminium",
+    "Aluminium"
+   ],
+   [
+    "stahl",
+    "Stahl"
+   ],
+   [
+    "carbon",
+    "Carbon"
+   ]
+  ]
+ },
+ {
+  "name": "ebh_raddurchmesser",
+  "string": "Raddurchmesser",
+  "type": "char",
+  "suffix": "Zoll"
+ },
+ {
+  "name": "ebh_gewicht",
+  "string": "Gewicht",
+  "type": "float",
+  "suffix": "kg"
+ },
+ {
+  "name": "ebh_zul_gesamtgewicht",
+  "string": "zulässiges Gesamtgewicht",
+  "type": "float",
+  "suffix": "kg"
+ },
+ {
+  "name": "ebh_ortung",
+  "string": "Ortung",
+  "type": "selection",
+  "selection": [
+   [
+    "ja",
+    "Ja"
+   ],
+   [
+    "nein",
+    "Nein"
+   ],
+   [
+    "optional",
+    "Optional"
+   ]
+  ]
+ },
+ {
+  "name": "ebh_koerpergroesse",
+  "string": "Körpergröße (von – bis)",
+  "type": "char",
+  "suffix": "cm"
+ },
+ {
+  "name": "ebh_sep_antrieb",
+  "string": "Antrieb",
+  "type": "separator"
+ },
+ {
+  "name": "ebh_motor",
+  "string": "Motor",
+  "type": "char"
+ },
+ {
+  "name": "ebh_unterstuetzung",
+  "string": "Unterstützung bis",
+  "type": "selection",
+  "selection": [
+   [
+    "25_km_h",
+    "25 km/h"
+   ],
+   [
+    "45_km_h",
+    "45 km/h"
+   ]
+  ],
+  "default": "25_km_h"
+ },
+ {
+  "name": "ebh_akku",
+  "string": "Akku",
+  "type": "char"
+ },
+ {
+  "name": "ebh_reichweite",
+  "string": "Reichweite",
+  "type": "char"
+ },
+ {
+  "name": "ebh_ladedauer",
+  "string": "Ladedauer",
+  "type": "char"
+ },
+ {
+  "name": "ebh_display",
+  "string": "Display",
+  "type": "char"
+ },
+ {
+  "name": "ebh_sep_ausst",
+  "string": "Ausstattung",
+  "type": "separator"
+ },
+ {
+  "name": "ebh_schaltung",
+  "string": "Schaltung",
+  "type": "char"
+ },
+ {
+  "name": "ebh_schalthebel",
+  "string": "Schalthebel",
+  "type": "char"
+ },
+ {
+  "name": "ebh_bremsen",
+  "string": "Bremsen",
+  "type": "char"
+ },
+ {
+  "name": "ebh_bremshebel",
+  "string": "Bremshebel",
+  "type": "char"
+ },
+ {
+  "name": "ebh_bereifung",
+  "string": "Bereifung",
+  "type": "char"
+ },
+ {
+  "name": "ebh_radsatz",
+  "string": "Radsatz",
+  "type": "char"
+ },
+ {
+  "name": "ebh_kurbel",
+  "string": "Kurbelgarnitur",
+  "type": "char"
+ },
+ {
+  "name": "ebh_kassette",
+  "string": "Kassette",
+  "type": "char"
+ },
+ {
+  "name": "ebh_lenker",
+  "string": "Lenker",
+  "type": "char"
+ },
+ {
+  "name": "ebh_griffe",
+  "string": "Griffe",
+  "type": "char"
+ },
+ {
+  "name": "ebh_vorbau",
+  "string": "Vorbau",
+  "type": "char"
+ },
+ {
+  "name": "ebh_sattel",
+  "string": "Sattel",
+  "type": "char"
+ },
+ {
+  "name": "ebh_sattelstuetze",
+  "string": "Sattelstütze",
+  "type": "char"
+ },
+ {
+  "name": "ebh_gabel",
+  "string": "Gabel",
+  "type": "char"
+ },
+ {
+  "name": "ebh_federweg_v",
+  "string": "Federweg vorne",
+  "type": "integer",
+  "suffix": "mm"
+ },
+ {
+  "name": "ebh_daempfer",
+  "string": "Dämpfer",
+  "type": "char"
+ },
+ {
+  "name": "ebh_federweg_h",
+  "string": "Federweg hinten",
+  "type": "integer",
+  "suffix": "mm"
+ },
+ {
+  "name": "ebh_beleuchtung",
+  "string": "Beleuchtung",
+  "type": "selection",
+  "selection": [
+   [
+    "ja",
+    "Ja"
+   ],
+   [
+    "nein",
+    "Nein"
+   ]
+  ]
+ },
+ {
+  "name": "ebh_gepaecktraeger",
+  "string": "Gepäckträger",
+  "type": "char"
+ },
+ {
+  "name": "ebh_staender",
+  "string": "Ständer",
+  "type": "selection",
+  "selection": [
+   [
+    "ja",
+    "Ja"
+   ],
+   [
+    "nein",
+    "Nein"
+   ]
+  ]
+ },
+ {
+  "name": "ebh_sep_bes",
+  "string": "Besonderheiten",
+  "type": "separator"
+ },
+ {
+  "name": "ebh_besonderheiten",
+  "string": "Besonderheiten",
+  "type": "text"
+ }
+]

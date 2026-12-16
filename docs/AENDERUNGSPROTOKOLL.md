@@ -84,3 +84,30 @@ leer neu anlegen und nach [`EINRICHTUNG.md`](EINRICHTUNG.md) neu einrichten (Ein
 | [MODUL] | `ebh_mail` 20.0.1.0.0 | Rechte von `ir.model.access.csv` auf das neue Odoo-20-Format `security/ir.access.csv`; `set_param`/`get_param` → `set_str`/`get_str`. Getestet gegen Odoo-20-Core: 15 Tests grün (ebh_base 6, ebh_mail 9), black/flake8 sauber |
 | [MODUL] | `ops/deploy.sh` | nimmt `ODOO_VERSION` aus `.env.example` (die `.env` auf dem Server stand noch auf 19.0 und hätte das Image auf 19 gehalten); erkennt einen Wechsel der Hauptversion: DEV → Sicherung `vor-wechsel-odoo19`, Datenbank und Dateiablage neu, `-i base`; PROD → Abbruch ohne Änderung (siehe [`BETRIEB.md`](BETRIEB.md)) |
 | [SERVER] | PROD auf Odoo 20 | offen, Sache des Programmierers (PROD ist noch leer, daher wie DEV neu anlegen) |
+
+### DEV neu eingerichtet auf Odoo 20.0-20261215 (`dev_db`, 16.12.2026)
+
+Neue leere Datenbank nach dem Deploy (Sicherung der alten: `/docker/backups/dev/20261216-124300-vor-wechsel-odoo19.dump`).
+
+| Art | Änderung | Details |
+|---|---|---|
+| [EINST] | Sprache, Benutzer | Deutsch installiert; `admin`: Deutsch, Europe/Berlin, Benachrichtigung „in Odoo“ |
+| [EINST] | Firma | eBike-Haus.de GmbH, Johannisplatz 21, 04103 Leipzig, **Bundesland Sachsen** (sonst lehnt Odoo die St.-Nr. ab), DE, EUR, Tel., Mail, Web, USt-ID DE340468638, St.-Nr. 231/108/18165, Fußzeile mit HRB 38554 und WEEE-Nr. (ein eigenes Feld für die Handelsregisternummer gibt es in Odoo 20 nicht) |
+| [EINST] | Apps | `ebh_base` (zieht Kontakte, Verkauf, Einkauf, Lager, Kasse, Rechnungsstellung, l10n_de), `pos_sale`, `base_automation`, `project`, `ebh_mail` |
+| [EINST] | Kontenrahmen | Odoo lud SKR03 → bei 0 Buchungszeilen auf **SKR04** umgestellt |
+| [EINST] | Einstellungen | Preise inkl. Steuer; alle 29 Einkaufssteuern `price_include_override = tax_excluded`; Varianten, Seriennummern, Lagerorte, Seriennummern auf Rechnungen an; Abrechnung nach bestellter Menge (heißt in Odoo 20 `sale_invoice_policy`); Standard-Incoterm leer |
+| [EINST] | Preisliste | Odoo 20 legt keine an → „Standard“ (EUR) angelegt |
+| [EINST] | Lager | „Laden Leipzig“ (WH), „Außenlager“ (AUS) neu, Laden wird aus Außenlager nachgeschoben; Ausgang und Kasse beider Lager Reservierung „manuell“; Eingänge: neue Seriennummern, Seriennummern-Etiketten automatisch drucken |
+| [EINST] | Nummernkreise | „Fahrradnummer“ `ebh.fahrrad` (EBH-, 4 Stellen, ab 1); „Artikelnummer“ `ebh.artikelnummer` (ab 57000, ohne Lücken) |
+| [EINST] | Automatisierungsregeln | „Artikelnummer automatisch vergeben (Artikel/Varianten)“, Code jetzt im Repo: [`einrichtung/artikelnummer_regeln.md`](einrichtung/artikelnummer_regeln.md). Odoo 20 verbietet `rec.feld = …` im Code → `rec.write()`. Getestet: ohne Nummer → 57000, mit Nummer bleibt, 2 Varianten → je eigene Nummer; Zähler zurück auf 57000 |
+| [EINST] | Kategorien | eBikes (7), Zubehör (18), Werkstatt (2) wie am 23.10.; Kassen-Kategorie „Fahrräder“ |
+| [EINST] | Attribute | „Farbe“ (Farbe), „Rahmengröße“ (Auswahl), beide mit Varianten, ohne Werte |
+| [EINST] | Datenblatt | 38 Eigenschaften an „eBikes“ und allen 7 Unterkategorien; Definition jetzt im Repo: [`einrichtung/datenblatt_ebikes.json`](einrichtung/datenblatt_ebikes.json) (vorher nur in der Datenbank) |
+| [EINST] | Freiposition | FREI, Güter, nicht lagergeführt, 19 % inkl., in der Kasse, Zubehör / Sonstiges, Preis 0 |
+| [EINST] | Werbesperre | `x_keine_werbung`, `x_keine_werbung_grund` (Widerspruch des Kunden / Interne Entscheidung), beide protokolliert; Ansicht `res.partner.form.ebh.werbesperre` nach „Stichwörter“ |
+| [EINST] | EU-Steuerzuordnung | „Geschäftspartner EU (mit USt-ID)“: USt-ID erforderlich. Getestet: NL privat → keine, NL Firma mit USt-ID → EU, DE → Inland |
+| [EINST] | Kasse | Journal „Kasse Laden“ (KAS), Konto **1600 Kasse Laden** (fehlt im Odoo-20-SKR04, aus dem Journal-Konto umbenannt); Zahlarten „Bar“ (Kasse Laden) und „Karte (Terminal separat)“ (Bank); Kasse „Laden Leipzig“ mit Preisliste „Standard“ (in Odoo 20 nicht automatisch angelegt) |
+| [TEST] | Testdaten | Testartikel, Testattributwerte, 3 Testkontakte, 3 Angebote (S00001–S00003 verbraucht) angelegt und gelöscht |
+
+Prüfung `ebh_get_setup_status()`: ok, keine Meldungen. Nicht übernommen (gab es auf DEV-19 auch nicht): Benutzer je Mitarbeiter.
+Offen: Passwort von `admin` (stand nach der Neuanlage auf dem Odoo-Standard) – setzt Wolfgang.

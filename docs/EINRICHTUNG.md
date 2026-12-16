@@ -104,6 +104,14 @@ Status: `[ ]` offen · `[x]` erledigt · `[~]` teilweise / mit Anmerkung
 - **Datenblatt:** Bei neuen Fahrrad-Artikeln „Kassensystem“ anhaken und die Kassen-Kategorie „Fahrräder“ setzen (Odoo setzt das nicht automatisch).
 - **`ebh_base`:** bleibt installiert (ab 19.0.1.1.0 nur Apps + Einrichtungs-Prüfung, keine Daten). Prüfung per JSON-RPC: `res.company.ebh_get_setup_status()`.
 
+## Anmerkungen DEV Odoo 20 (16.12.2026)
+
+- DEV wurde für Odoo 20 neu angelegt und nach dieser Liste neu eingerichtet (Änderungsprotokoll 16.12.). Häkchen DEV gelten für Odoo 20.
+- **Unterschiede zu Odoo 19:** keine Preisliste und keine Kasse ab Werk (beides anlegen); Konto 1600 fehlt im SKR04 (aus dem Kassen-Journal umbenennen);
+  Firma braucht das Bundesland, sonst wird die St.-Nr. abgelehnt; kein Feld für die HRB (steht in der Fußzeile);
+  Code in Automatisierungsregeln nur mit `rec.write()`.
+- **Datenblatt** und **Artikelnummer-Regeln** liegen jetzt als Vorlage in [`einrichtung/`](einrichtung/) und werden von dort übernommen.
+
 ## Zu klären
 
 - Fahrradnummer: Dokument sagt 4 Stellen (EBH-0001), der Prototyp nutzte 6 Stellen (EBH-000001).
