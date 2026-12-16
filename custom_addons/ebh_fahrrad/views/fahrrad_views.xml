@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="ebh_fahrrad_view_list" model="ir.ui.view">
+        <field name="name">ebh.fahrrad.list</field>
+        <field name="model">ebh.fahrrad</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="partner_id" />
+                <field name="marke_id" />
+                <field name="modell_id" />
+                <field name="bezeichnung" optional="show" />
+                <field name="rahmennummer" />
+                <field name="ebh_nummer" optional="show" />
+                <field name="von_uns" optional="show" />
+                <field name="leasing_partner_id" optional="show" />
+                <field name="versicherung_partner_id" optional="hide" />
+                <field name="kaufdatum" optional="hide" />
+            </list>
+        </field>
+    </record>
+
+    <record id="ebh_fahrrad_view_form" model="ir.ui.view">
+        <field name="name">ebh.fahrrad.form</field>
+        <field name="model">ebh.fahrrad</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <widget
+                        name="web_ribbon"
+                        title="Archiviert"
+                        bg_color="text-bg-danger"
+                        invisible="active"
+                    />
+                    <widget
+                        name="web_ribbon"
+                        title="Bei uns gekauft"
+                        bg_color="text-bg-success"
+                        invisible="not von_uns or not active"
+                    />
+                    <div class="oe_title">
+                        <h1><field name="display_name" readonly="1" /></h1>
+                    </div>
+                    <group>
+                        <group string="Rad">
+                            <field name="partner_id" />
+                            <field
+                                name="marke_id"
+                                options="{'no_create': True, 'no_create_edit': True}"
+                            />
+                            <field
+                                name="modell_id"
+                                options="{'no_create': True, 'no_create_edit': True}"
+                            />
+                            <field name="bezeichnung" />
+                            <field name="farbe" />
+                            <field name="rahmengroesse" />
+                            <field name="baujahr" />
+                        </group>
+                        <group string="Nummern">
+                            <field name="rahmennummer" />
+                            <field name="ebh_nummer" invisible="not ebh_nummer" />
+                            <field name="kaufdatum" />
+                            <field name="von_uns" invisible="1" />
+                            <field name="active" invisible="1" />
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Leasing">
+                            <field
+                                name="leasing_partner_id"
+                                options="{'no_create': True, 'no_create_edit': True}"
+                            />
+                            <field name="leasing_paket" invisible="not leasing_partner_id" />
+                            <field name="leasing_vertrag" invisible="not leasing_partner_id" />
+                        </group>
+                        <group string="Versicherung">
+                            <field
+                                name="versicherung_partner_id"
+                                options="{'no_create': True, 'no_create_edit': True}"
+                            />
+                            <field
+                                name="versicherung_nummer"
+                                invisible="not versicherung_partner_id"
+                            />
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Notizen" name="notiz">
+                            <field name="notiz" />
+                        </page>
+                        <page string="Verkauf" name="verkauf" invisible="not von_uns">
+                            <group>
+                                <field name="product_id" />
+                                <field name="lot_id" />
+                                <field name="verkauf_picking_id" />
+                                <field name="company_id" groups="base.group_multi_company" />
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter />
+            </form>
+        </field>
+    </record>
+
+    <record id="ebh_fahrrad_view_search" model="ir.ui.view">
+        <field name="name">ebh.fahrrad.search</field>
+        <field name="model">ebh.fahrrad</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="rahmennummer" />
+                <field name="partner_id" />
+                <field name="marke_id" />
+                <field name="modell_id" />
+                <field name="ebh_nummer" />
+                <field name="bezeichnung" />
+                <filter name="von_uns" string="Bei uns gekauft" domain="[('von_uns', '=', True)]" />
+                <filter
+                    name="fremd"
+                    string="Fremde Räder"
+                    domain="[('von_uns', '=', False)]"
+                />
+                <separator />
+                <filter
+                    name="leasing"
+                    string="Leasing"
+                    domain="[('leasing_partner_id', '!=', False)]"
+                />
+                <filter
+                    name="ohne_rahmennummer"
+                    string="Ohne Rahmennummer"
+                    domain="[('rahmennummer', '=', False)]"
+                />
+                <filter
+                    name="archiviert"
+                    string="Archiviert"
+                    domain="[('active', '=', False)]"
+                />
+                <group>
+                    <filter name="nach_marke" string="Marke" context="{'group_by': 'marke_id'}" />
+                    <filter
+                        name="nach_leasing"
+                        string="Leasinggesellschaft"
+                        context="{'group_by': 'leasing_partner_id'}"
+                    />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="ebh_fahrrad_action" model="ir.actions.act_window">
+        <field name="name">Fahrräder</field>
+        <field name="res_model">ebh.fahrrad</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Noch keine Fahrräder</p>
+            <p>
+                Räder entstehen automatisch beim Verkauf eines Rads mit Seriennummer
+                oder werden hier für Werkstatt-Räder angelegt.
+            </p>
+        </field>
+    </record>
+</odoo>

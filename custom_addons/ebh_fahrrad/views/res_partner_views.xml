@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="res_partner_view_form_ebh_fahrrad" model="ir.ui.view">
+        <field name="name">res.partner.form.ebh.fahrrad</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button
+                    name="action_ebh_fahrraeder"
+                    type="object"
+                    class="oe_stat_button"
+                    icon="fa-bicycle"
+                >
+                    <field name="ebh_fahrrad_count" widget="statinfo" string="Fahrräder" />
+                </button>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="ebh_fahrrad_marke_view_list" model="ir.ui.view">
+        <field name="name">ebh.fahrrad.marke.list</field>
+        <field name="model">ebh.fahrrad.marke</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name" />
+                <field name="modell_count" />
+                <field name="fahrrad_count" />
+            </list>
+        </field>
+    </record>
+
+    <record id="ebh_fahrrad_marke_view_form" model="ir.ui.view">
+        <field name="name">ebh.fahrrad.marke.form</field>
+        <field name="model">ebh.fahrrad.marke</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <widget
+                        name="web_ribbon"
+                        title="Archiviert"
+                        bg_color="text-bg-danger"
+                        invisible="active"
+                    />
+                    <div class="oe_title">
+                        <label for="name" />
+                        <h1><field name="name" placeholder="z. B. VanMoof" /></h1>
+                    </div>
+                    <field name="active" invisible="1" />
+                    <notebook>
+                        <page string="Modelle" name="modelle">
+                            <field name="modell_ids">
+                                <list editable="bottom">
+                                    <field name="name" />
+                                    <field name="ist_platzhalter" />
+                                    <field name="product_tmpl_id" />
+                                    <field name="fahrrad_count" />
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notiz" name="notiz">
+                            <field name="notiz" />
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="ebh_fahrrad_marke_view_search" model="ir.ui.view">
+        <field name="name">ebh.fahrrad.marke.search</field>
+        <field name="model">ebh.fahrrad.marke</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" />
+                <filter
+                    name="archiviert"
+                    string="Archiviert"
+                    domain="[('active', '=', False)]"
+                />
+            </search>
+        </field>
+    </record>
+
+    <record id="ebh_fahrrad_marke_action" model="ir.actions.act_window">
+        <field name="name">Marken</field>
+        <field name="res_model">ebh.fahrrad.marke</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

@@ -131,3 +131,11 @@ Quelle: Cycly-Einstellungen (Mitarbeiter, Benutzer, Kontenplan, Zuweisungen, Ban
 | [EINST] | Versicherer | Alteos, assona (Straße fehlt in Cycly), FahrSicherung, WERTGARANTIE/Linexo – Tarife in den Notizen |
 
 Bewusst nicht übernommen (Datenübernahme, nächster Schritt): Kunden, Lieferanten, Hersteller-Debitoren (VanMoof, Prophete, Lemmo, Deruiz u. a.), weitere Leasing-Debitoren ohne Eintrag in der Leasingliste (AGL, MLF Mercator, PEAC), Produkte, Fahrzeuge, Arbeitswerte und Stundensätze (Extern 99 €/h, Lemmo 67,23 € netto). Mitarbeiter-Arbeitspläne brauchen die App Mitarbeiter (nicht installiert).
+
+## 17.12.2026 – Modul `ebh_fahrrad` (Rad-Akte, Marken, Modelle), durch Claude
+
+Entscheidung: [`adr/0002-rad-akte-getrennt-vom-sortiment.md`](adr/0002-rad-akte-getrennt-vom-sortiment.md) (Wolfgang, 17.12.2026).
+
+| Art | Änderung | Details |
+|---|---|---|
+| [MODUL] | `ebh_fahrrad` 20.0.1.0.0 | Modelle `ebh.fahrrad` (Rad-Akte mit Chatter), `ebh.fahrrad.marke` (mit Platzhalter „unbekannt“), `ebh.fahrrad.modell` (optional Verkaufsartikel, Ersatzteile, Notizen); Feld `ebh_fahrrad` an Artikelkategorien; Knopf „Fahrräder“ am Kunden; App „Fahrräder“. Automatische Akte bei Lieferung/Kasse eines Rads mit Seriennummer an einen Kunden. Rechte: alle internen Benutzer Räder bearbeiten, Marken/Modelle nur lesen; Verkauf-Admins alles. 9 Tests (Platzhalter, doppelte Marke/Modell, fremdes Rad, Rahmennummer normalisiert und eindeutig, Modell passt zur Marke, Verkauf legt Akte an und kopiert, Verkauf ohne Modell, Zubehör/ohne Kunde keine Akte) |

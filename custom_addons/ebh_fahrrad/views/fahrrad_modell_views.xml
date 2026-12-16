@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="ebh_fahrrad_modell_view_list" model="ir.ui.view">
+        <field name="name">ebh.fahrrad.modell.list</field>
+        <field name="model">ebh.fahrrad.modell</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="marke_id" />
+                <field name="name" />
+                <field name="ist_platzhalter" optional="hide" />
+                <field name="product_tmpl_id" />
+                <field name="fahrrad_count" />
+            </list>
+        </field>
+    </record>
+
+    <record id="ebh_fahrrad_modell_view_form" model="ir.ui.view">
+        <field name="name">ebh.fahrrad.modell.form</field>
+        <field name="model">ebh.fahrrad.modell</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <widget
+                        name="web_ribbon"
+                        title="Archiviert"
+                        bg_color="text-bg-danger"
+                        invisible="active"
+                    />
+                    <div class="oe_title">
+                        <label for="name" />
+                        <h1><field name="name" placeholder="z. B. S3" /></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field
+                                name="marke_id"
+                                options="{'no_create': True, 'no_create_edit': True}"
+                            />
+                            <field name="ist_platzhalter" invisible="not ist_platzhalter" />
+                        </group>
+                        <group>
+                            <field name="product_tmpl_id" />
+                            <field name="active" invisible="1" />
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Ersatzteile" name="ersatzteile">
+                            <field name="ersatzteil_ids" />
+                        </page>
+                        <page string="Notizen und Diagnosen" name="notiz">
+                            <field name="notiz" />
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="ebh_fahrrad_modell_view_search" model="ir.ui.view">
+        <field name="name">ebh.fahrrad.modell.search</field>
+        <field name="model">ebh.fahrrad.modell</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" />
+                <field name="marke_id" />
+                <filter
+                    name="echte_modelle"
+                    string="Ohne „unbekannt“"
+                    domain="[('ist_platzhalter', '=', False)]"
+                />
+                <filter
+                    name="archiviert"
+                    string="Archiviert"
+                    domain="[('active', '=', False)]"
+                />
+                <group>
+                    <filter
+                        name="nach_marke"
+                        string="Marke"
+                        context="{'group_by': 'marke_id'}"
+                    />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="ebh_fahrrad_modell_action" model="ir.actions.act_window">
+        <field name="name">Modelle</field>
+        <field name="res_model">ebh.fahrrad.modell</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

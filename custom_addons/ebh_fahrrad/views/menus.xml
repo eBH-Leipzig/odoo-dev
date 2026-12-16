@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <menuitem
+        id="ebh_fahrrad_menu_root"
+        name="Fahrräder"
+        web_icon="ebh_fahrrad,static/description/icon.png"
+        sequence="25"
+    />
+    <menuitem
+        id="ebh_fahrrad_menu_fahrraeder"
+        name="Fahrräder"
+        parent="ebh_fahrrad_menu_root"
+        action="ebh_fahrrad_action"
+        sequence="10"
+    />
+    <menuitem
+        id="ebh_fahrrad_menu_katalog"
+        name="Katalog"
+        parent="ebh_fahrrad_menu_root"
+        sequence="20"
+    />
+    <menuitem
+        id="ebh_fahrrad_menu_modelle"
+        name="Modelle"
+        parent="ebh_fahrrad_menu_katalog"
+        action="ebh_fahrrad_modell_action"
+        sequence="10"
+    />
+    <menuitem
+        id="ebh_fahrrad_menu_marken"
+        name="Marken"
+        parent="ebh_fahrrad_menu_katalog"
+        action="ebh_fahrrad_marke_action"
+        sequence="20"
+    />
+</odoo>
