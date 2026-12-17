@@ -15,6 +15,10 @@ class EbhMechaniker(models.Model):
     _name = "ebh.mechaniker"
     _description = "Mechaniker"
     _order = "sequence, name"
+    # Die Spalten der Werkstatt-Tafel hängen an den Mechanikern: Bei Änderungen
+    # den Ansichts-Zwischenspeicher leeren, sonst fehlen neue Spaltennamen.
+    _clear_cache_name = "templates"
+    _clear_cache_on_fields = ("name", "active", "sequence")
 
     name = fields.Char(required=True)
     user_id = fields.Many2one("res.users", string="Benutzer")
@@ -33,25 +37,6 @@ class EbhMechaniker(models.Model):
         "Sie bleiben frei für „Kunde wartet“ und Aufträge, die nach einer "
         "Pause weiterlaufen.",
     )
-
-    # Die Spalten der Werkstatt-Tafel hängen an den Mechanikern: Bei Änderungen
-    # den Ansichts-Zwischenspeicher leeren, sonst fehlen neue Spaltennamen.
-    @api.model_create_multi
-    def create(self, vals_list):
-        res = super().create(vals_list)
-        self.env.registry.clear_cache("templates")
-        return res
-
-    def write(self, vals):
-        res = super().write(vals)
-        if {"name", "active", "sequence"} & set(vals):
-            self.env.registry.clear_cache("templates")
-        return res
-
-    def unlink(self):
-        res = super().unlink()
-        self.env.registry.clear_cache("templates")
-        return res
 
 
 class EbhWerkstattplan(models.AbstractModel):
