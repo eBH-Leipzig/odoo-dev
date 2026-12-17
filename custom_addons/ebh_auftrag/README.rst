@@ -84,6 +84,12 @@ API
 Versionen
 =========
 
+* 20.0.1.10.0 – Belege im eBike-Haus-Stil: eigenes Berichtslayout „eBike-Haus“ (Logo
+  rechts, Absenderzeile, Fußzeile in vier Spalten aus Firmendaten mit Bank ohne
+  Umbruch), keine Steuerspalte (außer bei gemischten Sätzen), Summen „Gesamtbetrag /
+  darin enthalten … / Nettobetrag“, Fahrrad-Kasten auf Angebot/Auftrag/Rechnung, kein
+  Vertriebsmitarbeiter. Auftrags-/Rechnungsnummer wird an selbst gesetzte Betreffs
+  angehängt. Kopie gesendeter Mails per IMAP in „Sent Items“ (nur live).
 * 20.0.1.9.0 – „Kunde informieren?“ beim Wechsel auf Abholbereit (Statusleiste) bzw.
   Knopf in Auftrag und Werkstatt-Karte: SMS (Odoo-SMS, vorgewählt bei Handynummer),
   Mail (über leipzig@) oder WhatsApp als Aktion für ClaudIA. Texte anpassbar über

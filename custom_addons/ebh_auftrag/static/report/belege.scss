@@ -1,0 +1,68 @@
+// Belege im eBike-Haus-Stil (Odoo-Berichtslayout „eBike-Haus“)
+.o_ebh_kopf {
+    position: relative;
+    height: 36mm;
+    .o_ebh_logo {
+        text-align: right;
+        img {
+            max-height: 22mm;
+            max-width: 70mm;
+        }
+    }
+    .o_ebh_absender {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        font-size: 7pt;
+        color: #6b7280;
+        border-bottom: 0.3mm solid #9ca3af;
+        padding-bottom: 0.5mm;
+    }
+}
+.o_ebh_rad {
+    background: #f5f5f4;
+    border-radius: 2mm;
+    padding: 2.5mm 3.5mm;
+    font-size: 8.5pt;
+    span {
+        display: inline-block;
+        margin-right: 6mm;
+    }
+    strong {
+        font-weight: 600;
+    }
+}
+.o_ebh_gesamt td {
+    border-top: 0.4mm solid #1f2937 !important;
+    font-size: 11pt;
+}
+.o_ebh_enthalten td {
+    color: #4b5563;
+    font-size: 8.5pt;
+}
+.o_ebh_fuss {
+    border-top: 0.3mm solid #d1d5db;
+    padding-top: 2mm;
+    font-size: 6.8pt;
+    line-height: 1.5;
+    color: #4b5563;
+    td {
+        vertical-align: top;
+        padding-right: 3mm;
+    }
+    strong {
+        color: #1f2937;
+    }
+    p {
+        margin: 0;
+    }
+    .o_ebh_seite {
+        text-align: right;
+        font-size: 6.5pt;
+        color: #9ca3af;
+    }
+}
+// Anschrift links unter die Absenderzeile (Fensterumschlag), wenn kein Infoblock daneben steht
+.article .address > div[name="address"]:first-child {
+    margin-left: 0 !important;
+}

@@ -87,9 +87,10 @@ def phase_vor():
 def firma_und_buchhaltung():
     print("== Firma, Kontenrahmen, Steuern")
     werte = {
-        "report_footer": "<p>eBike-Haus.de GmbH · Geschäftsführer: S. Selle, W. Schlicht · "
-        "Amtsgericht Leipzig HRB 38554 · USt-IdNr. DE340468638 · St.-Nr. 231/108/18165 · "
-        "WEEE-Reg.-Nr. DE 85773044</p>",
+        # Spalte 2 der Beleg-Fußzeile (Layout „eBike-Haus“); nur USt-IdNr., keine St.-Nr.
+        "report_footer": "<p>Geschäftsführung<br/>S. Selle &amp; W. Schlicht<br/>"
+        "Amtsgericht Leipzig HRB 38554<br/>USt-IdNr. DE340468638</p>",
+        "phone": "0341 97854310",
         "invoice_terms": "<p>Das Rechnungsdatum entspricht dem Leistungsdatum.</p>",
     }
     if "l10n_de_stnr" in firma._fields:
@@ -118,6 +119,8 @@ def firma_und_buchhaltung():
     )
     if eu and not eu.vat_required:
         eu.vat_required = True
+    if eu and "note" in eu._fields and not eu.note:
+        eu.note = "Steuerfreie innergemeinschaftliche Lieferung (§ 4 Nr. 1b i. V. m. § 6a UStG)."
     if not eu:
         melde("Steuerzuordnung „Geschäftspartner EU (mit USt-ID)“ nicht gefunden – von Hand prüfen")
 
@@ -209,6 +212,8 @@ def einstellungen():
         firma.sale_invoice_policy = "order"
     if "incoterm_id" in s._fields:
         werte["incoterm_id"] = False
+    if "show_line_subtotals_tax_selection" in s._fields:
+        werte["show_line_subtotals_tax_selection"] = "tax_included"
     s.write({k: v for k, v in werte.items() if k in s._fields})
     s.execute()
 
@@ -576,6 +581,15 @@ def benutzer_anlegen():
     return ergebnis
 
 
+def belege():
+    print("== Belege: Layout eBike-Haus, Open Sans")
+    layout = env.ref("ebh_auftrag.external_layout_ebh", raise_if_not_found=False)
+    if layout:
+        firma.external_report_layout_id = layout
+    if "font" in firma._fields:
+        firma.font = "Open_Sans"
+
+
 def mail_und_sms():
     print("== Mail-Postausgang (leipzig@ über Strato), Kommunikation")
     werte = {
@@ -618,6 +632,7 @@ def phase_nach():
     benutzer = benutzer_anlegen()
     werkstatt(benutzer)
     mail_und_sms()
+    belege()
     status = firma.ebh_get_setup_status() if hasattr(firma, "ebh_get_setup_status") else {"ok": True, "issues": []}
     for t in status["issues"]:
         melde("Prüfung: " + t)

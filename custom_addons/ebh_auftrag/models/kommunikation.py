@@ -9,7 +9,13 @@ markiert, SMS werden nur im Verlauf vermerkt. Auf PROD setzt das
 Einrichtungs-Skript ``ebh.kommunikation_live = 1``.
 """
 
+import imaplib
+import logging
+import time
+
 from odoo import api, models
+
+_logger = logging.getLogger(__name__)
 
 # Odoo-Standardlayouts → eBH-Layouts (views/mail_layout.xml)
 EBH_LAYOUTS = {
@@ -130,3 +136,71 @@ class MailThread(models.AbstractModel):
         return self.env["mail.render.mixin"]._replace_local_links(
             mail_body, self.get_base_url()
         )
+
+
+class IrMailServer(models.Model):
+    _inherit = "ir.mail_server"
+
+    def send_email(self, message, mail_server_id=None, *args, **kwargs):
+        """Nach dem Versand eine Kopie in den Gesendet-Ordner des Postfachs legen
+        (IMAP, gleicher Zugang wie der Postausgang), damit Odoo-Mails in
+        Thunderbird unter „Gesendet“ stehen. Nur wenn live (nicht auf DEV)."""
+        message_id = super().send_email(message, mail_server_id, *args, **kwargs)
+        try:
+            self._ebh_gesendet_kopie(message, mail_server_id)
+        except Exception as fehler:  # Kopie darf den Versand nie stören
+            _logger.warning("Gesendet-Kopie nicht abgelegt: %s", fehler)
+        return message_id
+
+    def _ebh_gesendet_kopie(self, message, mail_server_id):
+        if not self.env["ebh.kommunikation"].ebh_ist_live():
+            return False
+        param = self.env["ir.config_parameter"].sudo()
+        if (param.get_str("ebh.gesendet_kopie") or "1") != "1":
+            return False
+        server = (
+            self.sudo().browse(mail_server_id)
+            if mail_server_id
+            else self.sudo().search([], order="sequence", limit=1)
+        )
+        if not server or not server.smtp_user or not server.smtp_pass:
+            return False
+        host = param.get_str("ebh.gesendet_imap_host") or server.smtp_host.replace(
+            "smtp.", "imap.", 1
+        )
+        ordner = param.get_str("ebh.gesendet_ordner") or "Sent Items"
+        with imaplib.IMAP4_SSL(host, 993, timeout=20) as imap:
+            imap.login(server.smtp_user, server.smtp_pass)
+            imap.append(
+                '"%s"' % ordner,
+                "\\Seen",
+                imaplib.Time2Internaldate(time.time()),
+                message.as_bytes(),
+            )
+        return True
+
+
+class SaleOrderBetreff(models.Model):
+    _inherit = "sale.order"
+
+    def message_post(self, **kwargs):
+        kwargs = _betreff_mit_nummer(self, kwargs)
+        return super().message_post(**kwargs)
+
+
+class AccountMoveBetreff(models.Model):
+    _inherit = "account.move"
+
+    def message_post(self, **kwargs):
+        kwargs = _betreff_mit_nummer(self, kwargs)
+        return super().message_post(**kwargs)
+
+
+def _betreff_mit_nummer(datensatz, kwargs):
+    """Auftrags-/Rechnungsnummer an einen selbst gesetzten Betreff anhängen, damit
+    Antworten in Thunderbird dem Vorgang zugeordnet werden können."""
+    betreff = kwargs.get("subject")
+    if betreff and len(datensatz) == 1 and datensatz.name and datensatz.name != "/":
+        if datensatz.name not in str(betreff):
+            kwargs = dict(kwargs, subject="%s (%s)" % (betreff, datensatz.name))
+    return kwargs

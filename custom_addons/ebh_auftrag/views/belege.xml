@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- Belege im eBike-Haus-Stil (Entwurf von Wolfgang freigegeben 17.12.2026):
+         Logo rechts, Absenderzeile über dem Anschriftfeld, Fußzeile in vier Spalten
+         aus den Firmendaten, keine Steuerspalte, Bruttopreise, „darin enthalten“. -->
+
+    <!-- Berichtslayout ===================================================== -->
+    <template id="external_layout_ebh" name="eBH: Belege">
+        <div t-attf-class="o_company_#{company.id}_layout header o_ebh_kopf">
+            <div class="o_ebh_logo">
+                <img t-if="company.logo" t-att-src="image_data_uri(company.logo)" alt="Logo" />
+            </div>
+            <div class="o_ebh_absender">
+                <t t-out="company.name" /> · <t t-out="company.street" /> · <t t-out="company.zip" /> <t
+                    t-out="company.city"
+                />
+            </div>
+        </div>
+        <t t-call="web.external_layout_body" snail_mail_compatible="True">
+            <t t-out="0" />
+        </t>
+        <div t-attf-class="footer o_company_#{company.id}_layout o_ebh_fuss {{report_type != 'pdf' and 'mt-auto'}}">
+            <t t-set="ebh_bank" t-value="company.partner_id.bank_ids[:1]" />
+            <table class="w-100 table-borderless">
+                <tr>
+                    <td>
+                        <strong t-out="company.name" /><br />
+                        <t t-out="company.street" /><br />
+                        <t t-out="company.zip" /> <t t-out="company.city" />
+                    </td>
+                    <td>
+                        <div t-field="company.report_footer" />
+                    </td>
+                    <td t-if="ebh_bank">
+                        <t t-set="ebh_iban" t-value="(ebh_bank.account_number or '').replace(' ', '')" />
+                        <t t-out="ebh_bank.bank_name or 'Bank'" /><br />
+                        <span class="text-nowrap">IBAN <t
+                                t-out="' '.join(ebh_iban[i:i + 4] for i in range(0, len(ebh_iban), 4))"
+                            /></span><br />
+                        <span t-if="ebh_bank.bank_bic" class="text-nowrap">BIC <t t-out="ebh_bank.bank_bic" /></span>
+                    </td>
+                    <td>
+                        <t t-if="company.phone">Tel. <t t-out="company.phone" /><br /></t>
+                        <t t-out="company.email" /><br />
+                        <t t-out="(company.website or '').replace('https://', '').replace('http://', '')" />
+                    </td>
+                </tr>
+            </table>
+            <div t-if="report_type == 'pdf'" class="o_ebh_seite">
+                Seite <span class="page" /> von <span class="topage" />
+            </div>
+        </div>
+    </template>
+
+    <record id="report_layout_ebh" model="report.layout">
+        <field name="name">eBike-Haus</field>
+        <field name="sequence">1</field>
+        <field name="view_id" ref="ebh_auftrag.external_layout_ebh" />
+    </record>
+
+    <!-- Summen: Gesamtbetrag, darin enthaltene USt ============================ -->
+    <template id="summen_brutto" name="eBH: Summen brutto">
+        <t t-set="ebh_gruppen" t-value="[g for s in tax_totals['subtotals'] for g in s['tax_groups']]" />
+        <tr class="o_total o_ebh_gesamt">
+            <td><strong>Gesamtbetrag</strong></td>
+            <td class="text-end">
+                <strong
+                    t-out="tax_totals['total_amount_currency']"
+                    t-options="{'widget': 'monetary', 'display_currency': currency}"
+                />
+            </td>
+        </tr>
+        <tr t-foreach="ebh_gruppen" t-as="gruppe" class="o_ebh_enthalten">
+            <td>
+                <t t-if="gruppe['tax_amount_currency']">darin enthalten <t t-out="gruppe['group_name']" /></t>
+                <t t-else="">steuerfrei (<t t-out="gruppe['group_name']" />)</t>
+            </td>
+            <td class="text-end">
+                <span
+                    t-out="gruppe['tax_amount_currency']"
+                    t-options="{'widget': 'monetary', 'display_currency': currency}"
+                />
+            </td>
+        </tr>
+        <tr class="o_ebh_enthalten">
+            <td>Nettobetrag</td>
+            <td class="text-end">
+                <span
+                    t-out="tax_totals['base_amount_currency']"
+                    t-options="{'widget': 'monetary', 'display_currency': currency}"
+                />
+            </td>
+        </tr>
+    </template>
+
+    <!-- Fahrrad-Kasten (Auftrag/Angebot) ===================================== -->
+    <template id="report_saleorder_document_ebh" inherit_id="sale.report_saleorder_document">
+        <!-- keine Steuerspalte, Bruttobeträge an den Positionen -->
+        <t t-set="hide_taxes_details" position="attributes">
+            <attribute name="t-value">True</attribute>
+        </t>
+        <!-- Steuerspalte nur bei gemischten Sätzen (z. B. 19 % und 0 %) -->
+        <t t-set="display_taxes" position="attributes">
+            <attribute
+                name="t-value"
+            >len(set(lines_to_report.filtered(lambda l: not l.display_type).tax_ids.mapped('amount'))) &gt; 1</attribute>
+        </t>
+        <!-- kein „Vertriebsmitarbeiter“ -->
+        <xpath expr="//div[@id='informations']//div[@t-if='doc.user_id.name']" position="attributes">
+            <attribute name="t-if">False</attribute>
+        </xpath>
+        <xpath expr="//div[@id='informations']" position="after">
+            <t t-call="ebh_auftrag.fahrrad_kasten" beleg="doc" />
+        </xpath>
+        <xpath expr="//t[@t-call='sale.document_tax_totals']" position="replace">
+            <t t-call="ebh_auftrag.summen_brutto" tax_totals="doc.tax_totals" currency="doc.currency_id" />
+        </xpath>
+    </template>
+
+    <template id="fahrrad_kasten" name="eBH: Fahrrad-Kasten">
+        <div
+            class="o_ebh_rad mb-4"
+            t-if="beleg.ebh_fahrrad_id or beleg.ebh_km or beleg.ebh_fallnummer or beleg.ebh_leasing_vertrag"
+        >
+            <span t-if="beleg.ebh_fahrrad_id"><strong>Fahrrad</strong> <t
+                    t-out="beleg.ebh_fahrrad_id.display_name.split(' · ')[0]"
+                /></span>
+            <span t-if="beleg.ebh_rahmennummer"><strong>Rahmennummer</strong> <t t-out="beleg.ebh_rahmennummer" /></span>
+            <span t-if="beleg.ebh_km"><strong>Kilometerstand</strong> <t
+                    t-out="'{:,}'.format(beleg.ebh_km).replace(',', '.')"
+                /> km</span>
+            <span t-if="beleg.ebh_fallnummer"><strong>Fall-/Schadennr.</strong> <t t-out="beleg.ebh_fallnummer" /></span>
+            <span t-if="beleg.ebh_schadenart"><strong>Schadenart</strong> <span t-field="beleg.ebh_schadenart" /></span>
+            <span t-if="beleg.ebh_leasing_vertrag"><strong>Leasingvertrag</strong> <t
+                    t-out="beleg.ebh_leasing_vertrag"
+                /></span>
+            <span t-if="beleg.ebh_versicherung_nummer"><strong>Versicherungsnr.</strong> <t
+                    t-out="beleg.ebh_versicherung_nummer"
+                /></span>
+        </div>
+    </template>
+
+    <!-- Rechnung / Gutschrift ================================================ -->
+    <template id="report_invoice_document_ebh" inherit_id="account.report_invoice_document" priority="20">
+        <t t-set="display_taxes" position="attributes">
+            <attribute
+                name="t-value"
+            >len(set(o.invoice_line_ids.filtered(lambda l: l.display_type == 'product').tax_ids.mapped('amount'))) &gt; 1</attribute>
+        </t>
+        <!-- alter Fahrrad-Block (20.0.1.6) durch den Kasten ersetzen -->
+        <xpath expr="//div[@id='ebh_fahrrad']" position="replace">
+            <t t-call="ebh_auftrag.fahrrad_kasten" beleg="o" />
+        </xpath>
+        <xpath expr="//t[@t-call='account.document_tax_totals']" position="replace">
+            <t t-call="ebh_auftrag.summen_brutto" tax_totals="o.tax_totals" currency="o.currency_id" />
+        </xpath>
+    </template>
+</odoo>
