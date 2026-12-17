@@ -148,3 +148,13 @@ Leasingvertrag, Versicherungsnr., Kilometerstand (Freigabe-Code nicht).
 
 **Schritt 2 (offen):** Pflichtfelder je Rechnungsempfänger (z. B. Prophete: Case-Nr.,
 Kaufdatum, Artikelnr.; Versicherung: Schadennummer, Rahmennummer).
+
+## Übersichtlichkeit Auftragsseite – Vorschlag, wartet auf Runde mit Sandra (17.12.)
+
+Stand bleibt vorerst so (Wolfgang). Vorschlag für die nächste Runde:
+1. Block „Leasing · Versicherung · Garantie“ nur, wenn ein Dritter zahlt, das Rad
+   Leasing/Versicherung hat oder eine Fallnummer da ist – sonst einklappbar.
+2. Darin nur die passenden Teile (Leasing nur bei Leasing usw.).
+3. Werkstatt-Block straffen: Kilometerstand neben Fahrrad, Statusleiste in den
+   Block, „Kunde wartet“ + „Eskalation“ in einer Zeile; Kilometerfeld leer statt „0“.
+4. Verlauf rechts verstecken (Agenda: interne Bemerkungen + Log).
