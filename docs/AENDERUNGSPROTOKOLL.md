@@ -175,3 +175,5 @@ Entscheidung: [`adr/0004-werkstattplanung-nach-punkten.md`](adr/0004-werkstattpl
 | [EINST] | Mechaniker | Jan (Benutzer jan, 10 Punkte/Tag, Puffer 2) und Karl (Benutzer karl, 6 Punkte/Tag, Puffer 1 – Startwert für Neuradmontagen, anpassen) |
 | [TEST] | Werkstatt-Testaufträge | S00007 (22.12., Kunde wartet), S00008 (23.12.), S00009 (ohne Termin), alle TEST Kunde – löschen, sobald echte Daten kommen |
 | [MODUL] | `ebh_auftrag` 20.0.1.3.2 | Neuer oder umbenannter Mechaniker bekommt sofort seinen Spaltennamen auf der Tafel |
+| [MODUL] | `ebh_auftrag` 20.0.1.4.0 | Kapazität aus Arbeitszeit und Abwesenheiten des mit dem Mechaniker verknüpften Mitarbeiters; Hinweis „Laden zu“ an Arbeitstagen ohne Kundenverkehr; Abhängigkeit `hr`. 20 Tests |
+| [EINST] | Öffnungszeiten, Feiertage, Mitarbeiter | Apps Mitarbeiter/Abwesenheiten; Firmen-Arbeitszeit „Laden Leipzig – Öffnungszeiten“ variabel (Winter Mi–Fr, Sommer Di–Sa, aus Cycly); Weihnachtspause und Feiertage Sachsen 2027 als globale Abwesenheit; Arbeitszeit „Werkstatt Mo–Fr“; Mitarbeiter Jan/Karl ↔ Mechaniker (Entscheidung Wolfgang 17.12.: Odoo-Bordmittel statt eigenem Modul) |

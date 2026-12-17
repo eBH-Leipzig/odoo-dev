@@ -89,6 +89,10 @@ Status: `[ ]` offen · `[x]` erledigt · `[~]` teilweise / mit Anmerkung
 | Kategorie „eBikes“: „Fahrräder: Rad-Akte beim Verkauf anlegen“ | [x] | [ ] |
 | Abrechnungshinweise und „Rechnungen gehen an“ an Leasing/Versicherung/Hersteller | [x] | [ ] |
 | Mechaniker (Werkstatt › Konfiguration › Mechaniker): Jan 10 Punkte/Tag, Puffer 2; Karl 6 Punkte/Tag, Puffer 1 – Startwerte, nach Erfahrung anpassen | [x] | [ ] |
+| Apps „Mitarbeiter“ (`hr`, kommt mit `ebh_auftrag`) und „Abwesenheiten“ (`hr_holidays`) installiert | [x] | [ ] |
+| Firmen-Arbeitszeit = Laden-Öffnungszeiten, Typ „variabel“: Winterzeiten Mi–Fr 10–18 (11.11.2026–28.02.2027), Di–Sa 10–18 (02.03.–10.11.2027) – jedes Jahr verlängern (Quelle: Cycly › Öffnungszeiten) | [x] | [ ] |
+| Globale Abwesenheiten: Weihnachtspause 24.12.2026–02.01.2027, Feiertage Sachsen 2027 (bundesweite legt Odoo selbst an, auf Deutsch umbenannt; Reformationstag, Buß- und Bettag, Weihnachten 2027 ergänzt) | [x] | [ ] |
+| Arbeitszeit „Werkstatt Mo–Fr“ 10–18 (Annahme, mit Wolfgang klären); Mitarbeiter Jan Müller und Karl Pfeiffer damit angelegt und mit den Mechanikern verknüpft | [x] | [ ] |
 | Werkstatt-Größe an den Arbeitswerten (klein/groß) – kommt mit den Arbeitswerten aus Cycly | [ ] | [ ] |
 
 ## Kasse
