@@ -50,3 +50,13 @@ oder elektronisch (mit Zustimmung). Belegausgabe ist Pflicht, Mitnahme nicht.
 - fiskaly-Vertrag/Testzugang (Wolfgang) und Kosten (Forum: ~15 €/Kasse/Monat, ungeprüft).
 - Eine oder zwei Kassen (zwei Arbeitsplätze an einer Theke)?
 - Repo vorher auf privat (Luke).
+
+## Zeitplan (Wolfgang, 17.12.2026)
+- fiskaly-Konto ist angelegt (Testumgebung).
+- TSE-Modul wird **zum Schluss** gebaut, wenn die Abläufe stehen (Aufträge aus
+  Cycly nachgestellt, Sonderfälle bekannt).
+- Bis dahin Liste **kassenrelevanter Sonderfälle** führen (fällt beim Nachstellen
+  auf): Rabatte, Erstattungen/Storno, Gutscheine, Anzahlungen, Kundenanteil bei
+  Leasing/Versicherung, Barzahlung auf Rechnung, Trinkgeld, Kassenein-/-auslagen.
+- Optional vorab: kleiner Probelauf (eine Test-Transaktion aus DEV gegen die
+  fiskaly-Sandbox), um technische Überraschungen früh auszuschließen.
