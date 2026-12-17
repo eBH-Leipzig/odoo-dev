@@ -21,4 +21,4 @@ Ein Werkstattauftrag hat oft mehrere Zahler: Leasinggesellschaft (Inspektion), K
 
 - Der Umweg über „Zahlt: …“ im Positionstext entfällt.
 - Versicherungen ohne Leasing (Alteos, Fahrsicherung) bekommen keine eigene Rechnung: Dort zahlt laut Handbuch der Kunde, die Position bleibt auf dem Kunden.
-- Offen: Werkstatt-Status, Diagnosepauschale, automatische Vorgaben je Leasinggesellschaft (z. B. Inspektion → Leasing), Pflichtangaben auf Rechnungen (Schaden-/Leasingnummer).
+- Offen: Werkstatt-Status, automatische Vorgaben je Leasinggesellschaft (z. B. Inspektion → Leasing), Pflichtangaben auf Rechnungen (Schaden-/Leasingnummer).
