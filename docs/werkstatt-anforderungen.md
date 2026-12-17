@@ -54,9 +54,8 @@ Quellen: Cycly (Werkstatt, Auftrag, Kalender, Reparatur-Annahme), Zeitmechanik (
 
 ## Agenda (Stand 18.12.2026, Wolfgang)
 
-1. **Interne Bemerkungen und Log (ein Thema):** Wo stehen interne Bemerkungen
-   zum Auftrag? Der Verlauf (Chatter/Log) ist viel zu präsent und soll versteckt
-   werden. Zusammen besprechen.
+1. ~~Interne Bemerkungen und Log~~ – erledigt 17.12.2026: alles rechts, Verlauf
+   ausblendbar, KI-Kasten „Was steht an“ (siehe konzept-kommunikation.md).
 2. **Überblick „komplett abgerechnet?“:** Man muss sehen, welche Aufträge
    vollständig abgerechnet sind und welche nicht. Im Zusammenhang mit oder nach
    dem Kassen-Thema klären; evtl. mit einem Status (ähnlich „pausiert“) verbinden.
