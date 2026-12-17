@@ -9,21 +9,22 @@
     padding-right: 0 !important;
 }
 
-.o_ebh_kopf {
-    padding-top: 12mm;
-    text-align: right;
-    img {
-        height: 22mm;
-        max-width: 70mm;
-    }
-}
-
 .o_ebh_beleg {
     position: relative;
     font-size: 9.5pt;
     line-height: 1.45;
     color: #1f2937;
 
+    // Seitenrand oben 12 mm: Logo 22 mm hoch, Absenderzeile damit bei 45 mm
+    .o_ebh_logo {
+        height: 22mm;
+        margin-bottom: 11mm;
+        text-align: right;
+        img {
+            height: 22mm;
+            max-width: 70mm;
+        }
+    }
     // Anschriftzone 45–90 mm (DIN 5008 Form B): Absenderzeile, darunter Empfänger
     .o_ebh_anschriftzone {
         min-height: 45mm;
@@ -61,7 +62,7 @@
     // Kopfdaten rechts neben der Anschrift
     #informations {
         position: absolute;
-        top: 3mm;
+        top: 36mm;
         right: 0;
         width: 62mm;
         display: block !important;
