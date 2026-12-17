@@ -212,8 +212,6 @@ def einstellungen():
         firma.sale_invoice_policy = "order"
     if "incoterm_id" in s._fields:
         werte["incoterm_id"] = False
-    if "show_line_subtotals_tax_selection" in s._fields:
-        werte["show_line_subtotals_tax_selection"] = "tax_included"
     s.write({k: v for k, v in werte.items() if k in s._fields})
     s.execute()
 
