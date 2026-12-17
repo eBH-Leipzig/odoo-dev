@@ -62,7 +62,10 @@ services:
       - HOST=odoo-db-dev
       - USER=${DB_USER_DEV:-odoo}
       - PASSWORD=${DB_PASSWORD_DEV:-odoopass}
-    command: odoo --dev=xml,reload,qweb,sql,werkzeug --addons-path=/mnt/extra-addons,/usr/lib/python3/dist-packages/odoo/addons -d dev_db
+    # Auf dem Server ohne Entwicklermodus (der liest Ansichten bei jedem Aufruf neu
+    # und protokolliert jede Abfrage – macht DEV sehr zäh). Lokal schaltet
+    # docker-compose.local.yml den Entwicklermodus wieder ein.
+    command: odoo --addons-path=/mnt/extra-addons,/usr/lib/python3/dist-packages/odoo/addons -d dev_db
     volumes:
       - odoo-web-data-dev:/var/lib/odoo
       - ./custom_addons:/mnt/extra-addons

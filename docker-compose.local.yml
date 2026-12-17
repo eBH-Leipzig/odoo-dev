@@ -5,6 +5,8 @@
 # Odoo dann unter http://localhost:8069, ohne Traefik.
 services:
   odoo-dev:
+    # Lokal mit Entwicklermodus (Live-Nachladen), siehe CLAUDE.md Abschnitt 5
+    command: odoo --dev=xml,reload,qweb,sql,werkzeug --addons-path=/mnt/extra-addons,/usr/lib/python3/dist-packages/odoo/addons -d dev_db
     ports:
       - "8069:8069"
       - "8072:8072"
