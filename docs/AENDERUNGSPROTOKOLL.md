@@ -151,3 +151,6 @@ Entscheidung: [`adr/0003-rechnungsempfaenger-je-position.md`](adr/0003-rechnungs
 | Art | Änderung | Details |
 |---|---|---|
 | [MODUL] | `ebh_auftrag` 20.0.1.0.0 | Fahrrad am Auftrag; Spalte „Zahlt“ je Position mit Vorschlägen aus der Rad-Akte (Kunde, Leasing, Versicherung, Hersteller) oben, darunter alle Kontakte; Rechnung je Empfänger, Kundenanteil an der Kasse (Kasse lädt nur Kundenpositionen); am Partner „Rechnungen gehen an“ und „So rechnen wir ab“; an der Marke „Hersteller (Garantie)“. 10 Tests |
+| [EINST] | Abrechnungshinweise | „So rechnen wir ab“ an 13 Leasinggesellschaften, 4 Versicherern und Prophete, aus dem Partner-Handbuch (JobRad: Übergabetoken, Assona: PDF im Portal, Prophete: Mail – Vorgaben Wolfgang) |
+| [EINST] | Neue Partner | AGL Active Service GmbH (Debitor 11235) als „Rechnungen gehen an“ bei eurorad; Hersteller mit Stichwort und Cycly-Debitor: Prophete In Moving GmbH (12606, rechnung@prophete.de), VanMoof Netherlands B.V. (11471), Deruiz (15587), Hypaths / Lemmo (13200) – Adressen kommen mit der Datenübernahme |
+| [TEST] | Testauftrag S00005 | TEST Kunde mit fremdem Test-Rad (JobRad, Assona, Marke → Prophete): Inspektion → JobRad, Verschleiß → Kunde, Unfall → Assona. „Rechnung erstellen“ → 2 Entwürfe (JobRad 99 €, Assona 180 €), Kundenposition bleibt für die Kasse offen. Testartikel TEST-INSP, TEST-VERSCH, TEST-SCHADEN |
