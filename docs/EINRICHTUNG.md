@@ -81,6 +81,14 @@ Status: `[ ]` offen · `[x]` erledigt · `[~]` teilweise / mit Anmerkung
 | 13 Leasinggesellschaften, 4 Versicherer mit Servicepaketen/Tarifen in den Notizen, Debitorennummer als Referenz | [x] | [ ] |
 | Öffnungszeiten Di–Sa 10–18 als Firmenkalender; Ausnahmen (Winter, Weihnachten) | [~] | [ ] |
 
+## Werkstatt
+
+| Punkt | DEV | PROD |
+|---|---|---|
+| Pausengründe (Werkstatt › Konfiguration): Teile warten, Garantiefreigabe warten, Kundenfreigabe warten, Versicherungsfreigabe warten, Fahrrad warten | [x] | [ ] |
+| Kategorie „eBikes“: „Fahrräder: Rad-Akte beim Verkauf anlegen“ | [x] | [ ] |
+| Abrechnungshinweise und „Rechnungen gehen an“ an Leasing/Versicherung/Hersteller | [x] | [ ] |
+
 ## Kasse
 
 | Punkt | DEV | PROD |

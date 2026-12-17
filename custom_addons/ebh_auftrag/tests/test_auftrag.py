@@ -2,6 +2,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 from unittest.mock import patch
 
+from odoo.exceptions import ValidationError
 from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
 
@@ -191,3 +192,42 @@ class TestAuftrag(TransactionCase):
         self.assertEqual(
             auftrag.ebh_empfaenger_rollen.split("|")[0], f"{self.kunde.id}:Kunde"
         )
+
+    # --- Werkstatt-Status -----------------------------------------------------
+
+    def _werkstatt(self):
+        return self.env["sale.order"].create(
+            {
+                "partner_id": self.kunde.id,
+                "ebh_fahrrad_id": self.rad.id,
+                "ebh_ist_werkstatt": True,
+            }
+        )
+
+    def test_werkstatt_startet_angekuendigt(self):
+        auftrag = self._werkstatt()
+        self.assertEqual(auftrag.ebh_werkstatt_status, "angekuendigt")
+        normal = self._auftrag([False])
+        self.assertFalse(normal.ebh_werkstatt_status)
+
+    def test_pausieren_braucht_grund(self):
+        auftrag = self._werkstatt()
+        with self.assertRaises(ValidationError):
+            auftrag.ebh_status_setzen("pausiert")
+
+    def test_pause_mit_grund_und_wieder_weiter(self):
+        teile = self.env["ebh.pausengrund"].create({"name": "Teile warten"})
+        auftrag = self._werkstatt()
+        auftrag.ebh_status_setzen("pausiert", teile.id)
+        self.assertEqual(auftrag.ebh_pausengrund_id, teile)
+        self.assertTrue(auftrag.ebh_pausiert_seit)
+        seit = auftrag.ebh_pausiert_seit
+        # Grund wechseln: „pausiert seit“ bleibt
+        kunde = self.env["ebh.pausengrund"].create({"name": "Kundenfreigabe warten"})
+        auftrag.ebh_pausengrund_id = kunde
+        auftrag.ebh_status_setzen("pausiert", kunde.id)
+        self.assertEqual(auftrag.ebh_pausiert_seit, seit)
+        # Weiter: Grund und Datum werden geleert
+        auftrag.ebh_status_setzen("in_arbeit")
+        self.assertFalse(auftrag.ebh_pausengrund_id)
+        self.assertFalse(auftrag.ebh_pausiert_seit)

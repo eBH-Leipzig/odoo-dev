@@ -5,7 +5,24 @@
         <field name="model">sale.order</field>
         <field name="inherit_id" ref="sale.view_order_form" />
         <field name="arch" type="xml">
+            <xpath expr="//sheet/div[hasclass('oe_title')]" position="before">
+                <div class="mb-2" invisible="not ebh_ist_werkstatt">
+                    <field
+                        name="ebh_werkstatt_status"
+                        widget="statusbar"
+                        options="{'clickable': '1'}"
+                    />
+                </div>
+            </xpath>
             <xpath expr="//group[@name='partner_details']" position="inside">
+                <field name="ebh_ist_werkstatt" />
+                <field
+                    name="ebh_pausengrund_id"
+                    invisible="ebh_werkstatt_status != 'pausiert'"
+                    required="ebh_werkstatt_status == 'pausiert'"
+                    options="{'no_create': True, 'no_open': True}"
+                />
+                <field name="ebh_pausiert_seit" invisible="not ebh_pausiert_seit" />
                 <field
                     name="ebh_fahrrad_id"
                     options="{'no_quick_create': True}"

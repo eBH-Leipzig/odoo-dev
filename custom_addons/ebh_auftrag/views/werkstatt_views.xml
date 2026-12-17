@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="ebh_werkstatt_view_kanban" model="ir.ui.view">
+        <field name="name">sale.order.kanban.ebh.werkstatt</field>
+        <field name="model">sale.order</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <kanban
+                default_group_by="ebh_werkstatt_status"
+                quick_create="false"
+                group_create="false"
+                group_delete="false"
+                group_edit="false"
+                records_draggable="true"
+            >
+                <field name="ebh_werkstatt_status" />
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between">
+                            <field name="name" class="fw-bold" />
+                            <field name="amount_total" widget="monetary" />
+                        </div>
+                        <field name="partner_id" />
+                        <field name="ebh_fahrrad_id" class="text-muted" />
+                        <div t-if="record.ebh_pausengrund_id.raw_value" class="mt-1">
+                            <span class="badge text-bg-warning">
+                                <field name="ebh_pausengrund_id" />
+                            </span>
+                            <span class="text-muted ms-1">
+                                seit <field name="ebh_pausiert_seit" widget="date" />
+                            </span>
+                        </div>
+                        <field name="currency_id" invisible="1" />
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="ebh_werkstatt_view_list" model="ir.ui.view">
+        <field name="name">sale.order.list.ebh.werkstatt</field>
+        <field name="model">sale.order</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name" />
+                <field name="date_order" string="Datum" widget="date" />
+                <field name="partner_id" />
+                <field name="ebh_fahrrad_id" />
+                <field name="ebh_werkstatt_status" widget="badge" />
+                <field name="ebh_pausengrund_id" />
+                <field name="ebh_pausiert_seit" widget="date" optional="show" />
+                <field name="amount_total" sum="Summe" />
+                <field name="currency_id" column_invisible="1" />
+            </list>
+        </field>
+    </record>
+
+    <record id="ebh_werkstatt_view_search" model="ir.ui.view">
+        <field name="name">sale.order.search.ebh.werkstatt</field>
+        <field name="model">sale.order</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" />
+                <field name="partner_id" />
+                <field name="ebh_fahrrad_id" />
+                <field name="ebh_pausengrund_id" />
+                <filter
+                    name="offen"
+                    string="Offen"
+                    domain="[('ebh_werkstatt_status', '!=', 'erledigt')]"
+                />
+                <filter
+                    name="pausiert"
+                    string="Pausiert"
+                    domain="[('ebh_werkstatt_status', '=', 'pausiert')]"
+                />
+                <filter
+                    name="abholbereit"
+                    string="Abholbereit"
+                    domain="[('ebh_werkstatt_status', '=', 'abholbereit')]"
+                />
+                <group>
+                    <filter
+                        name="nach_status"
+                        string="Status"
+                        context="{'group_by': 'ebh_werkstatt_status'}"
+                    />
+                    <filter
+                        name="nach_pausengrund"
+                        string="Pausengrund"
+                        context="{'group_by': 'ebh_pausengrund_id'}"
+                    />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="ebh_werkstatt_action" model="ir.actions.act_window">
+        <field name="name">Werkstatt</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('ebh_ist_werkstatt', '=', True)]</field>
+        <field
+            name="context"
+        >{'default_ebh_ist_werkstatt': True, 'search_default_offen': 1}</field>
+        <field name="search_view_id" ref="ebh_werkstatt_view_search" />
+        <field
+            name="view_ids"
+            eval="[(5, 0, 0),
+                   (0, 0, {'view_mode': 'kanban', 'view_id': ref('ebh_werkstatt_view_kanban')}),
+                   (0, 0, {'view_mode': 'list', 'view_id': ref('ebh_werkstatt_view_list')}),
+                   (0, 0, {'view_mode': 'form', 'view_id': ref('sale.view_order_form')})]"
+        />
+    </record>
+
+    <record id="ebh_pausengrund_view_list" model="ir.ui.view">
+        <field name="name">ebh.pausengrund.list</field>
+        <field name="model">ebh.pausengrund</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle" />
+                <field name="name" />
+            </list>
+        </field>
+    </record>
+
+    <record id="ebh_pausengrund_action" model="ir.actions.act_window">
+        <field name="name">Pausengründe</field>
+        <field name="res_model">ebh.pausengrund</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <menuitem
+        id="ebh_werkstatt_menu_root"
+        name="Werkstatt"
+        web_icon="ebh_fahrrad,static/description/icon.png"
+        sequence="24"
+    />
+    <menuitem
+        id="ebh_werkstatt_menu_auftraege"
+        name="Aufträge"
+        parent="ebh_werkstatt_menu_root"
+        action="ebh_werkstatt_action"
+        sequence="10"
+    />
+    <menuitem
+        id="ebh_werkstatt_menu_fahrraeder"
+        name="Fahrräder"
+        parent="ebh_werkstatt_menu_root"
+        action="ebh_fahrrad.ebh_fahrrad_action"
+        sequence="20"
+    />
+    <menuitem
+        id="ebh_werkstatt_menu_konfig"
+        name="Konfiguration"
+        parent="ebh_werkstatt_menu_root"
+        sequence="90"
+        groups="sales_team.group_sale_manager"
+    />
+    <menuitem
+        id="ebh_werkstatt_menu_pausengruende"
+        name="Pausengründe"
+        parent="ebh_werkstatt_menu_konfig"
+        action="ebh_pausengrund_action"
+        sequence="10"
+    />
+</odoo>

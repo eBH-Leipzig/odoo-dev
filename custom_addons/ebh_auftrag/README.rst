@@ -30,6 +30,20 @@ Am Partner (Firmen), Reiter **Abrechnung**:
 
 An der Marke: **Hersteller (Garantie)** – wird als Empfänger vorgeschlagen.
 
+Werkstatt
+=========
+
+* App **Werkstatt › Aufträge**: Tafel nach Status (Angekündigt, Angenommen,
+  In Arbeit, Pausiert, Abholbereit, Erledigt), Karten lassen sich ziehen.
+  Neue Aufträge dort sind Werkstattaufträge und starten mit „Angekündigt“.
+* Im Auftrag: Haken **Werkstattauftrag**, Statusleiste oben.
+* **Pausiert** braucht einen **Pausengrund**; „Pausiert seit“ wird automatisch
+  gesetzt und beim Weitermachen geleert. Wird eine Karte auf „Pausiert“
+  gezogen, fragt Odoo nach dem Grund – dann im Auftrag wählen.
+* Pausengründe pflegen: **Werkstatt › Konfiguration › Pausengründe**
+  (Daten in der Datenbank, siehe ``docs/EINRICHTUNG.md``).
+* API: ``sale.order.ebh_status_setzen(status, pausengrund_id=False)``
+
 API
 ===
 
@@ -38,4 +52,5 @@ API
 Versionen
 =========
 
+* 20.0.1.1.0 – Werkstatt-Status und Pausengründe, App Werkstatt.
 * 20.0.1.0.0 – erste Version.

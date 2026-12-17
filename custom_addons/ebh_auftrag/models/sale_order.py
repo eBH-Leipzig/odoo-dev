@@ -1,10 +1,34 @@
 # Copyright 2026 eBike-Haus.de GmbH
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
-from odoo import api, fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import ValidationError
+
+WERKSTATT_STATUS = [
+    ("angekuendigt", "Angekündigt"),
+    ("angenommen", "Angenommen"),
+    ("in_arbeit", "In Arbeit"),
+    ("pausiert", "Pausiert"),
+    ("abholbereit", "Abholbereit"),
+    ("erledigt", "Erledigt"),
+]
 
 
 class SaleOrder(models.Model):
     _inherit = "sale.order"
+
+    # --- Werkstatt ---------------------------------------------------------
+    ebh_ist_werkstatt = fields.Boolean(string="Werkstattauftrag", tracking=True)
+    ebh_werkstatt_status = fields.Selection(
+        WERKSTATT_STATUS,
+        string="Werkstatt-Status",
+        tracking=True,
+        index=True,
+        group_expand=True,
+    )
+    ebh_pausengrund_id = fields.Many2one(
+        "ebh.pausengrund", string="Pausengrund", tracking=True, index=True
+    )
+    ebh_pausiert_seit = fields.Datetime(string="Pausiert seit", readonly=True)
 
     ebh_fahrrad_id = fields.Many2one(
         "ebh.fahrrad",
@@ -72,6 +96,51 @@ class SaleOrder(models.Model):
             lambda z: z.ebh_rechnungsempfaenger_id or self.partner_invoice_id
         )
 
+    @api.constrains("ebh_werkstatt_status", "ebh_pausengrund_id")
+    def _check_pausengrund(self):
+        for order in self:
+            if (
+                order.ebh_werkstatt_status == "pausiert"
+                and not order.ebh_pausengrund_id
+            ):
+                raise ValidationError(
+                    _("Bitte einen Pausengrund wählen (%s).", order.name)
+                )
+
+    @api.onchange("ebh_ist_werkstatt")
+    def _onchange_ebh_ist_werkstatt(self):
+        if self.ebh_ist_werkstatt and not self.ebh_werkstatt_status:
+            self.ebh_werkstatt_status = "angekuendigt"
+        elif not self.ebh_ist_werkstatt:
+            self.ebh_werkstatt_status = False
+
+    @api.model
+    def _ebh_status_werte(self, vals, order=None):
+        """Pausengrund/„pausiert seit“ passend zum Status setzen."""
+        if vals.get("ebh_ist_werkstatt") and not vals.get("ebh_werkstatt_status"):
+            if not order or not order.ebh_werkstatt_status:
+                vals["ebh_werkstatt_status"] = "angekuendigt"
+        if "ebh_werkstatt_status" in vals:
+            if vals["ebh_werkstatt_status"] == "pausiert":
+                if not order or order.ebh_werkstatt_status != "pausiert":
+                    vals["ebh_pausiert_seit"] = fields.Datetime.now()
+            else:
+                vals["ebh_pausengrund_id"] = False
+                vals["ebh_pausiert_seit"] = False
+        return vals
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        return super().create([self._ebh_status_werte(dict(v)) for v in vals_list])
+
+    def ebh_status_setzen(self, status, pausengrund_id=False):
+        """Werkstatt-Status setzen (öffentlich, z. B. für Claude per API)."""
+        werte = {"ebh_werkstatt_status": status}
+        if status == "pausiert":
+            werte["ebh_pausengrund_id"] = pausengrund_id
+        self.write(werte)
+        return True
+
     @api.onchange("partner_id")
     def _onchange_partner_id_ebh_fahrrad(self):
         if self.ebh_fahrrad_id and self.ebh_fahrrad_id.partner_id not in (
@@ -80,6 +149,10 @@ class SaleOrder(models.Model):
             self.ebh_fahrrad_id = False
 
     def write(self, vals):
+        if "ebh_werkstatt_status" in vals or vals.get("ebh_ist_werkstatt"):
+            if len(self) > 1:
+                return all(order.write(dict(vals)) for order in self)
+            vals = self._ebh_status_werte(dict(vals), self)
         alte = {}
         if "partner_invoice_id" in vals:
             alte = {order: order.partner_invoice_id for order in self}
