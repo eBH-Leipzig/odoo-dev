@@ -68,3 +68,18 @@ Herstellertickets über Aktivitäten, WhatsApp-Warteschlange, bevorzugter Kanal.
 - Textvorlagen: Abholbereit, KV-Freigabe, Teile verzögert.
 - WhatsApp-Zustimmung: wie und wo erfasst (siehe Idee QR-Code bei Radabgabe)?
 - Benutzer „Claudia“ in Odoo anlegen (technischer Benutzer, eingeschränkte Rechte).
+
+## Entscheidungen 17.12.2026 (Abend, Wolfgang)
+- **Notizen-Regel:** Links „Interne Notizen“ = was zu tun ist (aktueller Stand, wird geändert).
+  Rechts „Notiz hinterlassen“ = was passiert ist (wer, wann; @Erwähnung benachrichtigt).
+  „Nachricht senden“ geht an den Kunden → bei Werkstattaufträgen umbenennen („An Kunde senden“).
+- **Kundenhinweise bleiben am Auftrag** (angeheftet oder in „Interne Notizen“), nicht am Kontakt.
+- **Werkstattzettel:** nur Kundenname und Auftragsnummer (Werkstatt arbeitet am PC).
+- **KI-Kasten „Was steht an“** oben im rechten Bereich (über den Aktivitäten): Zusammenfassung
+  aus Status, Pausengrund, internen Notizen, Notizen rechts und offenen Aktivitäten, klar als KI
+  mit Uhrzeit gekennzeichnet, nur bei Aufträgen mit mehr als 2–3 Einträgen.
+  **Ohne Claude-API in Odoo** (Wolfgang: sonst müssten Skills an zwei Stellen gepflegt werden):
+  ClaudIA schreibt die Zusammenfassung über die MCP-Anbindung (geplante Aufgabe, nur geänderte
+  Aufträge; PC mit Claude-App muss laufen). Dazu „Nächster Schritt“ als Zeile auf den Karten
+  der Werkstattübersicht (Vorschlag Claude).
+- **Gebündelt ausrollen:** Kleinigkeiten sammeln, nicht einzeln deployen (Deploy dauert).
