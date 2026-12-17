@@ -1,0 +1,243 @@
+[
+ {
+  "name": "AGL Active Service GmbH",
+  "ref": "11235",
+  "comment": "<p>Rechnungsempfänger für eurorad-Leasing (laut Cycly).</p>"
+ },
+ {
+  "name": "BLS Bikeleasing-Service GmbH & Co. KG",
+  "tag": "Leasinggesellschaft",
+  "street": "Ernst-Reuter-Straße 2",
+  "zip": "37170",
+  "city": "Uslar",
+  "country": "DE",
+  "phone": "05571 3026-0",
+  "email": "info@bikeleasing.de",
+  "ref": "11169",
+  "comment": "<p>Leasinggesellschaft laut Cycly: Bikeleasing-Service</p><p>Servicepakete laut Cycly: Inspektion, Verschleiß, Inspektion &amp; Verschleiß</p><p>Debitorenkonto in Cycly: 11169</p>",
+  "ebh_abrechnung": "Portal portal.bikeleasing.de (Rolle Händler) › Inspektionen. KV bei Versicherungsfällen im Portal hochladen. Details: Partner-Handbuch."
+ },
+ {
+  "name": "BusinessBike GmbH",
+  "tag": "Leasinggesellschaft",
+  "street": "Parkstraße 8",
+  "zip": "91413",
+  "city": "Neustadt an der Aisch",
+  "country": "DE",
+  "phone": "09161 7820-000",
+  "email": "kontakt@businessbike.de",
+  "ref": "11111",
+  "comment": "<p>Leasinggesellschaft laut Cycly: BusinessBike</p><p>Servicepakete laut Cycly: Basis, Premium, Pro</p><p>Debitorenkonto in Cycly: 11111</p>",
+  "ebh_abrechnung": "Händlerportal dealer.businessbike.de › „Service melden“. Details: Partner-Handbuch."
+ },
+ {
+  "name": "company bike solutions GmbH",
+  "tag": "Leasinggesellschaft",
+  "street": "Aidenbachstraße 54 - 56",
+  "zip": "81379",
+  "city": "München",
+  "country": "DE",
+  "phone": "089 24294150",
+  "email": "info@company-bike.com",
+  "comment": "<p>Leasinggesellschaft laut Cycly: Company Bike</p>",
+  "ebh_abrechnung": "Portal haendleroption.com › Inspektionen (Gutschriftverfahren). Details: Partner-Handbuch."
+ },
+ {
+  "name": "DD Deutsche Dienstrad GmbH",
+  "tag": "Leasinggesellschaft",
+  "street": "Sven-Wingquist-Straße 2",
+  "zip": "97424",
+  "city": "Schweinfurt",
+  "country": "DE",
+  "phone": "09721 97293-0",
+  "email": "beratung@deutsche-dienstrad.de",
+  "ref": "18823",
+  "comment": "<p>Leasinggesellschaft laut Cycly: Deutsche Dienstrad</p><p>Servicepakete laut Cycly: Basic, Premium</p><p>Debitorenkonto in Cycly: 18823</p>",
+  "ebh_abrechnung": "Portal deutsche-dienstrad.meindienstrad.services › Werkstatt (Servicefreigabe). Beträge immer im Portal prüfen. Details: Partner-Handbuch."
+ },
+ {
+  "name": "MODULAT LEASING AG (Eleasa)",
+  "tag": "Leasinggesellschaft",
+  "street": "Ubbenstr. 15",
+  "zip": "30159",
+  "city": "Hannover",
+  "country": "DE",
+  "phone": "0511 30400400",
+  "email": "info@modulat-leasing.de",
+  "ref": "19024",
+  "comment": "<p>Leasinggesellschaft laut Cycly: Eleasa</p><p>Debitorenkonto in Cycly: 19024</p>",
+  "ebh_abrechnung": "Portal partner.modulat-leasing.de › „Service durchführen“ (Servicegutschein einlösen). Details: Partner-Handbuch."
+ },
+ {
+  "name": "eurorad Deutschland GmbH",
+  "tag": "Leasinggesellschaft",
+  "street": "Longericher Str. 2",
+  "zip": "50739",
+  "city": "Köln",
+  "country": "DE",
+  "phone": "02 21148-52034",
+  "email": "leasing@eurorad.de",
+  "comment": "<p>Leasinggesellschaft laut Cycly: eurorad</p><p>Servicepakete laut Cycly: Premium, PremiumPlus, Basis</p>",
+  "ebh_abrechnung": "Portal leasingportal.eurorad.de › Inspektion / UVV. Kunde bringt Übergabetoken mit. Rechnungen an AGL Active Service GmbH. Über Paket-Höchstbetrag zahlt der Kunde. Details: Partner-Handbuch.",
+  "ebh_rechnung_an": "AGL Active Service GmbH"
+ },
+ {
+  "name": "JobRad GmbH",
+  "tag": "Leasinggesellschaft",
+  "street": "Heinrich-von-Stephan-Str. 13",
+  "zip": "79100",
+  "city": "Freiburg im Breisgau",
+  "country": "DE",
+  "phone": "0761 205515-0",
+  "email": "info@jobrad.org",
+  "ref": "11026",
+  "comment": "<p>Leasinggesellschaft laut Cycly: JobRad</p><p>Servicepakete laut Cycly: Inspektion, FullService, Unlimited, Basis, Komfort</p><p>Debitorenkonto in Cycly: 11026</p>",
+  "ebh_abrechnung": "Portal portal.jobrad.org › „Service durchführen“ (Suche per Rahmennummer), erst bei der Abrechnung. Für die Inspektion Übergabetoken vom Kunden nötig, im Portal eingeben. Kein Eigenanteil berechnen. Details: Partner-Handbuch."
+ },
+ {
+  "name": "Kazenmaier Leasing GmbH",
+  "tag": "Leasinggesellschaft",
+  "street": "Ottostraße 18",
+  "zip": "76227",
+  "city": "Karlsruhe",
+  "country": "DE",
+  "phone": "0721 3728700",
+  "email": "info@kazenmaier.de",
+  "ref": "16919",
+  "comment": "<p>Leasinggesellschaft laut Cycly: Kazenmaier Leasing</p><p>Servicepakete laut Cycly: UVV, Fahrrad Rundumschutz Verschleiß, Wartungspaket</p><p>Debitorenkonto in Cycly: 16919</p>",
+  "ebh_abrechnung": "Kein Portalzugang. Wartungspaket läuft über MobilityCard-Budget. Details: Partner-Handbuch."
+ },
+ {
+  "name": "Lease a Bike Deutschland GmbH",
+  "tag": "Leasinggesellschaft",
+  "street": "Mühlenstraße 28",
+  "zip": "49661",
+  "city": "Cloppenburg",
+  "country": "DE",
+  "phone": "04471 9673333",
+  "email": "info@lease-a-bike.de",
+  "ref": "11317",
+  "comment": "<p>Leasinggesellschaft laut Cycly: Lease a Bike</p><p>Servicepakete laut Cycly: Basis, Standard, Premium, All-inclusive</p><p>Debitorenkonto in Cycly: 11317</p>",
+  "ebh_abrechnung": "Portal de.mobility-services.bike (Zugang klären). Schäden an support@lease-a-bike-schaden.de. Details: Partner-Handbuch."
+ },
+ {
+  "name": "PUROBIKE GmbH (linexo by Wertgarantie)",
+  "tag": "Leasinggesellschaft",
+  "street": "Georgswall 12",
+  "zip": "30159",
+  "city": "Hannover",
+  "country": "DE",
+  "phone": "0511 71280844",
+  "email": "leasing@linexo.com",
+  "comment": "<p>Leasinggesellschaft laut Cycly: linexo by Wertgarantie</p><p>Servicepakete laut Cycly: Standard</p>",
+  "ebh_abrechnung": "Portal leasingportal.linexo.com › Vertragssuche. Details: Partner-Handbuch."
+ },
+ {
+  "name": "Mein Dienstrad GmbH",
+  "tag": "Leasinggesellschaft",
+  "street": "Stau 123",
+  "zip": "26122",
+  "city": "Oldenburg (Oldenburg)",
+  "country": "DE",
+  "phone": "0441 55977977",
+  "email": "customercare@mein-dienstrad.de",
+  "ref": "12417",
+  "comment": "<p>Leasinggesellschaft laut Cycly: mein-dienstrad.de</p><p>Servicepakete laut Cycly: UVV-Prüfung, Wartung, Verschleiß, Wartung &amp; Verschleiß</p><p>Ansprechpartner per Mail: Bestellung customercare@, Anlage/Portal akquise@, Leasingvertrag vm@, Versicherung schaden@, Leasingende leasingende@, Abrechnungen buchhaltung@ (alle @mein-dienstrad.de)</p><p>Debitorenkonto in Cycly: 12417</p>",
+  "ebh_abrechnung": "Portal dienstrad-leasing.de › Serviceaufträge. Abrechnung: buchhaltung@mein-dienstrad.de. Details: Partner-Handbuch."
+ },
+ {
+  "name": "PUROBIKE GmbH (Radelnde Mitarbeiter)",
+  "tag": "Leasinggesellschaft",
+  "street": "Georgswall 12",
+  "zip": "30159",
+  "city": "Hannover",
+  "country": "DE",
+  "phone": "0251 2704278",
+  "email": "info@radelnde-mitarbeiter.de",
+  "comment": "<p>Leasinggesellschaft laut Cycly: Radelnde Mitarbeiter</p><p>Servicepakete laut Cycly: Inspektion Plus</p>",
+  "ebh_abrechnung": "Inspektion Plus per Gutschein (jährlich). Portal offen. Details: Partner-Handbuch."
+ },
+ {
+  "name": "Ride Mobility GmbH (RadimDienst)",
+  "tag": "Leasinggesellschaft",
+  "street": "Maximilian-Kolbe-Str. 19",
+  "zip": "44793",
+  "city": "Bochum",
+  "country": "DE",
+  "phone": "0234 54506180",
+  "email": "info@radimdienst.de",
+  "comment": "<p>Leasinggesellschaft laut Cycly: RadimDienst (RIDE)</p><p>Servicepakete laut Cycly: Inspektion, Verschleiß, Inspektion &amp; Verschleiß</p>",
+  "ebh_abrechnung": "Portal radimdienst.de › Inspektionen. Details: Partner-Handbuch."
+ },
+ {
+  "name": "Alteos GmbH",
+  "tag": "Versicherer",
+  "street": "Tauentzienstrasse 7 b/c",
+  "zip": "10789",
+  "city": "Berlin",
+  "country": "DE",
+  "phone": "030 56837912",
+  "email": "info@alteos.com",
+  "comment": "<p>Versicherer laut Cycly: Alteos</p><p>Tarife laut Cycly: Diebstahlschutz Plus, Komfortschutz, Premiumschutz, Velomate</p>",
+  "ebh_abrechnung": "Rechnung an den Kunden, nicht an Alteos: mit Rahmen-, Schaden- und Versicherungsnummer. Vorher Kostenvoranschlag. Details: Partner-Handbuch."
+ },
+ {
+  "name": "assona GmbH",
+  "tag": "Versicherer",
+  "zip": "12099",
+  "city": "Berlin",
+  "country": "DE",
+  "phone": "030 20866644",
+  "email": "info@assona.com",
+  "comment": "<p>Versicherer laut Cycly: Assona</p>",
+  "ebh_abrechnung": "Rechnung bzw. KV als PDF im Partnerportal (partnerportal.assona.com) hochladen. Bagatellgrenze noch offen (Sandra). Details: Partner-Handbuch."
+ },
+ {
+  "name": "FahrSicherung FS GmbH",
+  "tag": "Versicherer",
+  "street": "Helweg 10",
+  "zip": "13465",
+  "city": "Berlin",
+  "country": "DE",
+  "phone": "03092 1099531",
+  "email": "rad@fahrsicherung.de",
+  "ref": "18709",
+  "comment": "<p>Versicherer laut Cycly: Fahrsicherung</p><p>Debitorenkonto in Cycly: 18709</p>",
+  "ebh_abrechnung": "Rechnung an den Kunden, nicht an Fahrsicherung: mit Rahmen-, Schaden- und Versicherungsnummer. Vorher Kostenvoranschlag. Details: Partner-Handbuch."
+ },
+ {
+  "name": "WERTGARANTIE SE (Linexo)",
+  "tag": "Versicherer",
+  "street": "Breite Straße 8",
+  "zip": "30159",
+  "city": "Hannover",
+  "country": "DE",
+  "phone": "0511 71280866",
+  "email": "team@linexo.com",
+  "comment": "<p>Versicherer laut Cycly: Linexo</p><p>Tarife laut Cycly: E-Bike Komplettschutz, Fahrrad Komplettschutz, S-Pedelec Komplettschutz, Fahrradanhänger Komplettschutz, E-Bike/S-Pedelec Akkuschutz, E-Bike Reparaturschutz, Fahrrad Reparaturschutz, S-Pedelec Reparaturschutz, Fahrradanhänger Reparaturschutz</p>",
+  "ebh_abrechnung": "Schadensfall im Linexo-Portal melden. Details: Partner-Handbuch."
+ },
+ {
+  "name": "Prophete In Moving GmbH",
+  "tag": "Hersteller",
+  "email": "rechnung@prophete.de",
+  "ref": "12606",
+  "ebh_abrechnung": "Rechnung per Mail an rechnung@prophete.de, CC partner@prophete.de. Garantie/Kulanz vorher als Reparaturauftrag im Partnerportal; Case, Kaufdatum, HAN und SN als 0-€-Positionen. Details: Partner-Handbuch.",
+  "country": "DE"
+ },
+ {
+  "name": "VanMoof Netherlands B.V.",
+  "tag": "Hersteller",
+  "ref": "11471"
+ },
+ {
+  "name": "Deruiz",
+  "tag": "Hersteller",
+  "ref": "15587"
+ },
+ {
+  "name": "Hypaths / Lemmo",
+  "tag": "Hersteller",
+  "ref": "13200"
+ }
+]

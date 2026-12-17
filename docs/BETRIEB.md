@@ -43,8 +43,8 @@ nächste Hauptversion heben (Upgrade-Dienst nur Enterprise, OpenUpgrade kommt er
 `ops/deploy.sh` vergleicht deshalb die Hauptversion der Datenbank mit der des Images:
 
 - **DEV:** Sicherung `vor-wechsel-odoo<alt>` (DB + Dateiablage), dann `dev_db` und die
-  Dateiablage leeren und neu mit `-i base` anlegen. Die Einrichtung wird danach nach
-  [`EINRICHTUNG.md`](EINRICHTUNG.md) neu gemacht. Die Sicherung fällt wie alle nach 7 Tagen weg.
+  Dateiablage leeren und neu mit `-i base` anlegen. Die Einrichtung macht danach
+  `bash ops/einrichten.sh dev` (siehe unten). Die Sicherung fällt wie alle nach 7 Tagen weg.
 - **PROD:** Abbruch vor jeder Änderung, Odoo läuft weiter. Wechsel nur von Hand: solange PROD
   leer ist, wie DEV (sichern, neu anlegen, nach Checkliste einrichten); mit echten Daten über
   OpenUpgrade in einer Kopie testen.
@@ -52,6 +52,25 @@ nächste Hauptversion heben (Upgrade-Dienst nur Enterprise, OpenUpgrade kommt er
 Eigene Module beim Wechsel mitziehen: Manifest-Version auf die neue Hauptversion, Tests
 gegen den neuen Core laufen lassen. Odoo 20 hat u. a. `ir.model.access` durch `ir.access`
 (Datei `security/ir.access.csv`) und `get_param`/`set_param` durch `get_str`/`set_str` usw. ersetzt.
+
+## Neue Datenbank einrichten (Einrichtungs-Skript)
+
+Eine frische Datenbank (z. B. PROD beim Umzug, oder DEV nach einem Versionswechsel) wird
+nicht mehr von Hand eingerichtet, sondern mit
+
+```bash
+cd /docker/odoo-prod            # bzw. /docker/odoo-dev
+EBH_IBAN=DE… bash ops/einrichten.sh prod   # IBAN optional, sonst von Hand am Journal „Postbank“
+```
+
+Das Skript sichert PROD vorher, stoppt Odoo, installiert die Apps und legt Firma, Kontenrahmen
+SKR04, Journale, Lager, Kasse, Kategorien, Datenblatt, Partner (Leasing, Versicherer,
+Hersteller), Benutzer, Arbeitszeiten, Feiertage und Mechaniker an
+([`EINRICHTUNG.md`](EINRICHTUNG.md), Logik in `ops/einrichtung.py`, Daten in
+[`einrichtung/`](einrichtung/)). Es darf mehrfach laufen. Testdaten legt es nicht an.
+Danach: Passwörter setzen die Leute selbst, ClaudIA bekommt einen eigenen API-Schlüssel
+([`odoo-mcp-einrichten.md`](odoo-mcp-einrichten.md)). Ausgabe („Meldungen“) ins
+Änderungsprotokoll übernehmen.
 
 ## Backup
 

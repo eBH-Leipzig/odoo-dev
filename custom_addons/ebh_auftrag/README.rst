@@ -84,6 +84,8 @@ API
 Versionen
 =========
 
+* 20.0.1.6.1 – Gelber Fall-Block mit ``role="status"`` (Odoo meldete sonst
+  eine Barrierefreiheits-Warnung beim Laden der Ansicht).
 * 20.0.1.6.0 – Kilometerstand im Auftrag (mit Datum in die Rad-Akte); Block
   „Leasing · Versicherung · Garantie“ im Werkstatt-Bereich (Fall-/Schadennummer,
   Schadenart, Freigabe-Code, Rad-Angaben), gelb hervorgehoben, sobald eine

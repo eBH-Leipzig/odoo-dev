@@ -157,6 +157,7 @@
                     </div>
                     <div
                         class="o_ebh_fall alert alert-warning mt-3 mb-0 py-2"
+                        role="status"
                         invisible="not ebh_fremdzahler"
                     >
                         <h6 class="mb-1">Leasing · Versicherung · Garantie

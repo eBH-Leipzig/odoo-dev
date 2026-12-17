@@ -9,6 +9,12 @@ Grundsatz: Standard vor Code. 1 Standard → 2 Einstellung/Recht → 3 Standard-
 (Eigenschaften, Stichwörter, Aliase, Automatisierungsregeln) → 4 Feld `x_…` →
 5 eigenes Modul. Testdaten werden nicht übernommen.
 
+**Automatisch:** `bash ops/einrichten.sh dev|prod` (siehe [`BETRIEB.md`](BETRIEB.md)) erledigt alles,
+was unten mit ⚙ markiert ist. Wer hier etwas Neues einrichtet, ergänzt es auch in
+`ops/einrichtung.py` (bzw. den Daten in [`einrichtung/`](einrichtung/)), sonst fehlt es auf PROD.
+Von Hand bleiben: IBAN (falls nicht per `EBH_IBAN`), Passwörter, API-Schlüssel, E-Mail,
+Abgleich Kontenrahmen mit Collmex/Steuerberater, Sommerbeginn.
+
 Status: `[ ]` offen · `[x]` erledigt · `[~]` teilweise / mit Anmerkung
 
 ## Phase 1 – Apps
