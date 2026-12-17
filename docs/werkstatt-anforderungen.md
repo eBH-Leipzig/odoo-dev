@@ -52,7 +52,7 @@ Quellen: Cycly (Werkstatt, Auftrag, Kalender, Reparatur-Annahme), Zeitmechanik (
 - **Go-live** nicht vor Ende Januar 2027 – Betriebsferien zwischen den Jahren
   müssen für DEV nicht eingetragen werden.
 
-## Agenda (Stand 17.12.2026, Wolfgang)
+## Agenda (Stand 18.12.2026, Wolfgang)
 
 1. **Interne Bemerkungen und Log (ein Thema):** Wo stehen interne Bemerkungen
    zum Auftrag? Der Verlauf (Chatter/Log) ist viel zu präsent und soll versteckt
@@ -61,6 +61,15 @@ Quellen: Cycly (Werkstatt, Auftrag, Kalender, Reparatur-Annahme), Zeitmechanik (
    vollständig abgerechnet sind und welche nicht. Im Zusammenhang mit oder nach
    dem Kassen-Thema klären; evtl. mit einem Status (ähnlich „pausiert“) verbinden.
 3. **Kasse:** Durchspielen, Knopf „Auftrag in der Kasse öffnen“ (siehe oben).
+4. **Mailvorlagen und Standardtexte** (Wolfgang 18.12.2026, „bei Gelegenheit, nicht
+   jetzt“): Textvorlagen für häufige Kundenmails (Rückfrage Freigabe, Kostenvoranschlag,
+   Teil bestellt, Abholung …), Texte für Angebot/Rechnung, Fertig-Meldung prüfen.
+5. **Gesendet-Kopie testen** vor dem Start auf PROD (Odoo legt verschickte Mails in
+   „Sent Items“ von leipzig@ ab; auf DEV bewusst aus).
+6. **Belege – Kleinigkeiten:** Hinweis „Rechnungsdatum entspricht Leistungsdatum“ nur auf
+   Rechnungen, nicht auf Angeboten/Aufträgen.
+7. **KI-Zugang:** Gruppe mit längerer API-Schlüssel-Laufzeit für ClaudIA (Schlüssel
+   läuft am 16.01.2027 ab) – braucht Wolfgang kurz als admin.
 
 ## Entscheidungen 17.12.2026
 
