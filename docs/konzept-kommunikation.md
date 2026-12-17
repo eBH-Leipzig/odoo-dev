@@ -1,7 +1,11 @@
 # Konzept Kommunikation am Werkstattauftrag (Entwurf 17.12.2026)
 
-Grundlage: Antworten Wolfgang 17.12.2026. Noch nichts gebaut – erst abstimmen
-(auch mit Sandra).
+Grundlage: Antworten Wolfgang 17.12.2026, Konzept von ihm freigegeben.
+
+**Stand 17.12.2026 (DEV, ebh_auftrag 20.0.1.7.0):** Verlauf ausgeblendet mit Knopf
+„Verlauf zeigen“, Feld „Was ist zu tun“. Zum Ansehen: Testauftrag S00005 (angeheftete
+Notiz, Was ist zu tun). Noch nicht gebaut: Abholbereit-Abfrage, „Kunde fragen“,
+Herstellertickets über Aktivitäten, WhatsApp-Warteschlange, bevorzugter Kanal.
 
 ## Vorgaben Wolfgang
 1. Kanäle zum Kunden: **Mail, SMS, WhatsApp**. WhatsApp zunächst ohne API über
