@@ -576,11 +576,12 @@ class SaleOrder(models.Model):
             return False
         if not self.ebh_was_steht_an_zeit:
             return True
+        # Alle Nachrichten inkl. Feldänderungen (Status, Termin …) und Aktivitäten;
+        # nicht write_date, das ändert sich auch durch die Zusammenfassung selbst
         zuletzt = max(
             [self.ebh_was_steht_an_zeit]
-            + eintraege.mapped("date")
+            + self.message_ids.mapped("date")
             + self.activity_ids.mapped("write_date")
-            + [self.write_date]
         )
         return zuletzt > self.ebh_was_steht_an_zeit
 
