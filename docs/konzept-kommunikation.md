@@ -90,3 +90,16 @@ Herstellertickets über Aktivitäten, WhatsApp-Warteschlange, bevorzugter Kanal.
   der Inhalt zählt, nicht wer es geschrieben hat. Abonnenten/Suche ausblenden.
   **Kein Anheften-oben:** würde ohne Automatik keiner nutzen, zu viel neben dem KI-Kasten.
   Kundenschilderung und Hinweise stehen als Notiz im Verlauf und fließen in „Was steht an“ ein.
+
+## Mails – Weg für den Start (Wolfgang, 17.12.2026 spät)
+„Ich muss am Ende alles kapieren und jeder im Team – wenn ich schon zweifle, ist das zu heikel.“
+- **Thunderbird bleibt der einzige Posteingang** (leipzig@, Schlagwörter, Mail-Bearbeitung durch ClaudIA).
+- **Odoo verschickt nur** (Fertig-Meldung, Angebote, Rechnungen, Rückfragen) – Absender und
+  Antwortadresse leipzig@ (Strato, `mail.default.from`/`mail.catchall.alias` = leipzig),
+  Auftragsnummer im Betreff.
+- **Antworten:** ClaudIA erkennt die Auftragsnummer und legt bei der Mail-Bearbeitung eine Notiz
+  im Auftrag an (Skill mails-bearbeiten ergänzen, sobald PROD läuft).
+- **Gesendet-Kopie:** Odoo legt jede verschickte Mail per IMAP in „Sent Items“ von leipzig@ ab
+  (nächstes Paket).
+- Kein eigenes Odoo-Postfach vorerst; später entscheiden. Odoos automatische Adressen
+  (kasse-laden@, sales@ …) entfernen (nächstes Paket).
