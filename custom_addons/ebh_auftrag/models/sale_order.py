@@ -70,6 +70,16 @@ class SaleOrder(models.Model):
     ebh_punkte = fields.Integer(
         string="Punkte", compute="_compute_ebh_groesse", store=True, aggregator="sum"
     )
+    ebh_spalte = fields.Selection(
+        selection="_ebh_spalten",
+        string="Spalte",
+        compute="_compute_ebh_spalte",
+        inverse="_inverse_ebh_spalte",
+        store=True,
+        index=True,
+        group_expand="_ebh_spalten_aufklappen",
+        help="Spalte auf der Werkstatt-Tafel: Status, bei „Angenommen“ je Mechaniker.",
+    )
 
     ebh_fahrrad_id = fields.Many2one(
         "ebh.fahrrad",
@@ -87,6 +97,58 @@ class SaleOrder(models.Model):
         string="Mehrere Rechnungsempfänger",
         compute="_compute_ebh_mehrere_empfaenger",
     )
+
+    @api.model
+    def _ebh_spalten(self):
+        spalten = []
+        for status, text in WERKSTATT_STATUS:
+            if status == "angenommen":
+                spalten += [
+                    (f"angenommen_{m.id}", f"Angenommen · {m.name}")
+                    for m in self.env["ebh.mechaniker"]
+                    .sudo()
+                    .with_context(active_test=False)
+                    .search([])
+                ]
+                spalten.append(("angenommen", "Angenommen · ohne Mechaniker"))
+            else:
+                spalten.append((status, text))
+        return spalten
+
+    def _ebh_spalten_aufklappen(self, werte, domain):
+        aktive = {
+            f"angenommen_{m.id}" for m in self.env["ebh.mechaniker"].sudo().search([])
+        }
+        return [
+            key
+            for key, _text in self._ebh_spalten()
+            if key in werte or not key.startswith("angenommen") or key in aktive
+        ]
+
+    @api.depends("ebh_werkstatt_status", "ebh_mechaniker_id")
+    def _compute_ebh_spalte(self):
+        for order in self:
+            status = order.ebh_werkstatt_status
+            if status == "angenommen" and order.ebh_mechaniker_id:
+                status = f"angenommen_{order.ebh_mechaniker_id.id}"
+            order.ebh_spalte = status or False
+
+    def _inverse_ebh_spalte(self):
+        for order in self:
+            if not order.ebh_spalte:
+                continue
+            status, _sep, mechaniker = order.ebh_spalte.partition("_")
+            if order.ebh_spalte == "in_arbeit":
+                status, mechaniker = "in_arbeit", ""
+            werte = {}
+            if order.ebh_werkstatt_status != status:
+                werte["ebh_werkstatt_status"] = status
+            if mechaniker:
+                werte["ebh_mechaniker_id"] = int(mechaniker)
+            elif status == "angenommen":
+                werte["ebh_mechaniker_id"] = False
+            if werte:
+                order.write(werte)
 
     @api.model
     def _ebh_standard_mechaniker(self):

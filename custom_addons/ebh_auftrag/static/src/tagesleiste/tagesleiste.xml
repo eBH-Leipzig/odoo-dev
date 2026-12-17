@@ -10,8 +10,8 @@
             >‹</button>
             <t t-foreach="this.state.tage" t-as="tag" t-key="tag.datum">
                 <div
-                    t-att-class="'o_ebh_tag o_ebh_' + this.ampel(tag) + (tag.datum === this.gewaehlt ? ' o_ebh_gewaehlt' : '')"
-                    t-att-title="tag.offen ? tag.belegt + ' von ' + tag.kapazitaet + ' Punkten belegt' : 'geschlossen'"
+                    t-att-class="'o_ebh_tag o_ebh_' + (tag.offen ? this.ampel(tag) : 'zu') + (tag.datum === this.gewaehlt ? ' o_ebh_gewaehlt' : '')"
+                    t-att-title="tag.offen ? tag.belegt + ' von ' + tag.kapazitaet + ' Punkten belegt' : 'geschlossen – Buchen nur als Ausnahme'"
                     t-on-click="() => this.waehlen(tag)"
                 >
                     <div class="o_ebh_tag_name" t-out="this.tagText(tag.datum)" />
@@ -21,7 +21,7 @@
                         </div>
                         <div class="o_ebh_zahl"><t t-out="tag.belegt" />/<t t-out="tag.kapazitaet" /></div>
                     </t>
-                    <div t-else="" class="o_ebh_zahl">zu</div>
+                    <div t-else="" class="o_ebh_zahl">zu<t t-if="tag.belegt"> · <t t-out="tag.belegt" /></t></div>
                 </div>
             </t>
             <button

@@ -102,101 +102,16 @@ class EbhWerkstattplan(models.AbstractModel):
         return ergebnis
 
     @api.model
-    def _karte(self, auftrag):
-        rad = auftrag.ebh_fahrrad_id
-        return {
-            "id": auftrag.id,
-            "name": auftrag.name,
-            "kunde": auftrag.partner_id.display_name or "",
-            "rad": rad.display_name if rad else "",
-            "groesse": auftrag.ebh_groesse,
-            "punkte": auftrag.ebh_punkte,
-            "art": auftrag.ebh_auftragsart,
-            "status": auftrag.ebh_werkstatt_status or "",
-            "status_text": dict(
-                auftrag._fields["ebh_werkstatt_status"]._description_selection(self.env)
-            ).get(auftrag.ebh_werkstatt_status, ""),
-            "kunde_wartet": auftrag.ebh_kunde_wartet,
-            "kann_weiter": auftrag.ebh_kann_weiter,
-            "pausengrund": auftrag.ebh_pausengrund_id.name or "",
-            "pausiert_tage": (
-                (fields.Datetime.now() - auftrag.ebh_pausiert_seit).days
-                if auftrag.ebh_pausiert_seit
-                else False
-            ),
-            "mechaniker_id": auftrag.ebh_mechaniker_id.id,
-            "positionen": ", ".join(
-                auftrag.order_line.filtered(
-                    lambda z: not z.display_type and z.product_id.type != "consu"
-                ).mapped(lambda z: (z.name or z.product_id.name or "").split("\n")[0])
-            )[:120],
-        }
+    def ebh_tage(self, daten, mechaniker_id=False):
+        """Belegung für einzelne Tage, z. B. für die Tagesköpfe der Tafel.
 
-    @api.model
-    def _sortieren(self, auftraege):
-        return auftraege.sorted(
-            lambda a: (not a.ebh_kann_weiter, not a.ebh_kunde_wartet, a.id)
-        )
-
-    @api.model
-    def ebh_plan(self, datum_von, tage=7):
-        """Daten für das Board: Block „Einplanen“ und Tage mit Mechaniker-Spalten."""
-        von = fields.Date.to_date(datum_von)
-        bis = von + timedelta(days=tage - 1)
-        Auftrag = self.env["sale.order"]
-        mechaniker = self.env["ebh.mechaniker"].search([])
-        einplanen = Auftrag.search(
-            self._auftraege_domain()
-            + [
-                ("ebh_werkstatt_tag", "=", False),
-                ("ebh_werkstatt_status", "not in", ("abholbereit", "erledigt")),
-            ]
-        )
-        geplant = Auftrag.search(
-            self._auftraege_domain()
-            + [
-                ("ebh_werkstatt_tag", ">=", von),
-                ("ebh_werkstatt_tag", "<=", bis),
-            ]
-        )
-        offen = self._offene_tage(von, bis)
-        spalten = [{"id": m.id, "name": m.name} for m in mechaniker]
-        if geplant.filtered(lambda a: not a.ebh_mechaniker_id):
-            spalten.append({"id": False, "name": "Ohne Mechaniker"})
-        tage_daten = []
-        for i in range(tage):
-            tag = von + timedelta(days=i)
-            am_tag = geplant.filtered(lambda a, tag=tag: a.ebh_werkstatt_tag == tag)
-            zellen = []
-            for spalte in spalten:
-                m = mechaniker.filtered(lambda x, s=spalte: x.id == s["id"])
-                auftraege = am_tag.filtered(
-                    lambda a, s=spalte: a.ebh_mechaniker_id.id == s["id"]
-                )
-                zellen.append(
-                    {
-                        "mechaniker_id": spalte["id"],
-                        "belegt": sum(auftraege.mapped("ebh_punkte")),
-                        "kapazitaet": m.punkte_pro_tag if tag in offen else 0,
-                        "puffer": m.puffer_punkte if tag in offen else 0,
-                        "auftraege": [
-                            self._karte(a) for a in self._sortieren(auftraege)
-                        ],
-                    }
-                )
-            tage_daten.append(
-                {
-                    "datum": fields.Date.to_string(tag),
-                    "offen": tag in offen,
-                    "belegt": sum(am_tag.mapped("ebh_punkte")),
-                    "kapazitaet": (
-                        sum(mechaniker.mapped("punkte_pro_tag")) if tag in offen else 0
-                    ),
-                    "zellen": zellen,
-                }
-            )
-        return {
-            "spalten": spalten,
-            "einplanen": [self._karte(a) for a in self._sortieren(einplanen)],
-            "tage": tage_daten,
-        }
+        :param daten: Liste von Tagen („JJJJ-MM-TT“)
+        :return: {"JJJJ-MM-TT": {offen, belegt, kapazitaet, puffer}}
+        """
+        tage = sorted(fields.Date.to_date(d) for d in daten if d)
+        if not tage:
+            return {}
+        spanne = (tage[-1] - tage[0]).days + 1
+        alle = self.ebh_auslastung(tage[0], spanne, mechaniker_id)
+        gesucht = {fields.Date.to_string(t) for t in tage}
+        return {t.pop("datum"): t for t in alle if t["datum"] in gesucht}

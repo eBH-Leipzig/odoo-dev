@@ -6,7 +6,9 @@
         <field name="priority">99</field>
         <field name="arch" type="xml">
             <kanban
-                default_group_by="ebh_werkstatt_status"
+                js_class="ebh_werkstatt_kanban"
+                default_group_by="ebh_spalte"
+                default_order="ebh_werkstatt_tag asc nulls first, ebh_kunde_wartet desc, id"
                 quick_create="false"
                 group_create="false"
                 group_delete="false"
@@ -15,6 +17,9 @@
             >
                 <field name="ebh_werkstatt_status" />
                 <field name="ebh_kunde_wartet" />
+                <field name="ebh_werkstatt_tag" />
+                <field name="ebh_punkte" />
+                <field name="ebh_kann_weiter" />
                 <templates>
                     <t t-name="card">
                         <div class="d-flex justify-content-between">
@@ -28,9 +33,18 @@
                                 t-if="record.ebh_kunde_wartet.raw_value"
                                 class="badge text-bg-danger"
                             >Kunde wartet</span>
-                            <field name="ebh_werkstatt_tag" class="text-muted" />
-                            <field name="ebh_mechaniker_id" class="text-muted" />
+                            <span
+                                t-if="record.ebh_kann_weiter.raw_value"
+                                class="badge text-bg-success"
+                            >kann weiter</span>
+                            <field name="ebh_groesse" class="text-muted" />
                         </div>
+                        <button
+                            t-if="record.ebh_werkstatt_status.raw_value == 'pausiert'"
+                            name="ebh_weiter"
+                            type="object"
+                            class="btn btn-sm btn-outline-success mt-1"
+                        >Kann weiter</button>
                         <div t-if="record.ebh_pausengrund_id.raw_value" class="mt-1">
                             <span class="badge text-bg-warning">
                                 <field name="ebh_pausengrund_id" />
@@ -107,6 +121,11 @@
                 />
                 <group>
                     <filter
+                        name="nach_spalte"
+                        string="Spalte"
+                        context="{'group_by': 'ebh_spalte'}"
+                    />
+                    <filter
                         name="nach_status"
                         string="Status"
                         context="{'group_by': 'ebh_werkstatt_status'}"
@@ -166,10 +185,6 @@
         <field name="view_mode">list</field>
     </record>
 
-    <record id="ebh_werkstattplan_action" model="ir.actions.client">
-        <field name="name">Werkstattplan</field>
-        <field name="tag">ebh_werkstattplan</field>
-    </record>
 
     <record id="ebh_mechaniker_view_list" model="ir.ui.view">
         <field name="name">ebh.mechaniker.list</field>
@@ -200,15 +215,8 @@
         id="ebh_werkstatt_menu_root"
         name="Werkstatt"
         web_icon="ebh_fahrrad,static/description/icon.png"
-        action="ebh_werkstattplan_action"
+        action="ebh_werkstatt_action"
         sequence="24"
-    />
-    <menuitem
-        id="ebh_werkstatt_menu_plan"
-        name="Plan"
-        parent="ebh_werkstatt_menu_root"
-        action="ebh_werkstattplan_action"
-        sequence="5"
     />
     <menuitem
         id="ebh_werkstatt_menu_auftraege"

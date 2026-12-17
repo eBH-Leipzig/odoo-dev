@@ -1,0 +1,25 @@
+.o_kanban_group .o_ebh_tagkopf {
+    margin: 0.6rem 0.25rem 0.25rem;
+    padding-bottom: 0.15rem;
+    border-bottom: 1px solid $border-color;
+    font-weight: 600;
+    font-size: 0.9rem;
+
+    .o_ebh_stand {
+        padding: 0 0.45rem;
+        border-radius: 1rem;
+        font-weight: 500;
+    }
+    .o_ebh_frei {
+        color: #1e7e34;
+        background: #e9f6ec;
+    }
+    .o_ebh_puffer {
+        color: #8a6100;
+        background: #fff6db;
+    }
+    .o_ebh_voll {
+        color: #b02a37;
+        background: #fbe9eb;
+    }
+}

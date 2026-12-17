@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <t
+        t-name="ebh_auftrag.WerkstattKanbanRenderer"
+        t-inherit="web.KanbanRenderer"
+        t-inherit-mode="primary"
+    >
+        <xpath expr="//t[@t-foreach='group.list.records']/KanbanRecord" position="before">
+            <t t-if="this.ebhNeuerTag(group, record_index)">
+                <t t-set="kopf" t-value="this.ebhKopf(group, record)" />
+                <div class="o_ebh_tagkopf d-flex justify-content-between align-items-center">
+                    <span t-out="kopf.text" />
+                    <span t-if="kopf.stand" t-att-class="'o_ebh_stand ' + kopf.klasse" t-out="kopf.stand" />
+                </div>
+            </t>
+        </xpath>
+    </t>
+</templates>

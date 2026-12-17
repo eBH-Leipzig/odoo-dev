@@ -19,9 +19,6 @@ export function ebhTagText(iso) {
  * frei = passt ohne Puffer, puffer = nur mit Puffer, voll = passt nicht.
  */
 export function ebhAmpel(tag, punkte) {
-    if (!tag.offen) {
-        return "zu";
-    }
     const danach = tag.belegt + punkte;
     if (danach <= tag.kapazitaet - tag.puffer) {
         return "frei";
@@ -84,7 +81,8 @@ export class EbhTagesleiste extends Component {
     }
 
     waehlen(tag) {
-        if (!tag.offen || this.props.readonly) {
+        // Auch geschlossene Tage lassen sich buchen (Ausnahme, gilt als überbucht)
+        if (this.props.readonly) {
             return;
         }
         this.props.record.update({ ebh_werkstatt_tag: DateTime.fromISO(tag.datum) });

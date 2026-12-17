@@ -55,16 +55,18 @@ Entscheidung: ``docs/adr/0004-werkstattplanung-nach-punkten.md``.
   grün = passt, gelb = passt nur mit Puffer, rot = voll. Klick setzt den Termin.
 * Größe: aus dem größten Arbeitswert (Feld „Werkstatt-Größe“ am Artikel),
   klein = 1 Punkt, groß = 2 Punkte, ohne Arbeitswert klein. Von Hand änderbar.
-* **Werkstatt › Plan**: oben „Einplanen“ (ohne Termin, pausiert, kann weiter),
-  darunter die Tage von oben nach unten, je Mechaniker eine Spalte. Karten auf
-  einen Tag ziehen setzt Termin und Mechaniker; zurück auf „Einplanen“ nimmt den
-  Termin weg. „Kunde wartet“ steht oben und ist rot markiert.
-* Pausieren gibt den Tag frei. „Kann weiter“ setzt den Auftrag auf „Angenommen“
-  und markiert ihn grün im Block „Einplanen“.
+* **Werkstatt › Aufträge** (Tafel): Spalten nach Status, „Angenommen“ je
+  Mechaniker. In jeder Spalte die Aufträge nach Werkstatttag mit Überschrift,
+  in den Mechaniker-Spalten mit Belegung des Tages. „Ohne Termin“ steht oben,
+  „Kunde wartet“ im Tag zuerst. Ziehen in eine Spalte setzt Status/Mechaniker;
+  den Tag setzt man im Auftrag.
+* Pausieren gibt den Tag frei. „Kann weiter“ (an der Karte) setzt den Auftrag auf
+  „Angenommen“, er steht dann unter „Ohne Termin“.
+* Geschlossene Tage lassen sich in der Tagesleiste trotzdem buchen (Ausnahme).
 * Mechaniker pflegen: **Werkstatt › Konfiguration › Mechaniker**
   (Punkte pro Tag, Puffer). Geschlossene Tage aus dem Firmenkalender.
 * API: ``ebh.werkstattplan.ebh_auslastung(datum_von, tage=14, mechaniker_id=False,
-  ohne_id=False)``, ``ebh.werkstattplan.ebh_plan(datum_von, tage=7)``,
+  ohne_id=False)``, ``ebh.werkstattplan.ebh_tage(daten, mechaniker_id=False)``,
   ``sale.order.ebh_einplanen(datum, mechaniker_id=None)``, ``sale.order.ebh_weiter()``
 
 API
@@ -75,6 +77,8 @@ API
 Versionen
 =========
 
+* 20.0.1.3.0 – Tafel mit Spalte je Mechaniker und Tagesüberschriften statt
+  eigener Plan-Seite; geschlossene Tage buchbar.
 * 20.0.1.2.1 – Plan: Positionen ohne Text brachen das Board ab.
 * 20.0.1.2.0 – Werkstattplanung: Termin, Mechaniker, Kunde wartet, Größe,
   Tagesleiste, Board „Plan“.

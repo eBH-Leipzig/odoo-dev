@@ -106,8 +106,7 @@ class TestWerkstattplan(TransactionCase):
         auftrag.ebh_status_setzen("pausiert", grund.id)
         self.assertFalse(auftrag.ebh_werkstatt_tag, "Pause belegt keinen Tag")
         self.assertEqual(self.Plan.ebh_auslastung(self.tag, 1)[0]["belegt"], 0)
-        plan = self.Plan.ebh_plan(self.tag, 1)
-        self.assertIn(auftrag.id, [k["id"] for k in plan["einplanen"]])
+        self.assertEqual(auftrag.ebh_spalte, "pausiert")
 
         auftrag.ebh_weiter()
         self.assertEqual(auftrag.ebh_werkstatt_status, "angenommen")
@@ -118,16 +117,40 @@ class TestWerkstattplan(TransactionCase):
         self.assertEqual(auftrag.ebh_werkstatt_tag, self.tag + timedelta(days=1))
         self.assertFalse(auftrag.ebh_kann_weiter)
 
-    def test_einplanen_beendet_pause_und_plan_sortiert(self):
+    def test_einplanen_beendet_pause(self):
         grund = self.env["ebh.pausengrund"].create({"name": "Test Fahrrad warten"})
         pausiert = self._auftrag(self.klein)
         pausiert.ebh_status_setzen("pausiert", grund.id)
         pausiert.ebh_einplanen(self.tag)
         self.assertEqual(pausiert.ebh_werkstatt_status, "angenommen")
-        wartet = self._auftrag(
-            self.klein, ebh_werkstatt_tag=self.tag, ebh_kunde_wartet=True
-        )
-        plan = self.Plan.ebh_plan(self.tag, 1)
-        zelle = plan["tage"][0]["zellen"][0]
-        self.assertEqual(zelle["auftraege"][0]["id"], wartet.id, "Kunde wartet oben")
-        self.assertEqual(plan["tage"][0]["belegt"], 2)
+        self.assertEqual(pausiert.ebh_werkstatt_tag, self.tag)
+
+    def test_spalte_je_mechaniker_und_ziehen(self):
+        auftrag = self._auftrag(self.klein)
+        karl = self.env["ebh.mechaniker"].create({"name": "Test Karl"})
+        self.assertEqual(auftrag.ebh_spalte, "angekuendigt")
+        auftrag.ebh_status_setzen("angenommen")
+        self.assertEqual(auftrag.ebh_spalte, f"angenommen_{self.jan.id}")
+        # Karte in Karls Spalte ziehen
+        auftrag.ebh_spalte = f"angenommen_{karl.id}"
+        self.assertEqual(auftrag.ebh_mechaniker_id, karl)
+        self.assertEqual(auftrag.ebh_werkstatt_status, "angenommen")
+        auftrag.ebh_spalte = "in_arbeit"
+        self.assertEqual(auftrag.ebh_werkstatt_status, "in_arbeit")
+        self.assertEqual(auftrag.ebh_mechaniker_id, karl, "Mechaniker bleibt")
+        auftrag.ebh_spalte = "angenommen"
+        self.assertFalse(auftrag.ebh_mechaniker_id)
+        spalten = auftrag._ebh_spalten_aufklappen([], [])
+        self.assertIn(f"angenommen_{karl.id}", spalten)
+        self.assertNotIn("angenommen", spalten, "ohne Mechaniker nur bei Bedarf")
+        self.assertIn("angenommen", auftrag._ebh_spalten_aufklappen(["angenommen"], []))
+
+    def test_tage_fuer_tageskoepfe(self):
+        self._auftrag(self.gross, ebh_werkstatt_tag=self.tag)
+        spaeter = self.tag + timedelta(days=40)
+        self._auftrag(self.klein, ebh_werkstatt_tag=spaeter)
+        tage = self.Plan.ebh_tage([str(spaeter), str(self.tag), False], self.jan.id)
+        self.assertEqual(set(tage), {str(self.tag), str(spaeter)})
+        self.assertEqual(tage[str(self.tag)]["belegt"], 2)
+        self.assertEqual(tage[str(spaeter)]["belegt"], 1)
+        self.assertEqual(self.Plan.ebh_tage([]), {})
