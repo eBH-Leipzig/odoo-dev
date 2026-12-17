@@ -158,3 +158,4 @@ Entscheidung: [`adr/0003-rechnungsempfaenger-je-position.md`](adr/0003-rechnungs
 | [MODUL] | `ebh_auftrag` 20.0.1.1.0 | Werkstatt: Haken „Werkstattauftrag“, Status Angekündigt › Angenommen › In Arbeit › Pausiert › Abholbereit › Erledigt (Statusleiste, Tafel), Pausengrund Pflicht bei „Pausiert“, „Pausiert seit“ automatisch; App „Werkstatt“ (Aufträge, Fahrräder, Konfiguration › Pausengründe). 13 Tests |
 | [EINST] | Pausengründe | Teile warten, Garantiefreigabe warten, Kundenfreigabe warten, Versicherungsfreigabe warten, Fahrrad warten – eingedeutscht statt Cycly-Begriffen („hängig“), Vorgabe Wolfgang 17.12.2026 |
 | [TEST] | Werkstatt-Testdaten | S00005 als Werkstattauftrag „Pausiert – Teile warten“, S00006 neuer Werkstattauftrag „Angekündigt“ (TEST Kunde, Testrad) |
+| [MODUL] | `ebh_auftrag` 20.0.1.1.1 | Spalte „Zahlt“ breiter, Namen waren abgeschnitten |

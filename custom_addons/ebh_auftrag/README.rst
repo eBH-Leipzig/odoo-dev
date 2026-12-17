@@ -11,7 +11,8 @@ Bedienung
 * Im Auftrag oben **Fahrrad** wählen (Räder des Kunden bzw. der Lieferadresse).
 * In jeder Position Spalte **Zahlt**: Oben stehen die passenden Empfänger mit
   Rolle („· Kunde“, „· Leasing“, „· Versicherung“, „· Hersteller“), darunter
-  lässt sich jeder Kontakt suchen. Vorgabe ist der Kunde.
+  lässt sich jeder Kontakt suchen. Vorgabe ist der Kunde. Bereits abgerechnete
+  Positionen sind gesperrt (Rechnung und Auftrag sollen zusammenpassen).
 * Sind mehrere Empfänger im Auftrag:
 
   * **Kundenanteil an der Kasse**: Die Kasse lädt aus dem Auftrag nur die
@@ -52,5 +53,6 @@ API
 Versionen
 =========
 
+* 20.0.1.1.1 – Spalte „Zahlt“ breiter (Namen lesbar).
 * 20.0.1.1.0 – Werkstatt-Status und Pausengründe, App Werkstatt.
 * 20.0.1.0.0 – erste Version.

@@ -38,6 +38,7 @@
                 <field
                     name="ebh_rechnungsempfaenger_id"
                     string="Zahlt"
+                    width="170px"
                     invisible="display_type"
                     readonly="qty_invoiced &gt; 0"
                     options="{'no_create': True, 'no_quick_create': True}"
