@@ -200,6 +200,9 @@ def _betreff_mit_nummer(datensatz, kwargs):
     """Auftrags-/Rechnungsnummer an einen selbst gesetzten Betreff anhängen, damit
     Antworten in Thunderbird dem Vorgang zugeordnet werden können."""
     betreff = kwargs.get("subject")
+    # nur ausgehende Nachrichten von uns, nicht eingehende/zugeordnete Mails
+    if kwargs.get("message_type", "notification") not in ("comment", "notification"):
+        return kwargs
     if betreff and len(datensatz) == 1 and datensatz.name and datensatz.name != "/":
         if datensatz.name not in str(betreff):
             kwargs = dict(kwargs, subject="%s (%s)" % (betreff, datensatz.name))
