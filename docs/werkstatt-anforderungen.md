@@ -69,6 +69,26 @@ Quellen: Cycly (Werkstatt, Auftrag, Kalender, Reparatur-Annahme), Zeitmechanik (
    Rechnungen, nicht auf Angeboten/Aufträgen.
 7. **KI-Zugang:** Gruppe mit längerer API-Schlüssel-Laufzeit für ClaudIA (Schlüssel
    läuft am 16.01.2027 ab) – braucht Wolfgang kurz als admin.
+8. **Teile per Artikelnummer/EAN über Veloconnect** (Wolfgang 18.12.2026): Nur für
+   Werkstatt-Teile, die Radlieferanten haben fast alle kein Veloconnect. Gesucht wird
+   weiter im Webportal des Herstellers oder Großhändlers. Die Lieferanten kürzen
+   absurd ab (Hartje: „CT“ für Contec), deshalb taugt die Veloconnect-Suche nicht.
+   - In der Auftragsposition nur Lieferant + Artikelnummer oder EAN eintragen. Odoo
+     fragt gezielt beim Lieferanten ab: Bezeichnung, EK, UVP, Verfügbarkeit. Dann
+     legt Odoo den Artikel samt Lieferant/EK an und bestellt mit Bezug zum Auftrag.
+     Beim Wareneingang wird das Teil dem Auftrag zugeordnet; ein Auftrag in
+     „Teile warten“ wird wieder einplanbar.
+   - Gezielte Abfragen brauchen keine Zwischendatenbank. Die Werkstatt kann so
+     Artikel selbst anlegen.
+   - Nicht eindeutig oder nicht gefunden: Freiposition mit Vermerk, ClaudIA klärt das
+     später in Ruhe.
+   - Später: EK-Vergleich über alle angebundenen Großhändler per EAN, ClaudIA
+     organisiert die EK-Optimierung.
+   - Vorher klären: welche Großhändler in Cycly per Veloconnect angebunden sind
+     (Zugangsdaten trägt Wolfgang selbst ein).
+9. **Rad-Durchlauf und Außenlager:** Ein Rad einmal komplett durchspielen –
+   Bestellung beim Lieferanten (ohne Veloconnect), Wareneingang mit Rahmennummer,
+   Außenlager/Umlagerung, Aufbau als interner Auftrag (Karl), Verkauf, Rad-Akte.
 
 ## Entscheidungen 17.12.2026
 
