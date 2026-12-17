@@ -189,3 +189,4 @@ Entscheidung: [`adr/0004-werkstattplanung-nach-punkten.md`](adr/0004-werkstattpl
 | [EINST] | Jan vorbelegt | Mechaniker Jan: „Im Auftrag vorbelegt“ |
 | [MODUL] | `ebh_fahrrad` 20.0.1.3.0 | Kilometerstände mit Datum je Rad (Reiter „Kilometerstände“, letzter Stand im Kopf), Feld „Artikelnr. Hersteller“ |
 | [MODUL] | `ebh_auftrag` 20.0.1.6.0 | Kilometerstand im Auftrag (optional) → Rad-Akte; Block „Leasing · Versicherung · Garantie“ (gelb bei Abrechnung über Dritte); Rad-/Fallangaben auf der Rechnung. **Fehler behoben:** Zahlte ein Dritter alle Positionen, ging die Rechnung an den Kunden |
+| [EINST] | Benutzer ClaudIA | „ClaudIA Silbermeier“, Login ki@eBike-Haus.de (von Wolfgang angelegt), Gruppen: Verkauf alle Belege, Lager, Rechnungen, Kasse, Projekt, Abwesenheiten; Benachrichtigung in Odoo. Für MCP-Anbindung (docs/odoo-mcp-einrichten.md) |

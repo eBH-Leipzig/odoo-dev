@@ -4,7 +4,7 @@ Stand 17.12.2026 – zuerst für **DEV** (odoo-dev.ebike-haus.de). Gleiches Must
 Paperless und NAS (lokale MCP-Server in der Claude-Desktop-App auf `ebh-ws`).
 
 ## Bausteine
-- Odoo-Benutzer **„Claudia Silbermeier (KI)“**, Login `claudia` (DEV, id 9).
+- Odoo-Benutzer **„ClaudIA Silbermeier“**, Login `ki@eBike-Haus.de` (DEV, id 10; von Wolfgang neu angelegt).
   Gruppen: Verkauf (alle Belege), Lager, Rechnungen, Kasse, Projekt – keine
   Einstellungen/Administration.
 - MCP-Server **`odoo-mcp`** (PyPI, MIT, github.com/erpipe-org/mcp-odoo): kein
@@ -15,8 +15,8 @@ Paperless und NAS (lokale MCP-Server in der Claude-Desktop-App auf `ebh-ws`).
 
 ## Schritte
 1. **Wolfgang:** In Odoo DEV als admin unter Einstellungen › Benutzer › Claudia
-   ein Passwort setzen (selbst eintippen, Passwortmanager).
-2. **Wolfgang:** In einem privaten Fenster als `claudia` anmelden → Mein Profil ›
+   ein Passwort setzen (selbst eintippen, Passwortmanager) – erledigt, falls schon beim Anlegen gesetzt.
+2. **Wolfgang:** In einem privaten Fenster als `ki@eBike-Haus.de` anmelden → Mein Profil ›
    Sicherheit › **API-Schlüssel** „Claude MCP ebh-ws“ erzeugen. Schlüssel nicht in
    Chat oder Mail kopieren.
 3. **Code-Sitzung auf dem PC** (Desktop-App, lokal auf ebh-ws) öffnen und
@@ -55,4 +55,4 @@ Paperless und NAS (lokale MCP-Server in der Claude-Desktop-App auf `ebh-ws`).
 - Für PROD später eigener Eintrag `odoo` mit eigenem Schlüssel.
 - Der Schlüssel steht im Klartext in der Konfigurationsdatei auf dem PC – wie bei
   den anderen lokalen Diensten; nur auf Büro-PCs einrichten.
-- Verlauf in Odoo zeigt Claudes Änderungen als „Claudia Silbermeier (KI)“.
+- Verlauf in Odoo zeigt Claudes Änderungen als „ClaudIA Silbermeier“.
