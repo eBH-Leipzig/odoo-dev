@@ -65,7 +65,7 @@ class TestFertigMelden(TransactionCase):
         )
         self.assertTrue(mail, "Mail erzeugt")
         self.assertNotIn("Powered by", mail.body_html, "eigenes Layout")
-        self.assertIn("#f3f4f6", mail.body_html, "eBH-Rahmen")
+        self.assertIn("#f2b705", mail.body_html, "eBH-Rahmen")
         self.assertNotIn("-- <br", mail.body_html, "keine Benutzer-Signatur")
         ausgehend = mail._prepare_outgoing_list()
         self.assertTrue(ausgehend)
@@ -88,7 +88,7 @@ class TestFertigMelden(TransactionCase):
         mail = self.env["mail.mail"].search(
             [("model", "=", "sale.order"), ("res_id", "=", self.auftrag.id)], limit=1
         )
-        self.assertIn("#f3f4f6", mail.body_html)
+        self.assertIn("#f2b705", mail.body_html)
         self.assertNotIn("Powered by", mail.body_html)
 
     def test_whatsapp_als_aktion_fuer_claudia(self):
