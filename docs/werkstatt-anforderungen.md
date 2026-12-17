@@ -94,6 +94,7 @@ Sammlung oben. ✔ = haben wir, ○ = fehlt.
 - ○ **Werkstattzettel und Klebeetikett drucken** (Cycly: „Werkstattzettel
   drucken“, „Klebeetikette drucken“) – Zettel/Etikett am Rad, damit Jan weiß,
   was zu tun ist und welches Rad zu welchem Auftrag gehört.
+  **Vorgabe Wolfgang 17.12.2026:** Auf den Zettel nur Kundenname und Auftragsnummer – in der Werkstatt wird am PC gearbeitet. „Interne Notizen“ kommen nicht drauf.
 - ○ **Kunde benachrichtigen** per E-Mail/SMS (Cycly: Knöpfe E-Mail/SMS am
   Kunden, z. B. „Rad ist abholbereit“). Odoo kann Mail; SMS braucht einen Dienst.
 - ○ **Werkstatt-Onlinebuchung** (Kunde bucht Abgabetag auf der Website) – heute
