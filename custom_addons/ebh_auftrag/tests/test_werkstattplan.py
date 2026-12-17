@@ -187,6 +187,23 @@ class TestWerkstattplan(TransactionCase):
         self.assertFalse(tag["offen"])
         self.assertEqual(tag["kapazitaet"], 0)
 
+    def test_was_tun_und_verlauf(self):
+        """„Was ist zu tun“ wird gespeichert; Feldänderungen landen als eigener
+        Nachrichtentyp „tracking“, den der rechte Bereich ausblendet, Notizen nicht."""
+        auftrag = self._auftrag(self.klein, ebh_was_tun="Bremse schleift hinten")
+        self.assertEqual(auftrag.ebh_was_tun, "Bremse schleift hinten")
+        self.env.flush_all()
+        self.env.cr.flush()  # Anlage abschließen, sonst zählt die Änderung zur Anlage
+        auftrag.ebh_werkstatt_status = "abholbereit"
+        self.env.flush_all()
+        self.env.cr.flush()  # erzeugt die Feldänderungs-Nachricht
+        auftrag.message_post(
+            body="Kunde nur nachmittags erreichbar", message_type="comment"
+        )
+        typen = auftrag.message_ids.mapped("message_type")
+        self.assertIn("tracking", typen, "Statuswechsel als Feldänderung")
+        self.assertIn("comment", typen, "Notiz bleibt sichtbar")
+
     def test_vorbelegter_mechaniker(self):
         karl = self.env["ebh.mechaniker"].create({"name": "Test Karl"})
         self.assertFalse(self._auftrag(self.klein).ebh_mechaniker_id, "zwei, keiner")

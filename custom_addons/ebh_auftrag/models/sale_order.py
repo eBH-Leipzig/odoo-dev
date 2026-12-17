@@ -59,6 +59,11 @@ class SaleOrder(models.Model):
         default=lambda self: self._ebh_standard_mechaniker(),
     )
     ebh_kunde_wartet = fields.Boolean(string="Kunde wartet", tracking=True)
+    ebh_was_tun = fields.Text(
+        string="Was ist zu tun",
+        help="Schilderung des Kunden und Auftrag an die Werkstatt; wird auf den "
+        "Werkstattzettel gedruckt. Interne Absprachen als Notiz im Verlauf.",
+    )
     ebh_kann_weiter = fields.Boolean(
         string="Kann weiter",
         copy=False,

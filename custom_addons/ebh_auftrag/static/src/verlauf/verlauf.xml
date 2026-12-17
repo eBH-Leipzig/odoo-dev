@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Copyright 2026 eBike-Haus.de GmbH
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<templates xml:space="preserve">
+    <t t-inherit="mail.Chatter" t-inherit-mode="extension">
+        <xpath expr="//button[@title='Search Messages']" position="before">
+            <button
+                class="o_ebh_verlauf btn btn-link px-1 text-nowrap"
+                t-att-class="{ 'text-muted': !this.ebhVerlaufZeigen }"
+                t-att-title="this.ebhVerlaufZeigen ? 'Feldänderungen ausblenden' : 'Feldänderungen (Status, Termin …) einblenden'"
+                t-on-click="() => this.ebhVerlaufUmschalten()"
+            >
+                <t t-if="this.ebhVerlaufZeigen">Verlauf ausblenden</t>
+                <t t-else="">Verlauf zeigen</t>
+            </button>
+        </xpath>
+    </t>
+</templates>
