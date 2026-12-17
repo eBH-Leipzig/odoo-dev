@@ -584,6 +584,9 @@ def belege():
     layout = env.ref("ebh_auftrag.external_layout_ebh", raise_if_not_found=False)
     if layout:
         firma.external_report_layout_id = layout
+    format_ = env.ref("ebh_auftrag.paperformat_belege", raise_if_not_found=False)
+    if format_:
+        firma.paperformat_id = format_
     if "font" in firma._fields:
         firma.font = "Open_Sans"
 

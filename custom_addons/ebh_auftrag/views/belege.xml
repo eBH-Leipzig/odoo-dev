@@ -5,20 +5,46 @@
          aus den Firmendaten, keine Steuerspalte, Bruttopreise, „darin enthalten“. -->
 
     <!-- Berichtslayout ===================================================== -->
+    <!-- Seitenformat nach DIN 5008 (Form B): Inhalt ab 45 mm (Absenderzeile), links 25 mm,
+         rechts 20 mm; eigene Ränder statt Odoo-CSS-Rändern, 96 dpi wie im Entwurf -->
+    <record id="paperformat_belege" model="report.paperformat">
+        <field name="name">eBike-Haus Belege (A4, DIN 5008)</field>
+        <field name="format">A4</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">45</field>
+        <field name="margin_bottom">30</field>
+        <field name="margin_left">25</field>
+        <field name="margin_right">20</field>
+        <field name="header_line" eval="False" />
+        <field name="header_spacing">10</field>
+        <field name="dpi">96</field>
+        <field name="css_margins" eval="False" />
+    </record>
+
     <template id="external_layout_ebh" name="eBH: Belege">
         <div t-attf-class="o_company_#{company.id}_layout header o_ebh_kopf">
-            <div class="o_ebh_logo">
-                <img t-if="company.logo" t-att-src="image_data_uri(company.logo)" alt="Logo" />
-            </div>
-            <div class="o_ebh_absender">
-                <t t-out="company.name" /> · <t t-out="company.street" /> · <t t-out="company.zip" /> <t
-                    t-out="company.city"
-                />
-            </div>
+            <img t-if="company.logo" t-att-src="image_data_uri(company.logo)" alt="Logo" />
         </div>
-        <t t-call="web.external_layout_body" snail_mail_compatible="True">
+        <div
+            t-attf-class="o_company_#{company.id}_layout article o_ebh_beleg"
+            t-att-data-oe-model="o and o._name"
+            t-att-data-oe-id="o and o.id"
+            t-att-data-oe-lang="o and o.env.context.get('lang')"
+        >
+            <div class="o_ebh_anschriftzone">
+                <div class="o_ebh_absender">
+                    <t t-out="company.name" /> · <t t-out="company.street" /> · <t t-out="company.zip" /> <t
+                        t-out="company.city"
+                    />
+                </div>
+                <t t-if="customized_address_layout" t-out="customized_address_layout" />
+                <t t-elif="not hide_recipient_address" t-call="web.address_layout" />
+            </div>
+            <!-- für den Sammelversand mehrerer Rechnungen (Odoo erkennt sie an der Überschrift) -->
+            <h3 t-if="report_type == 'pdf'" t-out="layout_document_title or ' '" class="opacity-0 mb-0 h-0" />
+            <h2 t-if="not hide_title" t-out="layout_document_title" />
             <t t-out="0" />
-        </t>
+        </div>
         <div t-attf-class="footer o_company_#{company.id}_layout o_ebh_fuss {{report_type != 'pdf' and 'mt-auto'}}">
             <t t-set="ebh_bank" t-value="company.partner_id.bank_ids[:1]" />
             <table class="w-100 table-borderless">
@@ -95,6 +121,14 @@
 
     <!-- Fahrrad-Kasten (Auftrag/Angebot) ===================================== -->
     <template id="report_saleorder_document_ebh" inherit_id="sale.report_saleorder_document">
+        <t t-set="layout_document_title" position="replace">
+            <t t-set="layout_document_title">
+                <span t-if="is_proforma">Proforma-Rechnung </span>
+                <span t-elif="doc.state in ['draft', 'sent']">Angebot </span>
+                <span t-else="">Auftrag </span>
+                <span t-field="doc.name">SO0000</span>
+            </t>
+        </t>
         <!-- keine Steuerspalte, Bruttobeträge an den Positionen -->
         <t t-set="hide_taxes_details" position="attributes">
             <attribute name="t-value">True</attribute>

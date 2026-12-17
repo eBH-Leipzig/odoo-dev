@@ -212,3 +212,4 @@ Entscheidung: [`adr/0004-werkstattplanung-nach-punkten.md`](adr/0004-werkstattpl
 | [EINST] | Einrichtungs-Skript | Layout eBike-Haus, Open Sans, Fußzeilen-Text (ohne St.-Nr.), Telefon 0341 97854310, Zeilensummen brutto, Notiz an EU-Steuerzuordnung |
 | [EINST] | DEV | Layout „eBike-Haus“, Open Sans, Fußzeilentext, Telefon 0341 97854310, BIC PBNKDEFFXXX an der Postbank-Verbindung gesetzt |
 | [MODUL] | `ebh_auftrag` 20.0.1.10.1 | Belege: Schriftgrößen wie im Entwurf (Text 9,5 pt, Überschrift 15 pt, Kopfdaten 8,5 pt) – Odoo-Standard war viel zu groß |
+| [MODUL] | `ebh_auftrag` 20.0.1.11.0 | Belege nach Rückmeldung Wolfgang: eigenes Seitenformat nach DIN 5008 Form B (Inhalt ab 45 mm mit Absenderzeile, Anschriftzone 45 mm hoch, links 25 / rechts 20 mm, 96 dpi), Odoo-Container-Ränder entfernt, Kopfdaten rechts neben der Anschrift, Titel „Angebot/Auftrag S0000x“ ohne „#“, Schrift- und Abstandsmaße wie im Entwurf |
