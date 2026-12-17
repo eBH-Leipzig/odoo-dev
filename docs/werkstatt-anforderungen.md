@@ -42,3 +42,12 @@ Quellen: Cycly (Werkstatt, Auftrag, Kalender, Reparatur-Annahme), Zeitmechanik (
 - Feld **„Kunde wartet“** für Aufträge, die direkt gemacht werden müssen
 - Karl und Jan müssen Artikel anlegen dürfen (Feinschliff)
 - Bekannt aus früheren Gesprächen: keine Fertigstellungstermine an Kunden kommunizieren (Abhol-Prognose nur intern); Online-Buchung muss abgedeckt werden; Tag 1 Abgabe, Tag 2 Reparatur
+
+## Offen aus Gespräch 17.12.2026 (Wolfgang)
+
+- **Aus dem Auftrag direkt in die Kasse:** Knopf am Auftrag, der die Kasse mit
+  genau diesem Auftrag öffnet (Kundenanteil kassieren). Bisher muss man in der
+  Kasse den Auftrag erst suchen. Beim Kassen-Test mit erledigen.
+- **Leihräder:** in der Werkstatt nicht nötig; wenn, dann über Cycle Leipzig (später).
+- **Go-live** nicht vor Ende Januar 2027 – Betriebsferien zwischen den Jahren
+  müssen für DEV nicht eingetragen werden.
