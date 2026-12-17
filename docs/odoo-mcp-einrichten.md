@@ -85,3 +85,11 @@ Umgebungsvariable in der Konfiguration:
 
 `ebh_zusammenfassung_offen` liest nur; `ebh_zusammenfassung_setzen` schreibt ausschließlich
 die drei KI-Felder (ohne Feldänderungs-Protokoll).
+
+**Eingetragen 17.12.2026 abends** (Wolfgang, Konfiguration auf ebh-ws) und getestet.
+Achtung JSON-2: eigene Methoden nur mit **kwargs** aufrufen, Datensatz-IDs als `ids`
+(z. B. `{"ids": [5], "text": "…", "naechster_schritt": "…"}`); Positionsargumente lehnt
+odoo-mcp ab.
+
+Geplante Aufgabe „Odoo DEV: Werkstatt ‚Was steht an' zusammenfassen“: Mo–Sa 10–18 Uhr
+stündlich (Minute 23), läuft auf ebh-ws, schreibt nur die drei KI-Felder, keine Meldungen.
