@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="ebh_fahrrad_marke_view_form_ebh_auftrag" model="ir.ui.view">
+        <field name="name">ebh.fahrrad.marke.form.ebh.auftrag</field>
+        <field name="model">ebh.fahrrad.marke</field>
+        <field name="inherit_id" ref="ebh_fahrrad.ebh_fahrrad_marke_view_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='active']" position="before">
+                <group>
+                    <field name="hersteller_id" />
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

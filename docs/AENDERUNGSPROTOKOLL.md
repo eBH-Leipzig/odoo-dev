@@ -143,3 +143,11 @@ Entscheidung: [`adr/0002-rad-akte-getrennt-vom-sortiment.md`](adr/0002-rad-akte-
 | [EINST] | Kategorie „eBikes“ | „Fahrräder: Rad-Akte beim Verkauf anlegen“ angehakt |
 | [TEST] | Testdaten (bleiben zum Ansehen) | Marke „TEST Marke“ mit Modell „Modell X“ ↔ Artikel „TEST eBike Modell X“ (TEST-RAD), Kunde „TEST Kunde Rad-Akte“, Seriennummer TEST-0001 (Rahmennummer TEST RN 001), Verkauf S00004 / Lieferung WH/OUT/00001 → Rad-Akte automatisch angelegt; dazu ein fremdes Rad beim selben Kunden. Löschen, sobald echte Daten kommen |
 | [MODUL] | `ebh_fahrrad` 20.0.1.1.0 | Vorgabe Wolfgang: Rahmennummer wird **nicht** mehr vereinheitlicht, sondern wie eingegeben gespeichert; Eindeutigkeit und Suche über internes Vergleichsfeld. Neues Feld „Weitere Nummer“ (BikeID, Seriennr. …). Verkauf an Leasinggesellschaft trägt diese automatisch an der Akte ein (Kunde = Lieferadresse). 12 Tests |
+
+## 17.12.2026 – Modul `ebh_auftrag` (Rechnungsempfänger je Position), durch Claude
+
+Entscheidung: [`adr/0003-rechnungsempfaenger-je-position.md`](adr/0003-rechnungsempfaenger-je-position.md).
+
+| Art | Änderung | Details |
+|---|---|---|
+| [MODUL] | `ebh_auftrag` 20.0.1.0.0 | Fahrrad am Auftrag; Spalte „Zahlt“ je Position mit Vorschlägen aus der Rad-Akte (Kunde, Leasing, Versicherung, Hersteller) oben, darunter alle Kontakte; Rechnung je Empfänger, Kundenanteil an der Kasse (Kasse lädt nur Kundenpositionen); am Partner „Rechnungen gehen an“ und „So rechnen wir ab“; an der Marke „Hersteller (Garantie)“. 10 Tests |

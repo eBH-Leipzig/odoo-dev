@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_order_form_ebh_auftrag" model="ir.ui.view">
+        <field name="name">sale.order.form.ebh.auftrag</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='partner_details']" position="inside">
+                <field
+                    name="ebh_fahrrad_id"
+                    options="{'no_quick_create': True}"
+                    context="{'default_partner_id': partner_shipping_id or partner_id}"
+                />
+                <field name="ebh_empfaenger_rollen" invisible="1" />
+                <field name="ebh_mehrere_empfaenger" invisible="1" />
+            </xpath>
+            <xpath
+                expr="//field[@name='order_line']/list/field[@name='tax_ids']"
+                position="before"
+            >
+                <field
+                    name="ebh_rechnungsempfaenger_id"
+                    string="Zahlt"
+                    invisible="display_type"
+                    readonly="qty_invoiced &gt; 0"
+                    options="{'no_create': True, 'no_quick_create': True}"
+                    context="{'ebh_rollen': parent.ebh_empfaenger_rollen}"
+                    optional="show"
+                />
+            </xpath>
+            <xpath expr="//sheet" position="before">
+                <div
+                    class="alert alert-info mb-0"
+                    role="status"
+                    invisible="not ebh_mehrere_empfaenger"
+                >
+                    Mehrere Rechnungsempfänger: Den Kundenanteil an der Kasse kassieren,
+                    „Rechnung erstellen“ macht je weiterem Empfänger eine eigene Rechnung.
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>

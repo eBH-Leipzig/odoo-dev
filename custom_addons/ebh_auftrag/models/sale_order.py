@@ -1,0 +1,184 @@
+# Copyright 2026 eBike-Haus.de GmbH
+# License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+from odoo import api, fields, models
+
+
+class SaleOrder(models.Model):
+    _inherit = "sale.order"
+
+    ebh_fahrrad_id = fields.Many2one(
+        "ebh.fahrrad",
+        string="Fahrrad",
+        index=True,
+        tracking=True,
+        domain="['|', ('partner_id', '=', partner_id), "
+        "('partner_id', '=', partner_shipping_id)]",
+    )
+    ebh_empfaenger_rollen = fields.Char(
+        compute="_compute_ebh_empfaenger_rollen",
+        help="Vorgeschlagene Rechnungsempfänger als „ID:Rolle|ID:Rolle“.",
+    )
+    ebh_mehrere_empfaenger = fields.Boolean(
+        string="Mehrere Rechnungsempfänger",
+        compute="_compute_ebh_mehrere_empfaenger",
+    )
+
+    @api.depends(
+        "partner_invoice_id",
+        "ebh_fahrrad_id.leasing_partner_id",
+        "ebh_fahrrad_id.versicherung_partner_id",
+        "ebh_fahrrad_id.marke_id.hersteller_id",
+    )
+    def _compute_ebh_empfaenger_rollen(self):
+        for order in self:
+            order.ebh_empfaenger_rollen = "|".join(
+                f"{pid}:{rolle}"
+                for pid, rolle in order.ebh_empfaenger_vorschlaege().items()
+            )
+
+    def ebh_empfaenger_vorschlaege(self):
+        """Passende Rechnungsempfänger zum Auftrag, in dieser Reihenfolge.
+
+        Kunde, Leasinggesellschaft, Versicherung und Hersteller aus dem Rad.
+        Hat ein Partner „Rechnungen gehen an“, wird diese Firma vorgeschlagen.
+        Ergebnis: {"<Partner-ID>": "<Rolle>"} (öffentlich, auch per API).
+        """
+        self.ensure_one()
+        rad = self.ebh_fahrrad_id
+        kandidaten = [
+            (self.partner_invoice_id, "Kunde"),
+            (rad.leasing_partner_id, "Leasing"),
+            (rad.versicherung_partner_id, "Versicherung"),
+            (rad.marke_id.hersteller_id, "Hersteller"),
+        ]
+        rollen = {}
+        for partner, rolle in kandidaten:
+            if not partner:
+                continue
+            partner = partner.ebh_rechnung_an_id or partner
+            rollen.setdefault(str(partner.id), rolle)
+        return rollen
+
+    @api.depends("order_line.ebh_rechnungsempfaenger_id", "partner_invoice_id")
+    def _compute_ebh_mehrere_empfaenger(self):
+        for order in self:
+            order.ebh_mehrere_empfaenger = len(order._ebh_empfaenger()) > 1
+
+    def _ebh_empfaenger(self):
+        """Alle Rechnungsempfänger der Produktpositionen."""
+        self.ensure_one()
+        zeilen = self.order_line.filtered(lambda z: not z.display_type)
+        return zeilen.mapped(
+            lambda z: z.ebh_rechnungsempfaenger_id or self.partner_invoice_id
+        )
+
+    @api.onchange("partner_id")
+    def _onchange_partner_id_ebh_fahrrad(self):
+        if self.ebh_fahrrad_id and self.ebh_fahrrad_id.partner_id not in (
+            self.partner_id | self.partner_shipping_id
+        ):
+            self.ebh_fahrrad_id = False
+
+    def write(self, vals):
+        alte = {}
+        if "partner_invoice_id" in vals:
+            alte = {order: order.partner_invoice_id for order in self}
+        res = super().write(vals)
+        for order, alt in alte.items():
+            # Positionen, die beim alten Kunden-Rechnungsempfänger standen, mitziehen
+            order.order_line.filtered(
+                lambda z, alt=alt: z.ebh_rechnungsempfaenger_id == alt
+            ).ebh_rechnungsempfaenger_id = order.partner_invoice_id
+        return res
+
+    # --- Abrechnung je Rechnungsempfänger -----------------------------------
+
+    def _ebh_kunde_zahlt_an_kasse(self):
+        """Bei mehreren Empfängern zahlt der Kunde seinen Teil an der Kasse."""
+        self.ensure_one()
+        return self.ebh_mehrere_empfaenger
+
+    def _get_invoiceable_lines(self, final=False):
+        zeilen = super()._get_invoiceable_lines(final=final)
+        empfaenger_id = self.env.context.get("ebh_empfaenger_id")
+        if not empfaenger_id:
+            return zeilen
+        return self._ebh_zeilen_fuer(zeilen, empfaenger_id)
+
+    def _ebh_zeilen_fuer(self, zeilen, empfaenger_id):
+        """Nur Positionen dieses Empfängers; leere Abschnitte fallen weg."""
+        ergebnis = self.env["sale.order.line"]
+        offen = self.env["sale.order.line"]  # Abschnitte/Notizen ohne Position
+        for zeile in zeilen:
+            if zeile.display_type in ("line_section", "line_subsection"):
+                offen = zeile
+                continue
+            if zeile.display_type:
+                offen |= zeile
+                continue
+            empf = zeile.ebh_rechnungsempfaenger_id or self.partner_invoice_id
+            if empf.id == empfaenger_id or zeile.is_downpayment:
+                ergebnis |= offen | zeile
+                offen = self.env["sale.order.line"]
+        return ergebnis
+
+    def _prepare_invoice(self):
+        vals = super()._prepare_invoice()
+        empfaenger_id = self.env.context.get("ebh_empfaenger_id")
+        if empfaenger_id and empfaenger_id != self.partner_invoice_id.id:
+            empf = self.env["res.partner"].browse(empfaenger_id)
+            vals["partner_id"] = empf.id
+            zahlungsbedingung = empf.with_company(
+                self.company_id
+            ).property_payment_term_id
+            if zahlungsbedingung:
+                vals["invoice_payment_term_id"] = zahlungsbedingung.id
+        return vals
+
+    def _create_invoices(self, final=False, grouped=False):
+        if self.env.context.get("ebh_empfaenger_id") or all(
+            not order.ebh_mehrere_empfaenger for order in self
+        ):
+            return super()._create_invoices(final=final, grouped=grouped)
+        rechnungen = self.env["account.move"]
+        for order in self:
+            if not order.ebh_mehrere_empfaenger:
+                rechnungen |= super(SaleOrder, order)._create_invoices(
+                    final=final, grouped=grouped
+                )
+                continue
+            for empf in order._ebh_empfaenger():
+                if (
+                    empf == order.partner_invoice_id
+                    and order._ebh_kunde_zahlt_an_kasse()
+                ):
+                    continue  # Kundenanteil wird an der Kasse kassiert
+                mit_empf = order.with_context(ebh_empfaenger_id=empf.id)
+                if not mit_empf._get_invoiceable_lines(final=final).filtered(
+                    lambda z: not z.display_type
+                ):
+                    continue
+                rechnungen |= super(SaleOrder, mit_empf)._create_invoices(
+                    final=final, grouped=grouped
+                )
+        return rechnungen
+
+    # --- Kasse: nur der Kundenanteil ----------------------------------------
+
+    def load_sale_order_from_pos(self, config_id):
+        daten = super().load_sale_order_from_pos(config_id)
+        kunden_zeilen = set()
+        for order in self:
+            for zeile in order.order_line:
+                empf = zeile.ebh_rechnungsempfaenger_id or order.partner_invoice_id
+                if zeile.display_type or empf == order.partner_invoice_id:
+                    kunden_zeilen.add(zeile.id)
+        daten["sale.order.line"] = [
+            z for z in daten["sale.order.line"] if z["id"] in kunden_zeilen
+        ]
+        for auftrag in daten["sale.order"]:
+            if "order_line" in auftrag:
+                auftrag["order_line"] = [
+                    i for i in auftrag["order_line"] if i in kunden_zeilen
+                ]
+        return daten

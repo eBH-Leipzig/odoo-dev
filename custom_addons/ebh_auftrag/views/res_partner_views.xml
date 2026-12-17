@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="res_partner_view_form_ebh_auftrag" model="ir.ui.view">
+        <field name="name">res.partner.form.ebh.auftrag</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='sales_purchases']" position="before">
+                <page string="Abrechnung" name="ebh_abrechnung" invisible="not is_company">
+                    <group>
+                        <field name="ebh_rechnung_an_id" />
+                        <field
+                            name="ebh_abrechnung"
+                            placeholder="z. B. Rechnung als PDF im Portal hochladen; Übergabetoken vom Kunden nötig"
+                        />
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

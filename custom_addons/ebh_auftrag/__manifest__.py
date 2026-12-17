@@ -1,0 +1,21 @@
+# Copyright 2026 eBike-Haus.de GmbH
+# License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+{
+    "name": "eBH Aufträge",
+    "summary": "Rad am Auftrag, Rechnungsempfänger je Position, Kasse",
+    "version": "20.0.1.0.0",
+    "category": "Sales",
+    "author": "eBike-Haus.de GmbH",
+    "website": "https://ebike-haus.de",
+    "license": "LGPL-3",
+    "depends": [
+        "ebh_fahrrad",
+        "sale_management",
+        "pos_sale",
+    ],
+    "data": [
+        "views/res_partner_views.xml",
+        "views/fahrrad_marke_views.xml",
+        "views/sale_order_views.xml",
+    ],
+}
