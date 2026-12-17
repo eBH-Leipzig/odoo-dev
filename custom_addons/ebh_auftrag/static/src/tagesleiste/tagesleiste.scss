@@ -1,0 +1,50 @@
+.o_ebh_tagesleiste {
+    overflow-x: auto;
+
+    .o_ebh_tag {
+        min-width: 4.6rem;
+        padding: 0.25rem 0.35rem;
+        border: 1px solid $border-color;
+        border-radius: 0.35rem;
+        cursor: pointer;
+        text-align: center;
+        font-size: 0.85rem;
+        line-height: 1.2;
+    }
+    .o_ebh_tag_name {
+        font-weight: 600;
+        white-space: nowrap;
+    }
+    .o_ebh_balken {
+        height: 0.35rem;
+        margin: 0.2rem 0;
+        border-radius: 0.2rem;
+        background: rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+        > div {
+            height: 100%;
+            background: currentColor;
+        }
+    }
+    .o_ebh_frei {
+        color: #1e7e34;
+        background: #e9f6ec;
+    }
+    .o_ebh_puffer {
+        color: #8a6100;
+        background: #fff6db;
+    }
+    .o_ebh_voll {
+        color: #b02a37;
+        background: #fbe9eb;
+    }
+    .o_ebh_zu {
+        color: $text-muted;
+        background: rgba(0, 0, 0, 0.03);
+        cursor: default;
+    }
+    .o_ebh_gewaehlt {
+        outline: 2px solid $primary;
+        outline-offset: 1px;
+    }
+}

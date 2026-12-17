@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <t t-name="ebh_auftrag.Karte">
+        <div
+            t-att-class="'o_ebh_karte' + (karte.kunde_wartet ? ' o_ebh_wartet' : '') + (karte.kann_weiter ? ' o_ebh_weiter' : '')"
+            draggable="true"
+            t-on-dragstart="(ev) => this.ziehen(ev, karte)"
+            t-on-click="() => this.oeffnen(karte)"
+        >
+            <div class="d-flex justify-content-between gap-2">
+                <span class="fw-bold text-truncate" t-out="karte.kunde or karte.name" />
+                <span
+                    t-att-class="'badge ' + (karte.groesse === 'gross' ? 'text-bg-dark' : 'text-bg-light border')"
+                    t-out="karte.groesse === 'gross' ? 'groß' : 'klein'"
+                />
+            </div>
+            <div class="text-muted small text-truncate" t-if="karte.rad" t-out="karte.rad" />
+            <div class="small text-truncate" t-if="karte.positionen" t-out="karte.positionen" />
+            <div class="d-flex flex-wrap gap-1 mt-1 small">
+                <span class="badge text-bg-danger" t-if="karte.kunde_wartet">Kunde wartet</span>
+                <span class="badge text-bg-success" t-if="karte.kann_weiter">kann weiter</span>
+                <span class="badge text-bg-info" t-if="karte.art === 'montage'">Neuradmontage</span>
+                <span class="badge text-bg-secondary" t-if="karte.art === 'intern'">Intern</span>
+                <t t-if="karte.pausengrund">
+                    <span class="badge text-bg-warning" t-out="karte.pausengrund" />
+                    <span class="text-muted" t-if="karte.pausiert_tage !== false">
+                        seit <t t-out="karte.pausiert_tage" /> Tg.
+                    </span>
+                </t>
+                <span class="text-muted ms-auto" t-out="karte.name" />
+            </div>
+            <button
+                t-if="karte.status === 'pausiert'"
+                type="button"
+                class="btn btn-sm btn-outline-success mt-1 w-100"
+                t-on-click.stop="() => this.weiter(karte)"
+            >Kann weiter</button>
+        </div>
+    </t>
+
+    <t t-name="ebh_auftrag.Werkstattplan">
+        <div class="o_action o_ebh_werkstattplan h-100 overflow-auto p-3">
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <button type="button" class="btn btn-primary" t-on-click="() => this.neu()">Neu</button>
+                <div class="btn-group">
+                    <button type="button" class="btn btn-light" t-on-click="() => this.blaettern(-7)">‹</button>
+                    <button type="button" class="btn btn-light" t-on-click="() => this.blaettern(0)">Heute</button>
+                    <button type="button" class="btn btn-light" t-on-click="() => this.blaettern(7)">›</button>
+                </div>
+                <span class="fw-bold" t-out="this.zeitraum" />
+                <span class="text-muted small ms-auto">Karten auf einen Tag ziehen zum Einplanen.</span>
+            </div>
+
+            <section
+                t-att-class="'o_ebh_block o_ebh_einplanen mb-3' + (this.state.ziel === 'einplanen' ? ' o_ebh_ziel' : '')"
+                t-on-dragover="(ev) => this.ueber(ev, 'einplanen')"
+                t-on-drop="(ev) => this.ablegen(ev, false, null)"
+            >
+                <h5 class="mb-2">Einplanen
+                    <span class="badge text-bg-secondary" t-out="this.state.plan.einplanen.length" />
+                </h5>
+                <div class="o_ebh_karten">
+                    <t t-foreach="this.state.plan.einplanen" t-as="karte" t-key="karte.id">
+                        <t t-call="ebh_auftrag.Karte" />
+                    </t>
+                    <span t-if="!this.state.plan.einplanen.length" class="text-muted">Nichts offen.</span>
+                </div>
+            </section>
+
+            <t t-foreach="this.state.plan.tage" t-as="tag" t-key="tag.datum">
+                <section t-if="!tag.offen" class="o_ebh_block o_ebh_geschlossen mb-2">
+                    <span class="fw-bold" t-out="this.tagText(tag.datum)" />
+                    <span class="text-muted ms-2">geschlossen</span>
+                </section>
+                <section t-else="" t-att-class="'o_ebh_block mb-3' + (this.istHeute(tag.datum) ? ' o_ebh_heute' : '')">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <h5 class="mb-0" t-out="this.tagText(tag.datum)" />
+                        <span t-att-class="'o_ebh_stand o_ebh_' + this.ampelTag(tag)">
+                            <t t-out="tag.belegt" /> / <t t-out="tag.kapazitaet" /> Punkte
+                            <t t-if="tag.kapazitaet - tag.belegt >= 0"> · noch <t t-out="tag.kapazitaet - tag.belegt" /> frei</t>
+                            <t t-else=""> · <t t-out="tag.belegt - tag.kapazitaet" /> überbucht</t>
+                        </span>
+                    </div>
+                    <div class="o_ebh_spalten">
+                        <t t-foreach="tag.zellen" t-as="zelle" t-key="zelle.mechaniker_id">
+                            <t t-set="schluessel" t-value="tag.datum + '|' + zelle.mechaniker_id" />
+                            <div
+                                t-att-class="'o_ebh_spalte' + (this.state.ziel === schluessel ? ' o_ebh_ziel' : '')"
+                                t-on-dragover="(ev) => this.ueber(ev, schluessel)"
+                                t-on-drop="(ev) => this.ablegen(ev, tag.datum, zelle.mechaniker_id)"
+                            >
+                                <div class="d-flex justify-content-between small mb-1">
+                                    <span class="fw-bold" t-out="this.state.plan.spalten[zelle_index].name" />
+                                    <span t-if="zelle.kapazitaet" t-att-class="'o_ebh_' + this.ampelZelle(zelle)">
+                                        <t t-out="zelle.belegt" />/<t t-out="zelle.kapazitaet" />
+                                    </span>
+                                </div>
+                                <t t-foreach="zelle.auftraege" t-as="karte" t-key="karte.id">
+                                    <t t-call="ebh_auftrag.Karte" />
+                                </t>
+                            </div>
+                        </t>
+                    </div>
+                </section>
+            </t>
+        </div>
+    </t>
+</templates>

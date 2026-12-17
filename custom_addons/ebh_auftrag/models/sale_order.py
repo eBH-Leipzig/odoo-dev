@@ -3,6 +3,8 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 
+from .werkstattplan import GROESSEN, PUNKTE
+
 WERKSTATT_STATUS = [
     ("angekuendigt", "Angekündigt"),
     ("angenommen", "Angenommen"),
@@ -30,6 +32,45 @@ class SaleOrder(models.Model):
     )
     ebh_pausiert_seit = fields.Datetime(string="Pausiert seit", readonly=True)
 
+    # --- Planung -----------------------------------------------------------
+    ebh_auftragsart = fields.Selection(
+        [
+            ("reparatur", "Reparatur"),
+            ("montage", "Neuradmontage"),
+            ("intern", "Intern"),
+        ],
+        string="Auftragsart",
+        default="reparatur",
+        tracking=True,
+    )
+    ebh_werkstatt_tag = fields.Date(
+        string="Werkstatttermin", tracking=True, index=True, copy=False
+    )
+    ebh_mechaniker_id = fields.Many2one(
+        "ebh.mechaniker",
+        string="Mechaniker",
+        tracking=True,
+        index=True,
+        default=lambda self: self._ebh_standard_mechaniker(),
+    )
+    ebh_kunde_wartet = fields.Boolean(string="Kunde wartet", tracking=True)
+    ebh_kann_weiter = fields.Boolean(
+        string="Kann weiter",
+        copy=False,
+        help="Pause ist vorbei, der Auftrag braucht wieder einen Werkstatttermin.",
+    )
+    ebh_groesse_hand = fields.Selection(
+        GROESSEN,
+        string="Größe (von Hand)",
+        help="Leer lassen: Die Größe ergibt sich aus den Arbeitswerten.",
+    )
+    ebh_groesse = fields.Selection(
+        GROESSEN, string="Größe", compute="_compute_ebh_groesse", store=True
+    )
+    ebh_punkte = fields.Integer(
+        string="Punkte", compute="_compute_ebh_groesse", store=True, aggregator="sum"
+    )
+
     ebh_fahrrad_id = fields.Many2one(
         "ebh.fahrrad",
         string="Fahrrad",
@@ -46,6 +87,27 @@ class SaleOrder(models.Model):
         string="Mehrere Rechnungsempfänger",
         compute="_compute_ebh_mehrere_empfaenger",
     )
+
+    @api.model
+    def _ebh_standard_mechaniker(self):
+        """Gibt es genau einen Mechaniker, ist er vorbelegt."""
+        mechaniker = self.env["ebh.mechaniker"].search([], limit=2)
+        return mechaniker if len(mechaniker) == 1 else False
+
+    @api.depends(
+        "ebh_groesse_hand",
+        "order_line.product_id.product_tmpl_id.ebh_werkstatt_groesse",
+    )
+    def _compute_ebh_groesse(self):
+        for order in self:
+            groesse = order.ebh_groesse_hand
+            if not groesse:
+                groessen = order.order_line.product_id.product_tmpl_id.mapped(
+                    "ebh_werkstatt_groesse"
+                )
+                groesse = "gross" if "gross" in groessen else "klein"
+            order.ebh_groesse = groesse
+            order.ebh_punkte = PUNKTE[groesse]
 
     @api.depends(
         "partner_invoice_id",
@@ -124,6 +186,9 @@ class SaleOrder(models.Model):
             if vals["ebh_werkstatt_status"] == "pausiert":
                 if not order or order.ebh_werkstatt_status != "pausiert":
                     vals["ebh_pausiert_seit"] = fields.Datetime.now()
+                # Pausiert belegt keinen Tag, sonst stimmt die Auslastung nicht
+                vals["ebh_werkstatt_tag"] = False
+                vals["ebh_kann_weiter"] = False
             else:
                 vals["ebh_pausengrund_id"] = False
                 vals["ebh_pausiert_seit"] = False
@@ -141,6 +206,27 @@ class SaleOrder(models.Model):
         self.write(werte)
         return True
 
+    def ebh_weiter(self):
+        """Pause beenden: Auftrag wartet wieder auf einen Werkstatttermin."""
+        self.write({"ebh_werkstatt_status": "angenommen"})
+        self.write({"ebh_kann_weiter": True})
+        return True
+
+    def ebh_einplanen(self, datum, mechaniker_id=None):
+        """Werkstatttermin (und ggf. Mechaniker) setzen, z. B. aus dem Board."""
+        werte = {"ebh_werkstatt_tag": datum}
+        if mechaniker_id is not None:
+            werte["ebh_mechaniker_id"] = mechaniker_id
+        if self.filtered(lambda a: a.ebh_werkstatt_status == "pausiert"):
+            werte["ebh_werkstatt_status"] = "angenommen"
+        self.write(werte)
+        return True
+
+    @api.onchange("ebh_auftragsart")
+    def _onchange_ebh_auftragsart(self):
+        if self.ebh_auftragsart in ("montage", "intern") and not self.partner_id:
+            self.partner_id = self.company_id.partner_id or self.env.company.partner_id
+
     @api.onchange("partner_id")
     def _onchange_partner_id_ebh_fahrrad(self):
         if self.ebh_fahrrad_id and self.ebh_fahrrad_id.partner_id not in (
@@ -149,6 +235,8 @@ class SaleOrder(models.Model):
             self.ebh_fahrrad_id = False
 
     def write(self, vals):
+        if vals.get("ebh_werkstatt_tag"):
+            vals = dict(vals, ebh_kann_weiter=False)
         if "ebh_werkstatt_status" in vals or vals.get("ebh_ist_werkstatt"):
             if len(self) > 1:
                 return all(order.write(dict(vals)) for order in self)

@@ -31,6 +31,35 @@
                 <field name="ebh_empfaenger_rollen" invisible="1" />
                 <field name="ebh_mehrere_empfaenger" invisible="1" />
             </xpath>
+            <xpath expr="//group[@name='sale_header']" position="after">
+                <div name="ebh_planung" invisible="not ebh_ist_werkstatt">
+                    <group>
+                        <group>
+                            <field name="ebh_werkstatt_tag" />
+                            <field
+                                name="ebh_mechaniker_id"
+                                options="{'no_create': True, 'no_open': True}"
+                            />
+                            <field name="ebh_auftragsart" />
+                        </group>
+                        <group>
+                            <field name="ebh_kunde_wartet" widget="boolean_toggle" />
+                            <label for="ebh_groesse" />
+                            <div class="d-flex gap-2 align-items-center">
+                                <field name="ebh_groesse" class="fw-bold" />
+                                <span class="text-muted">ändern:</span>
+                                <field
+                                    name="ebh_groesse_hand"
+                                    placeholder="aus den Positionen"
+                                />
+                            </div>
+                            <field name="ebh_punkte" invisible="1" />
+                            <field name="ebh_kann_weiter" invisible="1" />
+                        </group>
+                    </group>
+                    <widget name="ebh_tagesleiste" />
+                </div>
+            </xpath>
             <xpath
                 expr="//field[@name='order_line']/list/field[@name='tax_ids']"
                 position="before"

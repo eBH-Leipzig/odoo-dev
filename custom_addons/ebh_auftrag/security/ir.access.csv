@@ -1,3 +1,5 @@
 id,name,model_id,group_id/id,operation,domain
 access_ebh_pausengrund_user,ebh.pausengrund.user,ebh.pausengrund,base.group_user,r,
 access_ebh_pausengrund_manager,ebh.pausengrund.manager,ebh.pausengrund,sales_team.group_sale_manager,crud,
+access_ebh_mechaniker_user,ebh.mechaniker.user,ebh.mechaniker,base.group_user,r,
+access_ebh_mechaniker_manager,ebh.mechaniker.manager,ebh.mechaniker,sales_team.group_sale_manager,crud,

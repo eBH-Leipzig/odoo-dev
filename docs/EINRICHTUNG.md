@@ -88,6 +88,8 @@ Status: `[ ]` offen · `[x]` erledigt · `[~]` teilweise / mit Anmerkung
 | Pausengründe (Werkstatt › Konfiguration): Teile warten, Garantiefreigabe warten, Kundenfreigabe warten, Versicherungsfreigabe warten, Fahrrad warten | [x] | [ ] |
 | Kategorie „eBikes“: „Fahrräder: Rad-Akte beim Verkauf anlegen“ | [x] | [ ] |
 | Abrechnungshinweise und „Rechnungen gehen an“ an Leasing/Versicherung/Hersteller | [x] | [ ] |
+| Mechaniker (Werkstatt › Konfiguration › Mechaniker): Jan, 10 Punkte/Tag, Puffer 2 – Startwerte, nach Erfahrung anpassen | [x] | [ ] |
+| Werkstatt-Größe an den Arbeitswerten (klein/groß) – kommt mit den Arbeitswerten aus Cycly | [ ] | [ ] |
 
 ## Kasse
 

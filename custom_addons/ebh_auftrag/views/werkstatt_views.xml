@@ -14,6 +14,7 @@
                 records_draggable="true"
             >
                 <field name="ebh_werkstatt_status" />
+                <field name="ebh_kunde_wartet" />
                 <templates>
                     <t t-name="card">
                         <div class="d-flex justify-content-between">
@@ -22,6 +23,14 @@
                         </div>
                         <field name="partner_id" />
                         <field name="ebh_fahrrad_id" class="text-muted" />
+                        <div class="d-flex flex-wrap gap-1 mt-1">
+                            <span
+                                t-if="record.ebh_kunde_wartet.raw_value"
+                                class="badge text-bg-danger"
+                            >Kunde wartet</span>
+                            <field name="ebh_werkstatt_tag" class="text-muted" />
+                            <field name="ebh_mechaniker_id" class="text-muted" />
+                        </div>
                         <div t-if="record.ebh_pausengrund_id.raw_value" class="mt-1">
                             <span class="badge text-bg-warning">
                                 <field name="ebh_pausengrund_id" />
@@ -44,7 +53,12 @@
         <field name="arch" type="xml">
             <list>
                 <field name="name" />
-                <field name="date_order" string="Datum" widget="date" />
+                <field name="ebh_werkstatt_tag" />
+                <field name="ebh_mechaniker_id" optional="show" />
+                <field name="ebh_kunde_wartet" optional="show" />
+                <field name="ebh_groesse" optional="show" />
+                <field name="ebh_punkte" sum="Punkte" optional="hide" />
+                <field name="date_order" string="Datum" widget="date" optional="hide" />
                 <field name="partner_id" />
                 <field name="ebh_fahrrad_id" />
                 <field name="ebh_werkstatt_status" widget="badge" />
@@ -77,6 +91,16 @@
                     domain="[('ebh_werkstatt_status', '=', 'pausiert')]"
                 />
                 <filter
+                    name="kunde_wartet"
+                    string="Kunde wartet"
+                    domain="[('ebh_kunde_wartet', '=', True)]"
+                />
+                <filter
+                    name="ohne_termin"
+                    string="Ohne Termin"
+                    domain="[('ebh_werkstatt_tag', '=', False)]"
+                />
+                <filter
                     name="abholbereit"
                     string="Abholbereit"
                     domain="[('ebh_werkstatt_status', '=', 'abholbereit')]"
@@ -86,6 +110,16 @@
                         name="nach_status"
                         string="Status"
                         context="{'group_by': 'ebh_werkstatt_status'}"
+                    />
+                    <filter
+                        name="nach_tag"
+                        string="Werkstatttermin"
+                        context="{'group_by': 'ebh_werkstatt_tag:day'}"
+                    />
+                    <filter
+                        name="nach_mechaniker"
+                        string="Mechaniker"
+                        context="{'group_by': 'ebh_mechaniker_id'}"
                     />
                     <filter
                         name="nach_pausengrund"
@@ -132,11 +166,49 @@
         <field name="view_mode">list</field>
     </record>
 
+    <record id="ebh_werkstattplan_action" model="ir.actions.client">
+        <field name="name">Werkstattplan</field>
+        <field name="tag">ebh_werkstattplan</field>
+    </record>
+
+    <record id="ebh_mechaniker_view_list" model="ir.ui.view">
+        <field name="name">ebh.mechaniker.list</field>
+        <field name="model">ebh.mechaniker</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle" />
+                <field name="name" />
+                <field name="user_id" optional="show" />
+                <field name="punkte_pro_tag" />
+                <field name="puffer_punkte" />
+                <field name="active" column_invisible="1" />
+            </list>
+        </field>
+    </record>
+
+    <record id="ebh_mechaniker_action" model="ir.actions.act_window">
+        <field name="name">Mechaniker</field>
+        <field name="res_model">ebh.mechaniker</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p>Wer in der Werkstatt arbeitet und wie viele Punkte pro Tag reinpassen.
+               Klein = 1 Punkt, groß = 2 Punkte.</p>
+        </field>
+    </record>
+
     <menuitem
         id="ebh_werkstatt_menu_root"
         name="Werkstatt"
         web_icon="ebh_fahrrad,static/description/icon.png"
+        action="ebh_werkstattplan_action"
         sequence="24"
+    />
+    <menuitem
+        id="ebh_werkstatt_menu_plan"
+        name="Plan"
+        parent="ebh_werkstatt_menu_root"
+        action="ebh_werkstattplan_action"
+        sequence="5"
     />
     <menuitem
         id="ebh_werkstatt_menu_auftraege"
@@ -165,5 +237,12 @@
         parent="ebh_werkstatt_menu_konfig"
         action="ebh_pausengrund_action"
         sequence="10"
+    />
+    <menuitem
+        id="ebh_werkstatt_menu_mechaniker"
+        name="Mechaniker"
+        parent="ebh_werkstatt_menu_konfig"
+        action="ebh_mechaniker_action"
+        sequence="5"
     />
 </odoo>

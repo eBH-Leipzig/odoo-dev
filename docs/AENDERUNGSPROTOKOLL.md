@@ -161,3 +161,13 @@ Entscheidung: [`adr/0003-rechnungsempfaenger-je-position.md`](adr/0003-rechnungs
 | [MODUL] | `ebh_auftrag` 20.0.1.1.1 | Spalte „Zahlt“ breiter, Namen waren abgeschnitten |
 | [ENTSCHEIDUNG] | Zeilen ohne Artikel | Bleiben erlaubt (Odoo 20: Textzeile mit Menge, Preis, 19 %) – „freier Artikel ohne alles“, wird öfter gebraucht (Wolfgang, 17.12.2026). Die Kasse übernimmt sie beim Laden eines Auftrags über den Ersatzartikel der Kasse mit Beschreibung, Preis und Steuer der Zeile |
 | [EINST] | Ersatzartikel Kasse | „Default Product (POS)“ → „Freie Zeile (aus Auftrag)“ umbenannt, damit Kassenbons/Auswertungen lesbar sind |
+
+## 17.12.2026 – Werkstattplanung (`ebh_auftrag` 20.0.1.2.0), durch Claude
+
+Entscheidung: [`adr/0004-werkstattplanung-nach-punkten.md`](adr/0004-werkstattplanung-nach-punkten.md) (Wolfgang, 17.12.2026).
+
+| Art | Änderung | Details |
+|---|---|---|
+| [MODUL] | `ebh_auftrag` 20.0.1.2.0 | Am Werkstattauftrag: Werkstatttermin (ein Tag), Mechaniker, „Kunde wartet“, Auftragsart (Reparatur/Neuradmontage/Intern), Größe klein/groß aus den Arbeitswerten (von Hand änderbar), Tagesleiste mit Auslastung der nächsten 14 Tage (Klick setzt den Termin). Pausieren gibt den Tag frei, Knopf „Kann weiter“. Neues Board **Werkstatt › Plan**: oben „Einplanen“, darunter die Tage mit Spalte je Mechaniker, Ziehen zum Einplanen. Modell `ebh.mechaniker` (Punkte pro Tag, Puffer), Feld „Werkstatt-Größe“ an Dienstleistungs-Artikeln. API: `ebh.werkstattplan.ebh_auslastung()`, `ebh_plan()`, `sale.order.ebh_einplanen()`, `ebh_weiter()`. 6 neue Tests (19 gesamt) |
+| [ENTSCHEIDUNG] | Kein Anliefertermin | Nur der Werkstatttermin (Tag); ein eigener Anliefertermin macht es unübersichtlich (Wolfgang) |
+| [ENTSCHEIDUNG] | Klein/groß statt Minuten | Vorgabezeiten stimmen in der Praxis nicht (Wolfgang); Startwerte 10 Punkte/Tag, Puffer 2 – Annahmen von Claude, nach Erfahrung anpassen |

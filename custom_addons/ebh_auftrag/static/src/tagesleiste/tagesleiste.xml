@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <t t-name="ebh_auftrag.Tagesleiste">
+        <div class="o_ebh_tagesleiste d-flex align-items-stretch gap-1 my-2">
+            <button
+                type="button"
+                class="btn btn-sm btn-light"
+                title="Früher"
+                t-on-click="() => this.blaettern(-7)"
+            >‹</button>
+            <t t-foreach="this.state.tage" t-as="tag" t-key="tag.datum">
+                <div
+                    t-att-class="'o_ebh_tag o_ebh_' + this.ampel(tag) + (tag.datum === this.gewaehlt ? ' o_ebh_gewaehlt' : '')"
+                    t-att-title="tag.offen ? tag.belegt + ' von ' + tag.kapazitaet + ' Punkten belegt' : 'geschlossen'"
+                    t-on-click="() => this.waehlen(tag)"
+                >
+                    <div class="o_ebh_tag_name" t-out="this.tagText(tag.datum)" />
+                    <t t-if="tag.offen">
+                        <div class="o_ebh_balken">
+                            <div t-att-style="'width:' + this.breite(tag) + '%'" />
+                        </div>
+                        <div class="o_ebh_zahl"><t t-out="tag.belegt" />/<t t-out="tag.kapazitaet" /></div>
+                    </t>
+                    <div t-else="" class="o_ebh_zahl">zu</div>
+                </div>
+            </t>
+            <button
+                type="button"
+                class="btn btn-sm btn-light"
+                title="Später"
+                t-on-click="() => this.blaettern(7)"
+            >›</button>
+        </div>
+    </t>
+</templates>
