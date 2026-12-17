@@ -83,3 +83,10 @@ Herstellertickets über Aktivitäten, WhatsApp-Warteschlange, bevorzugter Kanal.
   Aufträge; PC mit Claude-App muss laufen). Dazu „Nächster Schritt“ als Zeile auf den Karten
   der Werkstattübersicht (Vorschlag Claude).
 - **Gebündelt ausrollen:** Kleinigkeiten sammeln, nicht einzeln deployen (Deploy dauert).
+- **Umbau rechter Bereich (Wolfgang, 17.12. abends):** Ein Ort für alles, Feld „Interne Notizen“
+  links fällt wieder weg. Knöpfe in dieser Reihenfolge: **„Neue Notiz“** (statt „Notiz
+  hinterlassen“, zuerst), **„Nachricht senden“** (an den Kunden), **„Aktion planen“** (statt
+  „Aktivität“). Keine Avatare, Name klein und farbig mit Uhrzeit wie im WhatsApp-Gruppenchat –
+  der Inhalt zählt, nicht wer es geschrieben hat. Abonnenten/Suche ausblenden.
+  **Kein Anheften-oben:** würde ohne Automatik keiner nutzen, zu viel neben dem KI-Kasten.
+  Kundenschilderung und Hinweise stehen als Notiz im Verlauf und fließen in „Was steht an“ ein.
