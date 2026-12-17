@@ -127,8 +127,8 @@ class EbhWerkstattplan(models.AbstractModel):
             "mechaniker_id": auftrag.ebh_mechaniker_id.id,
             "positionen": ", ".join(
                 auftrag.order_line.filtered(
-                    lambda z: not z.display_type and z.product_id.type == "service"
-                ).mapped(lambda z: z.name.split("\n")[0])
+                    lambda z: not z.display_type and z.product_id.type != "consu"
+                ).mapped(lambda z: (z.name or z.product_id.name or "").split("\n")[0])
             )[:120],
         }
 

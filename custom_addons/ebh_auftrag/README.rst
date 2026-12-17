@@ -75,6 +75,7 @@ API
 Versionen
 =========
 
+* 20.0.1.2.1 – Plan: Positionen ohne Text brachen das Board ab.
 * 20.0.1.2.0 – Werkstattplanung: Termin, Mechaniker, Kunde wartet, Größe,
   Tagesleiste, Board „Plan“.
 * 20.0.1.1.1 – Spalte „Zahlt“ breiter (Namen lesbar).
