@@ -64,7 +64,12 @@ Entscheidung: ``docs/adr/0004-werkstattplanung-nach-punkten.md``.
   „Angenommen“, er steht dann unter „Ohne Termin“.
 * Geschlossene Tage lassen sich in der Tagesleiste trotzdem buchen (Ausnahme).
 * Mechaniker pflegen: **Werkstatt › Konfiguration › Mechaniker**
-  (Punkte pro Tag, Puffer). Geschlossene Tage aus dem Firmenkalender.
+  (Punkte pro Tag, Puffer, verknüpfter **Mitarbeiter**). Die Kapazität eines
+  Tages kommt aus der Arbeitszeit des Mitarbeiters abzüglich Abwesenheiten
+  (App Abwesenheiten) und Feiertagen/Betriebsferien. Ohne Mitarbeiter gelten
+  die Laden-Öffnungszeiten.
+* Tage, an denen die Werkstatt arbeitet, der Laden aber zu ist, zeigen
+  „Laden zu“ (Tagesleiste und Tagesüberschrift).
 * API: ``ebh.werkstattplan.ebh_auslastung(datum_von, tage=14, mechaniker_id=False,
   ohne_id=False)``, ``ebh.werkstattplan.ebh_tage(daten, mechaniker_id=False)``,
   ``sale.order.ebh_einplanen(datum, mechaniker_id=None)``, ``sale.order.ebh_weiter()``
@@ -77,6 +82,8 @@ API
 Versionen
 =========
 
+* 20.0.1.4.0 – Kapazität nach Arbeitszeit und Abwesenheit des Mitarbeiters,
+  Hinweis „Laden zu“; hängt jetzt an ``hr``.
 * 20.0.1.3.2 – Neuer Mechaniker bekommt sofort seinen Spaltennamen.
 * 20.0.1.3.1 – „Ohne Termin“ steht in der Spalte oben.
 * 20.0.1.3.0 – Tafel mit Spalte je Mechaniker und Tagesüberschriften statt

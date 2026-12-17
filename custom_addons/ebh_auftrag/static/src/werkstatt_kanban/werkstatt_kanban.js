@@ -57,7 +57,10 @@ export class EbhWerkstattKanbanRenderer extends KanbanRenderer {
         } else if (b.belegt > b.kapazitaet - b.puffer) {
             klasse = "o_ebh_puffer";
         }
-        const stand = b.offen ? `${b.belegt}/${b.kapazitaet}` : `zu · ${b.belegt}`;
+        let stand = b.offen ? `${b.belegt}/${b.kapazitaet}` : `zu · ${b.belegt}`;
+        if (b.offen && !b.laden_offen) {
+            stand += " · Laden zu";
+        }
         return { text: ebhTagText(tag), stand, klasse };
     }
 

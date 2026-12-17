@@ -22,6 +22,12 @@ class EbhMechaniker(models.Model):
 
     name = fields.Char(required=True)
     user_id = fields.Many2one("res.users", string="Benutzer")
+    employee_id = fields.Many2one(
+        "hr.employee",
+        string="Mitarbeiter",
+        help="Arbeitszeit und Abwesenheiten (Urlaub, krank) kommen vom Mitarbeiter. "
+        "Ohne Mitarbeiter gelten die Öffnungszeiten des Ladens.",
+    )
     sequence = fields.Integer(default=10)
     active = fields.Boolean(default=True)
     punkte_pro_tag = fields.Integer(
@@ -38,6 +44,22 @@ class EbhMechaniker(models.Model):
         "Pause weiterlaufen.",
     )
 
+    def _arbeitstage(self, von, bis):
+        """Tage, an denen der Mechaniker laut Arbeitszeit da ist (ohne Abwesenheit)."""
+        self.ensure_one()
+        mitarbeiter = self.employee_id
+        if not mitarbeiter:
+            return self.env["ebh.werkstattplan"]._offene_tage(von, bis)
+        kalender = mitarbeiter.resource_calendar_id
+        if not kalender:
+            return {von + timedelta(days=i) for i in range((bis - von).days + 1)}
+        tz = ZoneInfo(mitarbeiter.tz or self.env.user.tz or "Europe/Berlin")
+        start = datetime.combine(von, time.min, tzinfo=tz)
+        ende = datetime.combine(bis + timedelta(days=1), time.min, tzinfo=tz)
+        ressource = mitarbeiter.resource_id
+        intervalle = kalender._work_intervals_batch(start, ende, {tz: ressource})
+        return {anfang.date() for anfang, _ende, _att in intervalle[ressource.id]}
+
 
 class EbhWerkstattplan(models.AbstractModel):
     """Auslastung und Plan der Werkstatt (öffentlich, auch per API)."""
@@ -47,7 +69,7 @@ class EbhWerkstattplan(models.AbstractModel):
 
     @api.model
     def _offene_tage(self, von, bis):
-        """Tage, an denen laut Firmenkalender gearbeitet wird (ohne Betriebsferien)."""
+        """Tage mit Kundenverkehr laut Laden-Arbeitszeit (ohne Feiertage/Ferien)."""
         kalender = self.env.company.resource_calendar_id
         if not kalender:
             return {von + timedelta(days=i) for i in range((bis - von).days + 1)}
@@ -68,7 +90,8 @@ class EbhWerkstattplan(models.AbstractModel):
         :param datum_von: erster Tag (Datum oder „JJJJ-MM-TT“)
         :param mechaniker_id: nur dieser Mechaniker, sonst alle zusammen
         :param ohne_id: Auftrag, der nicht mitgezählt wird (der gerade bearbeitete)
-        :return: Liste von {datum, offen, belegt, kapazitaet, puffer}
+        :return: Liste von {datum, offen (Werkstatt arbeitet), laden_offen
+            (Kundenverkehr), belegt, kapazitaet, puffer}
         """
         von = fields.Date.to_date(datum_von)
         bis = von + timedelta(days=tage - 1)
@@ -87,20 +110,20 @@ class EbhWerkstattplan(models.AbstractModel):
         for auftrag in self.env["sale.order"].search(domain):
             tag = auftrag.ebh_werkstatt_tag
             belegt[tag] = belegt.get(tag, 0) + auftrag.ebh_punkte
-        offen = self._offene_tage(von, bis)
-        kapazitaet = sum(mechaniker.mapped("punkte_pro_tag"))
-        puffer = sum(mechaniker.mapped("puffer_punkte"))
+        laden = self._offene_tage(von, bis)
+        arbeitstage = {m: m._arbeitstage(von, bis) for m in mechaniker}
         ergebnis = []
         for i in range(tage):
             tag = von + timedelta(days=i)
-            ist_offen = tag in offen
+            da = [m for m in mechaniker if tag in arbeitstage[m]]
             ergebnis.append(
                 {
                     "datum": fields.Date.to_string(tag),
-                    "offen": ist_offen,
+                    "offen": bool(da),
+                    "laden_offen": tag in laden,
                     "belegt": belegt.get(tag, 0),
-                    "kapazitaet": kapazitaet if ist_offen else 0,
-                    "puffer": puffer if ist_offen else 0,
+                    "kapazitaet": sum(m.punkte_pro_tag for m in da),
+                    "puffer": sum(m.puffer_punkte for m in da),
                 }
             )
         return ergebnis

@@ -1,7 +1,8 @@
 # Copyright 2026 eBike-Haus.de GmbH
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
-from datetime import date, timedelta
+from datetime import date, datetime, time, timedelta
 
+from odoo import fields
 from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
 
@@ -72,6 +73,7 @@ class TestWerkstattplan(TransactionCase):
             {
                 "datum": "2030-03-05",
                 "offen": True,
+                "laden_offen": True,
                 "belegt": 3,
                 "kapazitaet": 4,
                 "puffer": 1,
@@ -156,3 +158,31 @@ class TestWerkstattplan(TransactionCase):
         self.assertEqual(tage[str(self.tag)]["belegt"], 2)
         self.assertEqual(tage[str(spaeter)]["belegt"], 1)
         self.assertEqual(self.Plan.ebh_tage([]), {})
+
+    def test_arbeitszeit_und_urlaub_des_mitarbeiters(self):
+        kalender = self.env["resource.calendar"].create({"name": "Test Werkstatt"})
+        mitarbeiter = self.env["hr.employee"].create(
+            {"name": "Test Jan MA", "resource_calendar_id": kalender.id}
+        )
+        self.jan.employee_id = mitarbeiter
+        tage = self.Plan.ebh_auslastung(self.tag, 14)
+        arbeit = [t for t in tage if t["offen"]]
+        frei = [t for t in tage if not t["offen"]]
+        self.assertTrue(arbeit and frei, "Kalender hat Arbeits- und freie Tage")
+        self.assertTrue(all(t["kapazitaet"] == 4 for t in arbeit))
+        self.assertTrue(all(t["kapazitaet"] == 0 for t in frei))
+        self.assertTrue(all(t["laden_offen"] for t in tage), "Laden ohne Kalender")
+        # Urlaub an einem Arbeitstag: Werkstatt dort zu
+        urlaub = fields.Date.to_date(arbeit[0]["datum"])
+        self.env["resource.calendar.leaves"].create(
+            {
+                "name": "Test Urlaub",
+                "calendar_id": kalender.id,
+                "resource_id": mitarbeiter.resource_id.id,
+                "date_from": datetime.combine(urlaub, time(0, 0)),
+                "date_to": datetime.combine(urlaub, time(23, 0)),
+            }
+        )
+        tag = self.Plan.ebh_auslastung(urlaub, 1)[0]
+        self.assertFalse(tag["offen"])
+        self.assertEqual(tag["kapazitaet"], 0)

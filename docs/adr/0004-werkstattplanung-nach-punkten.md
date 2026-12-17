@@ -28,10 +28,15 @@ mit acht Fehleranalysen).
   gelten, aber frei bleiben für „Kunde wartet“ und Aufträge nach einer Pause.
 * **Pausieren gibt den Tag frei**, sonst stimmt die Auslastung nicht. „Kann
   weiter“ bringt den Auftrag zurück nach „Angenommen“ unter „Ohne Termin“.
-* Geschlossene Tage kommen vorerst aus dem Firmenkalender. Man kann sie trotzdem
-  buchen (Kapazität 0, gilt als überbucht) – Arbeit ohne Kundenverkehr ist die
-  Ausnahme. Öffnungszeiten mit Winterzeiten, Feiertagen und Urlaub der
-  Mitarbeiter sind noch zu klären (eigener Baustein).
+* **Ladenöffnung und Werkstattarbeit sind getrennt** (17.12.2026, Wolfgang):
+  Die Laden-Öffnungszeiten sind die Firmen-Arbeitszeit (Odoo „variabel“:
+  Winterzeiten Mi–Fr, sonst Di–Sa, jährlich neu eintragen). Feiertage und
+  Betriebsferien sind globale Abwesenheiten. Jeder Mechaniker ist mit einem
+  Mitarbeiter verknüpft; die Kapazität kommt aus dessen Arbeitszeit minus
+  Abwesenheiten (Apps Mitarbeiter/Abwesenheiten, Odoo Community). Kein eigenes
+  Öffnungszeiten-Modul. Tage ohne Mechaniker lassen sich trotzdem buchen
+  (Kapazität 0, gilt als überbucht) – seltene Ausnahme, z. B. Jan im Sommer
+  sonntags.
 * Auftragsart Reparatur / Neuradmontage / Intern, damit z. B. Karls
   Neuradmontagen mit eingeplant werden.
 
@@ -39,5 +44,5 @@ mit acht Fehleranalysen).
 
 * Wollen wir später doch Minuten, wird aus klein/groß 30/60 Minuten; der Aufbau
   bleibt.
-* Abwesenheiten einzelner Mechaniker (Urlaub, krank) fehlen noch; bis dahin
-  den Tag über Betriebsferien schließen oder Punkte anpassen.
+* Winter-/Sommerzeiten müssen jedes Jahr in der Laden-Arbeitszeit verlängert
+  werden.
