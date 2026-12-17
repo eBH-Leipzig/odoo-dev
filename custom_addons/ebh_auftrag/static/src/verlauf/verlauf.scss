@@ -3,8 +3,7 @@
 .o-mail-Chatter {
     // Suche und Abonnenten brauchen wir nicht
     .o-mail-Chatter-topbar {
-        button[title="Search Messages"],
-        .o-mail-Followers {
+        .o_ebh_aus {
             display: none !important;
         }
     }

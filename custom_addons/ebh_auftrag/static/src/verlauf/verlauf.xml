@@ -39,6 +39,13 @@
                 <t t-else="">Verlauf zeigen</t>
             </button>
         </xpath>
+        <!-- Suche und Abonnenten ausblenden (Klasse statt Titel: der ist übersetzt) -->
+        <xpath expr="//button[@title='Search Messages']" position="attributes">
+            <attribute name="class" add="o_ebh_aus" separator=" " />
+        </xpath>
+        <xpath expr="//div[hasclass('o-mail-Followers')]" position="attributes">
+            <attribute name="class" add="o_ebh_aus" separator=" " />
+        </xpath>
         <!-- Kasten „Was steht an“ ganz oben -->
         <xpath expr="//div[hasclass('o-mail-Chatter-content')]/t/div[hasclass('o-mail-AttachmentBox')]" position="before">
             <div t-if="this.ebhKi.text" class="o_ebh_ki mx-2 mt-2 mb-1 p-2 rounded">
