@@ -84,6 +84,11 @@ API
 Versionen
 =========
 
+* 20.0.1.6.0 – Kilometerstand im Auftrag (mit Datum in die Rad-Akte); Block
+  „Leasing · Versicherung · Garantie“ im Werkstatt-Bereich (Fall-/Schadennummer,
+  Schadenart, Freigabe-Code, Rad-Angaben), gelb hervorgehoben, sobald eine
+  Position nicht der Kunde zahlt; Rad und Fall auf der Rechnung. Korrektur:
+  Zahlt ein Dritter alle Positionen, geht die Rechnung an ihn (vorher an den Kunden).
 * 20.0.1.5.0 – Werkstatt-Block im Auftrag unter den Kundendaten (Fahrrad,
   Auftragsart, Kunde wartet, Größe, Termin, Mechaniker, Tagesleiste); Gültigkeit
   und Lieferdatum bei Werkstattaufträgen ausgeblendet; Mechaniker „vorbelegt“;

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_move_form_ebh_auftrag" model="ir.ui.view">
+        <field name="name">account.move.form.ebh.auftrag</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//group[@id='other_tab_group']" position="inside">
+                <group string="Fahrrad und Fall" invisible="not ebh_fahrrad_id">
+                    <field name="ebh_fahrrad_id" />
+                    <field name="ebh_rahmennummer" />
+                    <field name="ebh_fallnummer" />
+                    <field name="ebh_schadenart" />
+                    <field name="ebh_leasing_vertrag" />
+                    <field name="ebh_versicherung_nummer" />
+                    <field name="ebh_km" />
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Auf der Rechnung: Rad, Rahmennummer, Fall/Schaden, Leasing/Versicherung -->
+    <template id="report_invoice_document_ebh_fahrrad" inherit_id="account.report_invoice_document">
+        <xpath expr="//div[@id='informations']" position="after">
+            <div
+                id="ebh_fahrrad"
+                class="row mb-4"
+                t-if="o.ebh_fahrrad_id or o.ebh_fallnummer"
+            >
+                <div class="col" t-if="o.ebh_fahrrad_id">
+                    <strong>Fahrrad</strong>
+                    <div t-esc="o.ebh_fahrrad_id.display_name" />
+                </div>
+                <div class="col" t-if="o.ebh_rahmennummer">
+                    <strong>Rahmennummer</strong>
+                    <div t-field="o.ebh_rahmennummer" />
+                </div>
+                <div class="col" t-if="o.ebh_fallnummer">
+                    <strong>Fall-/Schadennummer</strong>
+                    <div t-field="o.ebh_fallnummer" />
+                </div>
+                <div class="col" t-if="o.ebh_schadenart">
+                    <strong>Schadenart</strong>
+                    <div t-field="o.ebh_schadenart" />
+                </div>
+                <div class="col" t-if="o.ebh_leasing_vertrag">
+                    <strong>Leasingvertrag</strong>
+                    <div t-field="o.ebh_leasing_vertrag" />
+                </div>
+                <div class="col" t-if="o.ebh_versicherung_nummer">
+                    <strong>Versicherungsnr.</strong>
+                    <div t-field="o.ebh_versicherung_nummer" />
+                </div>
+                <div class="col" t-if="o.ebh_km">
+                    <strong>Kilometerstand</strong>
+                    <div><t t-esc="o.ebh_km" /> km</div>
+                </div>
+            </div>
+        </xpath>
+    </template>
+</odoo>

@@ -4,3 +4,4 @@ access_ebh_fahrrad_marke_user,ebh.fahrrad.marke.user,ebh.fahrrad.marke,base.grou
 access_ebh_fahrrad_marke_manager,ebh.fahrrad.marke.manager,ebh.fahrrad.marke,sales_team.group_sale_manager,crud,
 access_ebh_fahrrad_modell_user,ebh.fahrrad.modell.user,ebh.fahrrad.modell,base.group_user,cru,
 access_ebh_fahrrad_modell_manager,ebh.fahrrad.modell.manager,ebh.fahrrad.modell,sales_team.group_sale_manager,crud,
+access_ebh_fahrrad_km_user,ebh.fahrrad.km.user,ebh.fahrrad.km,base.group_user,crud,

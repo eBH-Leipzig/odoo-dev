@@ -187,3 +187,5 @@ Entscheidung: [`adr/0004-werkstattplanung-nach-punkten.md`](adr/0004-werkstattpl
 | [MODUL] | `ebh_auftrag` 20.0.1.5.0 | Auftrag: Block „Werkstatt“ unter den Kundendaten (Fahrrad, Auftragsart, Kunde wartet, Größe, Werkstatttermin, Mechaniker, Tagesleiste); Gültigkeit und Lieferdatum bei Werkstattaufträgen ausgeblendet. Mechaniker-Feld „Im Auftrag vorbelegt“. Grün nur an Tagen mit offenem Laden, sonst grau („Ausnahme“) |
 | [ENTSCHEIDUNG] | Teilabrechnung | Wolfgang/Sandra: bleibt vorerst wie gebaut, beobachten |
 | [EINST] | Jan vorbelegt | Mechaniker Jan: „Im Auftrag vorbelegt“ |
+| [MODUL] | `ebh_fahrrad` 20.0.1.3.0 | Kilometerstände mit Datum je Rad (Reiter „Kilometerstände“, letzter Stand im Kopf), Feld „Artikelnr. Hersteller“ |
+| [MODUL] | `ebh_auftrag` 20.0.1.6.0 | Kilometerstand im Auftrag (optional) → Rad-Akte; Block „Leasing · Versicherung · Garantie“ (gelb bei Abrechnung über Dritte); Rad-/Fallangaben auf der Rechnung. **Fehler behoben:** Zahlte ein Dritter alle Positionen, ging die Rechnung an den Kunden |

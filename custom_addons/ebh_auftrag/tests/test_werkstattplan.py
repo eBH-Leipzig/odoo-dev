@@ -195,3 +195,72 @@ class TestWerkstattplan(TransactionCase):
         karl.vorbelegt = True
         self.assertFalse(self.jan.vorbelegt, "nur einer ist vorbelegt")
         self.assertEqual(self._auftrag(self.klein).ebh_mechaniker_id, karl)
+
+
+@tagged("post_install", "-at_install")
+class TestFallUndKilometer(TransactionCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.kunde = cls.env["res.partner"].create({"name": "Test Fallkunde"})
+        cls.jobrad = cls.env["res.partner"].create({"name": "Test JobRad Fall"})
+        cls.rad = cls.env["ebh.fahrrad"].create(
+            {"partner_id": cls.kunde.id, "rahmennummer": "WTU 4711-X"}
+        )
+        cls.arbeit = cls.env["product.product"].create(
+            {"name": "Test Inspektion Fall", "type": "service", "list_price": 90}
+        )
+
+    def _auftrag(self, **werte):
+        return self.env["sale.order"].create(
+            dict(
+                {
+                    "partner_id": self.kunde.id,
+                    "ebh_ist_werkstatt": True,
+                    "ebh_fahrrad_id": self.rad.id,
+                    "order_line": [(0, 0, {"product_id": self.arbeit.id})],
+                },
+                **werte,
+            )
+        )
+
+    def test_kilometerstand_landet_in_der_rad_akte(self):
+        erster = self._auftrag(ebh_km=1200, ebh_werkstatt_tag=date(2030, 3, 5))
+        self.assertEqual(self.rad.km_letzter, 1200)
+        self.assertEqual(self.rad.km_letzter_datum, date(2030, 3, 5))
+        zweiter = self._auftrag(ebh_werkstatt_tag=date(2030, 6, 1))
+        self.assertEqual(zweiter.ebh_km_letzter, 1200, "zeigt den vorherigen Stand")
+        zweiter.ebh_km = 1850
+        self.assertEqual(self.rad.km_letzter, 1850)
+        self.assertEqual(zweiter.ebh_km_letzter, 1200, "nicht den eigenen")
+        zweiter.ebh_km = 1900
+        self.assertEqual(len(self.rad.km_ids), 2, "ein Eintrag je Auftrag")
+        erster.ebh_km = 0
+        self.assertEqual(self.rad.km_ids.mapped("km"), [1900], "leer = entfernt")
+        self.assertFalse(self._auftrag().ebh_km, "kein Pflichtfeld")
+
+    def test_angaben_am_rad_und_auf_der_rechnung(self):
+        auftrag = self._auftrag(
+            ebh_fallnummer="900041565", ebh_schadenart="garantie", ebh_km=500
+        )
+        self.assertFalse(auftrag.ebh_fremdzahler)
+        auftrag.ebh_leasing_vertrag = "LV-123"
+        self.assertEqual(self.rad.leasing_vertrag, "LV-123", "steht in der Rad-Akte")
+        auftrag.order_line.ebh_rechnungsempfaenger_id = self.jobrad
+        self.assertTrue(auftrag.ebh_fremdzahler, "Block wird hervorgehoben")
+        auftrag.action_confirm()
+        rechnung = auftrag._create_invoices()
+        self.assertEqual(rechnung.partner_id, self.jobrad)
+        self.assertEqual(rechnung.ebh_rahmennummer, "WTU 4711-X")
+        self.assertEqual(rechnung.ebh_fallnummer, "900041565")
+        self.assertEqual(rechnung.ebh_schadenart, "garantie")
+        self.assertEqual(rechnung.ebh_leasing_vertrag, "LV-123")
+        self.assertEqual(rechnung.ebh_km, 500)
+        self.assertEqual(rechnung.ebh_fahrrad_id, self.rad)
+        html = (
+            self.env["ir.actions.report"]
+            ._render_qweb_html("account.report_invoice", rechnung.ids)[0]
+            .decode()
+        )
+        self.assertIn("WTU 4711-X", html, "Rahmennummer auf der Rechnung")
+        self.assertIn("900041565", html, "Fallnummer auf der Rechnung")

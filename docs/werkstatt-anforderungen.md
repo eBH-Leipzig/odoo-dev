@@ -125,3 +125,26 @@ Sammlung oben. ✔ = haben wir, ○ = fehlt.
 und wer/wann (Verlauf), Werkstatttag, Mechaniker, Kunde wartet, Größe,
 Auslastung, Kostenvoranschlag (= Angebot drucken), Positionen mit
 Rechnungsempfänger, Kasse.
+
+## Leasing, Versicherung, Garantie im Auftrag (17.12.2026)
+
+Quelle: Cycly (Rad › Leasing & Versicherung: Anbieter/Servicepaket + Leasingnummer,
+Versicherer + Versicherungsnummer; Kilometerstand je Auftrag; Garantie/Artikelnummer
+am Rad) und Sandras Rechnungs-Checkliste (Partner-Handbuch):
+
+| Fall | Braucht |
+|---|---|
+| Prophete Garantie | Case-Nr., Kaufdatum, Artikelnr. Hersteller (HAN), Seriennummer |
+| Versicherung ohne Leasing | Rahmennummer, Schadennummer, Versicherungsnummer (Rechnung an Kunden) |
+| Leasing-Versicherungsfall | Leasingnummer, Rahmennummer, Schadenart, Schadennummer |
+| Leasing-Inspektion | Servicepaket, Freigabe-Code/Übergabetoken (JobRad, eurorad) |
+
+Gebaut (`ebh_auftrag` 20.0.1.6.0): Block im Werkstatt-Bereich, **Fall** am Auftrag
+(Fall-/Schadennummer, Schadenart, Freigabe-Code), **Rad** in der Rad-Akte
+(Rahmennummer, Weitere Nummer, Kaufdatum, Artikelnr. Hersteller, Leasing,
+Versicherung). Gelb hervorgehoben, sobald eine Position nicht der Kunde zahlt.
+Auf der Rechnung: Rad, Rahmennummer, Fall-/Schadennummer, Schadenart,
+Leasingvertrag, Versicherungsnr., Kilometerstand (Freigabe-Code nicht).
+
+**Schritt 2 (offen):** Pflichtfelder je Rechnungsempfänger (z. B. Prophete: Case-Nr.,
+Kaufdatum, Artikelnr.; Versicherung: Schadennummer, Rahmennummer).

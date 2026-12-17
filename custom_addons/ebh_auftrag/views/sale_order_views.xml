@@ -48,6 +48,14 @@
                                 context="{'default_partner_id': partner_shipping_id or partner_id}"
                             />
                             <field name="ebh_auftragsart" />
+                            <label for="ebh_km" />
+                            <div class="d-flex gap-2 align-items-baseline">
+                                <field name="ebh_km" class="oe_inline" placeholder="optional" /> km
+                                <span class="text-muted small" invisible="not ebh_km_letzter">
+                                    zuletzt <field name="ebh_km_letzter" class="oe_inline" /> km am
+                                    <field name="ebh_km_letzter_datum" class="oe_inline" />
+                                </span>
+                            </div>
                             <field
                                 name="ebh_pausengrund_id"
                                 invisible="ebh_werkstatt_status != 'pausiert'"
@@ -84,6 +92,133 @@
                         </group>
                     </group>
                     <widget name="ebh_tagesleiste" />
+                    <field name="ebh_fremdzahler" invisible="1" />
+                    <div
+                        class="o_ebh_fall border-top mt-3 pt-2"
+                        invisible="ebh_fremdzahler or not ebh_fahrrad_id"
+                    >
+                        <h6 class="mb-1 text-muted">Leasing · Versicherung · Garantie</h6>
+                        <div
+                            class="text-danger small mb-1"
+                            invisible="not ebh_fahrrad_id or ebh_rahmennummer"
+                        >Rahmennummer fehlt – für Leasing, Versicherung und Garantie nötig.</div>
+                        <group class="mt-0">
+                            <group string="Fall (dieser Auftrag)">
+                                <field name="ebh_fallnummer" placeholder="Case, Schaden-, Ticketnr." />
+                                <field name="ebh_schadenart" />
+                                <field name="ebh_freigabecode" placeholder="Übergabetoken, Service-ID" />
+                            </group>
+                            <group string="Rad (wird in der Rad-Akte gespeichert)">
+                                <field name="ebh_rahmennummer" readonly="not ebh_fahrrad_id" />
+                                <field
+                                    name="ebh_zusatznummer"
+                                    string="Weitere Nummer"
+                                    readonly="not ebh_fahrrad_id"
+                                />
+                                <field name="ebh_kaufdatum" string="Kaufdatum" readonly="not ebh_fahrrad_id" />
+                                <field
+                                    name="ebh_hersteller_artikelnummer"
+                                    string="Artikelnr. Hersteller"
+                                    readonly="not ebh_fahrrad_id"
+                                />
+                            </group>
+                            <group string="Leasing">
+                                <field
+                                    name="ebh_leasing_partner_id"
+                                    string="Leasinggesellschaft"
+                                    readonly="not ebh_fahrrad_id"
+                                    options="{'no_create': True}"
+                                />
+                                <field
+                                    name="ebh_leasing_paket"
+                                    string="Servicepaket"
+                                    invisible="not ebh_leasing_partner_id"
+                                />
+                                <field
+                                    name="ebh_leasing_vertrag"
+                                    string="Leasingvertrag Nr."
+                                    invisible="not ebh_leasing_partner_id"
+                                />
+                            </group>
+                            <group string="Versicherung">
+                                <field
+                                    name="ebh_versicherung_partner_id"
+                                    string="Versicherung"
+                                    readonly="not ebh_fahrrad_id"
+                                    options="{'no_create': True}"
+                                />
+                                <field
+                                    name="ebh_versicherung_nummer"
+                                    string="Versicherungsnr."
+                                    invisible="not ebh_versicherung_partner_id"
+                                />
+                            </group>
+                        </group>
+                    </div>
+                    <div
+                        class="o_ebh_fall alert alert-warning mt-3 mb-0 py-2"
+                        invisible="not ebh_fremdzahler"
+                    >
+                        <h6 class="mb-1">Leasing · Versicherung · Garantie
+                            <span class="fw-normal">– Abrechnung über Dritte, Angaben prüfen</span>
+                        </h6>
+                        <div
+                            class="text-danger small mb-1"
+                            invisible="not ebh_fahrrad_id or ebh_rahmennummer"
+                        >Rahmennummer fehlt – für Leasing, Versicherung und Garantie nötig.</div>
+                        <group class="mt-0">
+                            <group string="Fall (dieser Auftrag)">
+                                <field name="ebh_fallnummer" placeholder="Case, Schaden-, Ticketnr." />
+                                <field name="ebh_schadenart" />
+                                <field name="ebh_freigabecode" placeholder="Übergabetoken, Service-ID" />
+                            </group>
+                            <group string="Rad (wird in der Rad-Akte gespeichert)">
+                                <field name="ebh_rahmennummer" readonly="not ebh_fahrrad_id" />
+                                <field
+                                    name="ebh_zusatznummer"
+                                    string="Weitere Nummer"
+                                    readonly="not ebh_fahrrad_id"
+                                />
+                                <field name="ebh_kaufdatum" string="Kaufdatum" readonly="not ebh_fahrrad_id" />
+                                <field
+                                    name="ebh_hersteller_artikelnummer"
+                                    string="Artikelnr. Hersteller"
+                                    readonly="not ebh_fahrrad_id"
+                                />
+                            </group>
+                            <group string="Leasing">
+                                <field
+                                    name="ebh_leasing_partner_id"
+                                    string="Leasinggesellschaft"
+                                    readonly="not ebh_fahrrad_id"
+                                    options="{'no_create': True}"
+                                />
+                                <field
+                                    name="ebh_leasing_paket"
+                                    string="Servicepaket"
+                                    invisible="not ebh_leasing_partner_id"
+                                />
+                                <field
+                                    name="ebh_leasing_vertrag"
+                                    string="Leasingvertrag Nr."
+                                    invisible="not ebh_leasing_partner_id"
+                                />
+                            </group>
+                            <group string="Versicherung">
+                                <field
+                                    name="ebh_versicherung_partner_id"
+                                    string="Versicherung"
+                                    readonly="not ebh_fahrrad_id"
+                                    options="{'no_create': True}"
+                                />
+                                <field
+                                    name="ebh_versicherung_nummer"
+                                    string="Versicherungsnr."
+                                    invisible="not ebh_versicherung_partner_id"
+                                />
+                            </group>
+                        </group>
+                    </div>
                 </div>
             </xpath>
             <xpath

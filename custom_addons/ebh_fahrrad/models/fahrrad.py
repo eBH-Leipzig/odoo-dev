@@ -105,6 +105,19 @@ class EbhFahrrad(models.Model):
         "product.product", string="Verkaufter Artikel", readonly=True
     )
     kaufdatum = fields.Date(string="Kaufdatum")
+    hersteller_artikelnummer = fields.Char(
+        string="Artikelnr. Hersteller",
+        tracking=True,
+        help="Artikelnummer des Rads beim Hersteller (z. B. HAN bei Prophete), "
+        "für Garantiefälle.",
+    )
+    km_ids = fields.One2many("ebh.fahrrad.km", "fahrrad_id", string="Kilometerstände")
+    km_letzter = fields.Integer(
+        string="Letzter Kilometerstand", compute="_compute_km_letzter"
+    )
+    km_letzter_datum = fields.Date(
+        string="Kilometerstand vom", compute="_compute_km_letzter"
+    )
     von_uns = fields.Boolean(
         string="Bei uns gekauft",
         compute="_compute_von_uns",
@@ -130,6 +143,13 @@ class EbhFahrrad(models.Model):
     versicherung_nummer = fields.Char(string="Versicherungsnummer", tracking=True)
 
     notiz = fields.Html(string="Notizen")
+
+    @api.depends("km_ids.km", "km_ids.datum")
+    def _compute_km_letzter(self):
+        for rad in self:
+            letzter = rad.km_ids.sorted(lambda k: (k.datum, k.id))[-1:]
+            rad.km_letzter = letzter.km
+            rad.km_letzter_datum = letzter.datum
 
     @api.depends("rahmennummer")
     def _compute_rahmennummer_vergleich(self):
@@ -275,3 +295,22 @@ class EbhFahrrad(models.Model):
             if "Leasinggesellschaft" in firma.category_id.mapped("name"):
                 return firma
         return self.env["res.partner"]
+
+
+class EbhFahrradKm(models.Model):
+    """Kilometerstand eines Rads zu einem Datum, meist aus einem Werkstattauftrag."""
+
+    _name = "ebh.fahrrad.km"
+    _description = "Kilometerstand"
+    _order = "datum desc, id desc"
+
+    fahrrad_id = fields.Many2one(
+        "ebh.fahrrad", required=True, ondelete="cascade", index=True
+    )
+    datum = fields.Date(required=True, default=fields.Date.context_today)
+    km = fields.Integer(string="Kilometerstand", required=True)
+    auftrag_id = fields.Many2one("sale.order", string="Auftrag", ondelete="set null")
+
+    _km_nicht_negativ = models.Constraint(
+        "CHECK(km >= 0)", "Der Kilometerstand kann nicht negativ sein."
+    )

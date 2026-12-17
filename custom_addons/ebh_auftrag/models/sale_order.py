@@ -102,6 +102,79 @@ class SaleOrder(models.Model):
         string="Mehrere Rechnungsempfänger",
         compute="_compute_ebh_mehrere_empfaenger",
     )
+    ebh_fremdzahler = fields.Boolean(
+        string="Abrechnung über Dritte",
+        compute="_compute_ebh_mehrere_empfaenger",
+        help="Mindestens eine Position zahlt nicht der Kunde (Leasing, "
+        "Versicherung, Hersteller).",
+    )
+
+    # --- Kilometerstand ------------------------------------------------------
+    ebh_km = fields.Integer(
+        string="Kilometerstand",
+        copy=False,
+        help="Wird mit Datum in der Rad-Akte gespeichert. Kein Pflichtfeld.",
+    )
+    ebh_km_letzter = fields.Integer(
+        string="Letzter Kilometerstand", compute="_compute_ebh_km_letzter"
+    )
+    ebh_km_letzter_datum = fields.Date(compute="_compute_ebh_km_letzter")
+
+    # --- Leasing, Versicherung, Garantie ------------------------------------
+    ebh_fallnummer = fields.Char(
+        string="Fall-/Schadennummer",
+        copy=False,
+        tracking=True,
+        help="Case-Nummer beim Hersteller, Schadennummer der Versicherung oder "
+        "Ticket der Leasinggesellschaft. Steht auf der Rechnung.",
+    )
+    ebh_schadenart = fields.Selection(
+        [
+            ("inspektion", "Inspektion"),
+            ("verschleiss", "Verschleiß"),
+            ("elektronik", "Elektronik"),
+            ("unfall", "Unfall / Sturz"),
+            ("vandalismus", "Vandalismus"),
+            ("diebstahl", "Diebstahl"),
+            ("garantie", "Garantie"),
+            ("kulanz", "Kulanz"),
+        ],
+        string="Schadenart",
+        copy=False,
+        tracking=True,
+    )
+    ebh_freigabecode = fields.Char(
+        string="Freigabe-Code",
+        copy=False,
+        help="Übergabetoken, Service-ID o. ä., das der Kunde mitbringt und das im "
+        "Portal der Leasinggesellschaft eingegeben wird. Nicht auf der Rechnung.",
+    )
+    # Angaben am Rad (direkt in der Rad-Akte gespeichert)
+    ebh_rahmennummer = fields.Char(
+        related="ebh_fahrrad_id.rahmennummer", readonly=False, string="Rahmennummer"
+    )
+    ebh_zusatznummer = fields.Char(
+        related="ebh_fahrrad_id.zusatznummer", readonly=False
+    )
+    ebh_kaufdatum = fields.Date(related="ebh_fahrrad_id.kaufdatum", readonly=False)
+    ebh_hersteller_artikelnummer = fields.Char(
+        related="ebh_fahrrad_id.hersteller_artikelnummer", readonly=False
+    )
+    ebh_leasing_partner_id = fields.Many2one(
+        related="ebh_fahrrad_id.leasing_partner_id", readonly=False
+    )
+    ebh_leasing_paket = fields.Char(
+        related="ebh_fahrrad_id.leasing_paket", readonly=False
+    )
+    ebh_leasing_vertrag = fields.Char(
+        related="ebh_fahrrad_id.leasing_vertrag", readonly=False
+    )
+    ebh_versicherung_partner_id = fields.Many2one(
+        related="ebh_fahrrad_id.versicherung_partner_id", readonly=False
+    )
+    ebh_versicherung_nummer = fields.Char(
+        related="ebh_fahrrad_id.versicherung_nummer", readonly=False
+    )
 
     @api.depends("ebh_werkstatt_tag")
     def _compute_ebh_ohne_termin(self):
@@ -224,7 +297,9 @@ class SaleOrder(models.Model):
     @api.depends("order_line.ebh_rechnungsempfaenger_id", "partner_invoice_id")
     def _compute_ebh_mehrere_empfaenger(self):
         for order in self:
-            order.ebh_mehrere_empfaenger = len(order._ebh_empfaenger()) > 1
+            empfaenger = order._ebh_empfaenger()
+            order.ebh_mehrere_empfaenger = len(empfaenger) > 1
+            order.ebh_fremdzahler = bool(empfaenger - order.partner_invoice_id)
 
     def _ebh_empfaenger(self):
         """Alle Rechnungsempfänger der Produktpositionen."""
@@ -272,7 +347,9 @@ class SaleOrder(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        return super().create([self._ebh_status_werte(dict(v)) for v in vals_list])
+        orders = super().create([self._ebh_status_werte(dict(v)) for v in vals_list])
+        orders.filtered("ebh_km")._ebh_km_speichern()
+        return orders
 
     def ebh_status_setzen(self, status, pausengrund_id=False):
         """Werkstatt-Status setzen (öffentlich, z. B. für Claude per API)."""
@@ -321,6 +398,8 @@ class SaleOrder(models.Model):
         if "partner_invoice_id" in vals:
             alte = {order: order.partner_invoice_id for order in self}
         res = super().write(vals)
+        if {"ebh_km", "ebh_fahrrad_id", "ebh_werkstatt_tag"} & set(vals):
+            self._ebh_km_speichern()
         for order, alt in alte.items():
             # Positionen, die beim alten Kunden-Rechnungsempfänger standen, mitziehen
             order.order_line.filtered(
@@ -359,8 +438,49 @@ class SaleOrder(models.Model):
                 offen = self.env["sale.order.line"]
         return ergebnis
 
+    @api.depends("ebh_fahrrad_id.km_ids.km", "ebh_fahrrad_id.km_ids.datum")
+    def _compute_ebh_km_letzter(self):
+        """Letzter Stand aus der Rad-Akte, ohne den dieses Auftrags."""
+        for order in self:
+            fruehere = order.ebh_fahrrad_id.km_ids.filtered(
+                lambda k, order=order: k.auftrag_id.id != order._origin.id
+            ).sorted(lambda k: (k.datum, k.id))[-1:]
+            order.ebh_km_letzter = fruehere.km
+            order.ebh_km_letzter_datum = fruehere.datum
+
+    def _ebh_km_speichern(self):
+        """Kilometerstand des Auftrags in der Rad-Akte festhalten (ein Eintrag je
+        Auftrag, wird bei Änderung angepasst, bei leerem Feld entfernt)."""
+        Km = self.env["ebh.fahrrad.km"]
+        for order in self:
+            eintrag = Km.search([("auftrag_id", "=", order.id)], limit=1)
+            if not order.ebh_km or not order.ebh_fahrrad_id:
+                eintrag.unlink()
+                continue
+            werte = {
+                "fahrrad_id": order.ebh_fahrrad_id.id,
+                "km": order.ebh_km,
+                "datum": order.ebh_werkstatt_tag or fields.Date.context_today(order),
+            }
+            if eintrag:
+                eintrag.write(werte)
+            else:
+                Km.create(dict(werte, auftrag_id=order.id))
+
     def _prepare_invoice(self):
         vals = super()._prepare_invoice()
+        rad = self.ebh_fahrrad_id
+        vals.update(
+            {
+                "ebh_fahrrad_id": rad.id,
+                "ebh_rahmennummer": rad.rahmennummer,
+                "ebh_fallnummer": self.ebh_fallnummer,
+                "ebh_schadenart": self.ebh_schadenart,
+                "ebh_leasing_vertrag": rad.leasing_vertrag,
+                "ebh_versicherung_nummer": rad.versicherung_nummer,
+                "ebh_km": self.ebh_km,
+            }
+        )
         empfaenger_id = self.env.context.get("ebh_empfaenger_id")
         if empfaenger_id and empfaenger_id != self.partner_invoice_id.id:
             empf = self.env["res.partner"].browse(empfaenger_id)
@@ -373,13 +493,15 @@ class SaleOrder(models.Model):
         return vals
 
     def _create_invoices(self, final=False, grouped=False):
+        # Aufteilen, sobald eine Position nicht vom Kunden bezahlt wird – auch wenn
+        # ein Dritter (z. B. JobRad) alles zahlt
         if self.env.context.get("ebh_empfaenger_id") or all(
-            not order.ebh_mehrere_empfaenger for order in self
+            not order.ebh_fremdzahler for order in self
         ):
             return super()._create_invoices(final=final, grouped=grouped)
         rechnungen = self.env["account.move"]
         for order in self:
-            if not order.ebh_mehrere_empfaenger:
+            if not order.ebh_fremdzahler:
                 rechnungen |= super(SaleOrder, order)._create_invoices(
                     final=final, grouped=grouped
                 )

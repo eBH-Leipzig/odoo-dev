@@ -40,6 +40,8 @@ API
 Versionen
 =========
 
+* 20.0.1.3.0 – Kilometerstände mit Datum (aus dem Werkstattauftrag), Feld
+  „Artikelnr. Hersteller“ für Garantiefälle.
 * 20.0.1.2.0 – Marke und Modell lassen sich beim Anlegen eines Rads direkt neu
   eintippen (alle Mitarbeiter dürfen Marken/Modelle anlegen, nicht löschen).
 * 20.0.1.1.0 – Rahmennummer wie eingegeben (Vergleich/Suche ohne Leer- und Trennzeichen), Feld „Weitere Nummer“, Leasinggesellschaft beim Verkauf automatisch.

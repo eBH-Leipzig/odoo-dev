@@ -5,3 +5,4 @@ from . import sale_order_line
 from . import pausengrund
 from . import werkstattplan
 from . import product_template
+from . import account_move

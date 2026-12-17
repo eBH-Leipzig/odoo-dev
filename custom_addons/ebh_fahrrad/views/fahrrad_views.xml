@@ -66,6 +66,14 @@
                             <field name="zusatznummer" placeholder="BikeID, Seriennr. …" />
                             <field name="ebh_nummer" invisible="not ebh_nummer" />
                             <field name="kaufdatum" />
+                            <field name="hersteller_artikelnummer" />
+                            <label for="km_letzter" string="Kilometerstand" />
+                            <div>
+                                <field name="km_letzter" class="oe_inline" /> km
+                                <span invisible="not km_letzter_datum" class="text-muted">
+                                    am <field name="km_letzter_datum" class="oe_inline" />
+                                </span>
+                            </div>
                             <field name="von_uns" invisible="1" />
                             <field name="active" invisible="1" />
                         </group>
@@ -93,6 +101,15 @@
                     <notebook>
                         <page string="Notizen" name="notiz">
                             <field name="notiz" />
+                        </page>
+                        <page string="Kilometerstände" name="km">
+                            <field name="km_ids">
+                                <list editable="bottom">
+                                    <field name="datum" />
+                                    <field name="km" />
+                                    <field name="auftrag_id" readonly="1" />
+                                </list>
+                            </field>
                         </page>
                         <page string="Verkauf" name="verkauf" invisible="not von_uns">
                             <group>
