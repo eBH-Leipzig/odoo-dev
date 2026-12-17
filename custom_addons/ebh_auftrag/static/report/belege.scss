@@ -67,3 +67,43 @@
 .article .address > div[name="address"]:first-child {
     margin-left: 0 !important;
 }
+
+// Schriftgrößen wie im freigegebenen Entwurf (Odoo-Standard ist deutlich größer)
+.article {
+    font-size: 9.5pt;
+    line-height: 1.45;
+    h2 {
+        font-size: 15pt;
+        font-weight: 600;
+        margin: 2mm 0 3mm 0;
+    }
+    #informations {
+        font-size: 8.5pt;
+        margin-bottom: 3mm !important;
+        strong {
+            font-weight: 600;
+            color: #6b7280;
+        }
+    }
+    .address {
+        font-size: 10pt;
+    }
+    table.o_main_table,
+    table.o_total_table {
+        font-size: 9.5pt;
+        th {
+            font-size: 8.5pt;
+            font-weight: 600;
+            color: #6b7280;
+        }
+        td {
+            padding-top: 1.5mm;
+            padding-bottom: 1.5mm;
+        }
+    }
+    p,
+    .oe_structure,
+    span[t-field] {
+        font-size: inherit;
+    }
+}
