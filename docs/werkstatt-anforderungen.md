@@ -74,3 +74,54 @@ Quellen: Cycly (Werkstatt, Auftrag, Kalender, Reparatur-Annahme), Zeitmechanik (
 - **Fahrräder** müssen bei der Auftragserfassung angelegt werden können, inkl.
   neuer Marke/Modell.
 - **Auftragsseite:** Alles zur Werkstatt in einem Block unter den Kundendaten.
+
+## Nächster Umbau der Auftragsseite (Wolfgang, 17.12.)
+
+- Statusleiste (Angekündigt, Angenommen …) in den Werkstatt-Block setzen.
+- Rechts neben „Kunde wartet“ ein Schalter **„Eskalation“**: Auftrag wird in
+  allen Übersichten (Tafel, Liste) extra markiert.
+
+## Abgleich 17.12.2026: Was Cycly/Zeitmechanik hat und Odoo noch nicht
+
+Grundlage: ein echter pausierter Cycly-Reparaturauftrag (Feld für Feld) und die
+Sammlung oben. ✔ = haben wir, ○ = fehlt.
+
+**Wichtig vor dem Go-live**
+- ○ **Fehlerbeschreibung / „Was ist zu tun“** als eigenes Textfeld (Cycly:
+  „Geplante Arbeiten“, „Bemerkungen zum Auftrag“). Heute nur über Positionen
+  oder den Verlauf. Gehört zum Agenda-Thema „interne Bemerkungen“: Bemerkung für
+  den Kunden (gedruckt) vs. intern.
+- ○ **Werkstattzettel und Klebeetikett drucken** (Cycly: „Werkstattzettel
+  drucken“, „Klebeetikette drucken“) – Zettel/Etikett am Rad, damit Jan weiß,
+  was zu tun ist und welches Rad zu welchem Auftrag gehört.
+- ○ **Kunde benachrichtigen** per E-Mail/SMS (Cycly: Knöpfe E-Mail/SMS am
+  Kunden, z. B. „Rad ist abholbereit“). Odoo kann Mail; SMS braucht einen Dienst.
+- ○ **Werkstatt-Onlinebuchung** (Kunde bucht Abgabetag auf der Website) – heute
+  Cycly Booking. Ohne Ersatz kein Umstieg.
+- ○ **Fotos/Dateien zum Auftrag** (Cycly: „Bilder, Dokumente und Dateien“, Foto
+  vom Handy). In Odoo gehen Anhänge über den Verlauf – der soll aber versteckt
+  werden (Agenda), also eigener Platz nötig.
+
+**Sinnvoll, klein**
+- ○ **Kilometerstand** bei Annahme (eBike-Display; Garantie, Leasing).
+- ○ **Hinweis „Rahmennummer fehlt“** am Auftrag, wenn das Rad keine hat
+  (Cycly warnt deutlich; wichtig für Leasing/Versicherung/Prophete).
+- ○ **„Hinweise für die nächste Reparatur“** – passt an die Rad-Akte (dort gibt
+  es schon „Notizen“; ggf. im Auftrag sichtbar machen).
+- ○ **Markierungen** wie Zeitmechanik („VIP“, „wiederholter Aufenthalt“) –
+  teilweise durch „Eskalation“ abgedeckt.
+
+**Bewusst nicht / später**
+- Mehrere Termine je Auftrag, Annahme-/Abholtermin – entschieden: nur ein
+  Werkstatttermin.
+- Vorgabezeiten, Stundenansatz je Auftrag, Arbeitszeit-Summe – entschieden:
+  klein/groß.
+- Material direkt aus dem Auftrag bestellen, „Material zu bestellen“ – später
+  (Einkauf); bis dahin Pausengrund „Teile warten“.
+- Mechaniker-App mit Start/Stopp und Zeiterfassung, Auswertungen – später.
+- Leihrad – nicht nötig.
+
+✔ schon da: Kunde, Rad mit Leasing/Versicherung, Status inkl. Pause mit Grund
+und wer/wann (Verlauf), Werkstatttag, Mechaniker, Kunde wartet, Größe,
+Auslastung, Kostenvoranschlag (= Angebot drucken), Positionen mit
+Rechnungsempfänger, Kasse.
