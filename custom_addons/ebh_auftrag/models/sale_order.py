@@ -60,9 +60,9 @@ class SaleOrder(models.Model):
     )
     ebh_kunde_wartet = fields.Boolean(string="Kunde wartet", tracking=True)
     ebh_was_tun = fields.Text(
-        string="Was ist zu tun",
-        help="Schilderung des Kunden und Auftrag an die Werkstatt; wird auf den "
-        "Werkstattzettel gedruckt. Interne Absprachen als Notiz im Verlauf.",
+        string="Interne Notizen",
+        help="Schilderung des Kunden und was zu tun ist. Nur intern (Werkstattzettel), "
+        "erscheint nicht auf Angebot oder Rechnung.",
     )
     ebh_kann_weiter = fields.Boolean(
         string="Kann weiter",

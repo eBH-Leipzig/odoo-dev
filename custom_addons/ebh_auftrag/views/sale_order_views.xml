@@ -224,7 +224,7 @@
                         <label for="ebh_was_tun" class="fw-bold" />
                         <field
                             name="ebh_was_tun"
-                            placeholder="Was der Kunde schildert und was gemacht werden soll – kommt auf den Werkstattzettel. Internes als Notiz rechts."
+                            placeholder="Was der Kunde schildert, was zu tun ist – nur intern, nicht auf der Rechnung"
                         />
                     </div>
                 </div>

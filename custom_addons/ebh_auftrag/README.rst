@@ -84,6 +84,7 @@ API
 Versionen
 =========
 
+* 20.0.1.7.2 – Feld heißt „Interne Notizen“ (steht nicht auf der Rechnung).
 * 20.0.1.7.1 – „Was ist zu tun“ unter den Leasing-/Versicherungsblock, direkt über die
   Auftragspositionen (Wunsch Wolfgang).
 * 20.0.1.7.0 – Feld „Was ist zu tun“ im Werkstatt-Block. Rechter Bereich:
