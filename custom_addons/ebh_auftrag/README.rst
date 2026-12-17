@@ -77,6 +77,7 @@ API
 Versionen
 =========
 
+* 20.0.1.3.1 – „Ohne Termin“ steht in der Spalte oben.
 * 20.0.1.3.0 – Tafel mit Spalte je Mechaniker und Tagesüberschriften statt
   eigener Plan-Seite; geschlossene Tage buchbar.
 * 20.0.1.2.1 – Plan: Positionen ohne Text brachen das Board ab.

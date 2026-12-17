@@ -46,6 +46,11 @@ class SaleOrder(models.Model):
     ebh_werkstatt_tag = fields.Date(
         string="Werkstatttermin", tracking=True, index=True, copy=False
     )
+    ebh_ohne_termin = fields.Boolean(
+        compute="_compute_ebh_ohne_termin",
+        store=True,
+        help="Zum Sortieren: Aufträge ohne Termin stehen in der Spalte oben.",
+    )
     ebh_mechaniker_id = fields.Many2one(
         "ebh.mechaniker",
         string="Mechaniker",
@@ -97,6 +102,11 @@ class SaleOrder(models.Model):
         string="Mehrere Rechnungsempfänger",
         compute="_compute_ebh_mehrere_empfaenger",
     )
+
+    @api.depends("ebh_werkstatt_tag")
+    def _compute_ebh_ohne_termin(self):
+        for order in self:
+            order.ebh_ohne_termin = not order.ebh_werkstatt_tag
 
     @api.model
     def _ebh_spalten(self):

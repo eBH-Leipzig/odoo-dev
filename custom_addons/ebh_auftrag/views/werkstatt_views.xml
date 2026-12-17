@@ -8,7 +8,7 @@
             <kanban
                 js_class="ebh_werkstatt_kanban"
                 default_group_by="ebh_spalte"
-                default_order="ebh_werkstatt_tag asc nulls first, ebh_kunde_wartet desc, id"
+                default_order="ebh_ohne_termin desc, ebh_werkstatt_tag, ebh_kunde_wartet desc, id"
                 quick_create="false"
                 group_create="false"
                 group_delete="false"

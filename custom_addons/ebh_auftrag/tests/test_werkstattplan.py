@@ -124,6 +124,8 @@ class TestWerkstattplan(TransactionCase):
         pausiert.ebh_einplanen(self.tag)
         self.assertEqual(pausiert.ebh_werkstatt_status, "angenommen")
         self.assertEqual(pausiert.ebh_werkstatt_tag, self.tag)
+        self.assertFalse(pausiert.ebh_ohne_termin)
+        self.assertTrue(self._auftrag(self.klein).ebh_ohne_termin)
 
     def test_spalte_je_mechaniker_und_ziehen(self):
         auftrag = self._auftrag(self.klein)
