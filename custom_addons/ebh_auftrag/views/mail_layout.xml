@@ -5,13 +5,18 @@
          Odoo-Standardlayouts (Benachrichtigungen, Angebote, Rechnungen) per xpath
          eingesetzt und als eigenes Layout für Kundenmails. -->
     <template id="mail_rahmen" name="eBH: Mail-Rahmen">
-        <t t-set="ebh_farbe" t-value="company.email_secondary_color or '#2b2b2b'" />
+        <!-- Gruß + Name nur bei persönlichen Nachrichten (nicht bei Systemhinweisen) -->
+        <t
+            t-set="ebh_gruss"
+            t-value="message.message_type == 'comment' and message.author_id and not ebh_ohne_gruss"
+        />
+        <t t-set="ebh_gelb" t-value="'#f2b705'" />
         <table
             role="presentation"
             border="0"
             cellpadding="0"
             cellspacing="0"
-            style="width:100%; background-color:#f3f4f6; padding:24px 0; font-family:Arial, Helvetica, sans-serif; color:#222222;"
+            style="width:100%; background-color:#f4f4f5; padding:28px 0; font-family:'Open Sans', Arial, Helvetica, sans-serif; color:#1f2937;"
         >
             <tr>
                 <td align="center">
@@ -21,15 +26,16 @@
                         cellpadding="0"
                         cellspacing="0"
                         width="600"
-                        style="max-width:600px; width:100%; background-color:#ffffff; border-radius:8px; border-collapse:separate;"
+                        style="max-width:600px; width:100%; background-color:#ffffff; border-radius:10px; border-collapse:separate; overflow:hidden;"
                     >
+                        <!-- Kopf: Logo, gelbe Linie -->
                         <tr>
-                            <td style="padding:24px 32px 8px 32px;">
+                            <td style="padding:26px 36px 18px 36px; border-bottom:3px solid #f2b705;">
                                 <img
                                     t-if="company and not company.uses_default_logo"
                                     t-att-src="'/logo.png?company=%s' % company.id"
                                     t-att-alt="company.name"
-                                    style="height:44px; max-width:240px;"
+                                    style="height:42px; max-width:220px; display:block;"
                                 />
                                 <span
                                     t-else=""
@@ -38,39 +44,63 @@
                                 />
                             </td>
                         </tr>
+                        <!-- Text -->
                         <tr>
-                            <td style="padding:16px 32px 8px 32px; font-size:15px; line-height:1.55;">
+                            <td style="padding:28px 36px 8px 36px; font-size:15px; line-height:1.6; color:#1f2937;">
                                 <t t-out="message.body" />
-                                <!-- Signatur (vom aufrufenden Layout übergeben) -->
                                 <t t-out="0" />
                             </td>
                         </tr>
                         <tr t-if="has_button_access">
-                            <td style="padding:8px 32px 8px 32px;">
+                            <td style="padding:8px 36px 4px 36px;">
                                 <a
                                     t-att-href="button_access['url']"
-                                    t-att-style="'display:inline-block; background:%s; color:#ffffff; text-decoration:none; font-weight:bold; font-size:14px; padding:10px 18px; border-radius:6px;' % ebh_farbe"
+                                    style="display:inline-block; background:#1f2937; color:#ffffff; text-decoration:none; font-weight:bold; font-size:14px; padding:11px 20px; border-radius:6px;"
                                     t-out="button_access['title']"
                                 />
                             </td>
                         </tr>
+                        <!-- Gruß -->
+                        <tr t-if="ebh_gruss">
+                            <td style="padding:18px 36px 4px 36px; font-size:15px; line-height:1.6; color:#1f2937;">
+                                Mit herzlichen Grüssen aus Leipzig<br /><br />
+                                <strong t-out="message.author_id.name" />
+                            </td>
+                        </tr>
+                        <!-- Firmenblock -->
                         <tr>
-                            <td style="padding:24px 32px 24px 32px; font-size:12px; line-height:1.5; color:#6b7280; border-top:1px solid #e5e7eb;">
-                                <b t-out="company.name" style="color:#374151;" /><br />
-                                <t t-if="company.street"><t t-out="company.street" />, <t
-                                        t-out="company.zip"
-                                    /> <t t-out="company.city" /><br /></t>
-                                <t t-if="company.phone">Telefon <t t-out="company.phone" /></t>
-                                <t t-if="company.email"> · <a
-                                        t-att-href="'mailto:%s' % company.email"
-                                        style="color:#6b7280;"
-                                        t-out="company.email"
-                                    /></t>
-                                <t t-if="company.website"> · <a
-                                        t-att-href="company.website"
-                                        style="color:#6b7280;"
-                                        t-out="company.website.replace('https://', '').replace('http://', '')"
-                                    /></t>
+                            <td style="padding:22px 36px 26px 36px;">
+                                <table
+                                    role="presentation"
+                                    border="0"
+                                    cellpadding="0"
+                                    cellspacing="0"
+                                    width="100%"
+                                    style="border-top:1px solid #e5e7eb;"
+                                >
+                                    <tr>
+                                        <td style="padding-top:16px; font-size:12px; line-height:1.65; color:#6b7280;">
+                                            <strong style="color:#374151;" t-out="company.name" /><br />
+                                            GF: S. Selle &amp; W. Schlicht<br />
+                                            Sitz &amp; Amtsgericht Leipzig: HRB 38554<br />
+                                            <t t-if="company.street"><t t-out="company.street" /> – <t
+                                                    t-out="company.zip"
+                                                /> <t t-out="company.city" /><br /></t>
+                                            <t t-out="company.phone" /><t t-if="company.phone and company.email"> – </t><a
+                                                t-if="company.email"
+                                                t-att-href="'mailto:%s' % company.email"
+                                                style="color:#6b7280; text-decoration:none;"
+                                                t-out="company.email"
+                                            /><br />
+                                            <a
+                                                t-if="company.website"
+                                                t-att-href="company.website"
+                                                style="color:#6b7280; text-decoration:none;"
+                                                t-out="company.website.replace('https://', '').replace('http://', '')"
+                                            />
+                                        </td>
+                                    </tr>
+                                </table>
                             </td>
                         </tr>
                     </table>
@@ -103,13 +133,7 @@
             </head>
             <body style="margin:0; padding:0;">
                 <t t-call="mail.notification_preview" />
-                <t t-call="ebh_auftrag.mail_rahmen">
-                    <div
-                        t-if="email_add_signature and not is_html_empty(signature)"
-                        t-out="signature"
-                        style="margin-top:16px;"
-                    />
-                </t>
+                <t t-call="ebh_auftrag.mail_rahmen" />
             </body>
         </html>
     </template>
@@ -120,13 +144,7 @@
             </head>
             <body style="margin:0; padding:0;">
                 <t t-call="mail.notification_preview" />
-                <t t-call="ebh_auftrag.mail_rahmen">
-                    <div
-                        t-if="email_add_signature and record and 'user_id' in record and record.user_id and not record.env.user._is_superuser() and not is_html_empty(record.user_id.sudo().signature)"
-                        t-out="record.user_id.sudo().signature"
-                        style="margin-top:16px;"
-                    />
-                </t>
+                <t t-call="ebh_auftrag.mail_rahmen" />
             </body>
         </html>
     </template>

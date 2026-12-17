@@ -39,8 +39,7 @@ TEXT_STANDARD = {
         "Ihr Fahrrad ist fertig und kann bei uns abgeholt werden.\n\n"
         "Auftragsnummer: {auftrag}\n\n"
         "Unsere aktuellen Öffnungszeiten finden Sie auf {website}.\n"
-        "Bei Fragen erreichen Sie uns unter {telefon}.\n\n"
-        "Viele Grüße\nIhr Team vom eBike-Haus Leipzig"
+        "Bei Fragen erreichen Sie uns unter {telefon}."
     ),
     "fertig_whatsapp": (
         "Hallo {anrede}, Ihr Fahrrad ist fertig und kann abgeholt werden "

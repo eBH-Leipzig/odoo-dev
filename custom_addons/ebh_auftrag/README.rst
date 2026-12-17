@@ -84,6 +84,10 @@ API
 Versionen
 =========
 
+* 20.0.1.12.0 – Mails neu gestaltet: Logo mit gelber Linie, Text, Gruß „Mit herzlichen
+  Grüssen aus Leipzig“ mit Namen des Absenders (nur bei persönlichen Nachrichten),
+  Firmenblock wie in Wolfgangs Mail-Signatur (ohne Bank). Odoo-Benutzersignaturen
+  entfallen. Belege nach DIN 5008 (eigenes Seitenformat, Logo im Inhalt der ersten Seite).
 * 20.0.1.10.0 – Belege im eBike-Haus-Stil: eigenes Berichtslayout „eBike-Haus“ (Logo
   rechts, Absenderzeile, Fußzeile in vier Spalten aus Firmendaten mit Bank ohne
   Umbruch), keine Steuerspalte (außer bei gemischten Sätzen), Summen „Gesamtbetrag /
