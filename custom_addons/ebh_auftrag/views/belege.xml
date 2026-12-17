@@ -18,6 +18,7 @@
         <field name="header_line" eval="False" />
         <field name="header_spacing">10</field>
         <field name="dpi">96</field>
+        <field name="disable_shrinking" eval="True" />
         <field name="css_margins" eval="False" />
     </record>
 
