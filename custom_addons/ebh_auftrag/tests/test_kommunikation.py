@@ -72,6 +72,7 @@ class TestFertigMelden(TransactionCase):
         for m in ausgehend:
             self.assertEqual(m["email_to"], ["leipzig@ebike-haus.de"])
             self.assertTrue(m["subject"].startswith("[DEV-Test an "))
+            self.assertNotIn("X-Msg-To-Add", m["headers"], "Kunde nicht im An-Feld")
         # live: an den Kunden
         self.env["ir.config_parameter"].sudo().set_str("ebh.kommunikation_live", "1")
         for m in mail._prepare_outgoing_list():

@@ -612,6 +612,9 @@ def mail_und_sms():
     param.set_str("mail.default.from", "leipzig")
     param.set_str("mail.catchall.domain", "ebike-haus.de")
     param.set_str("mail.catchall.alias", "leipzig")
+    # Odoo 17+: Absender kommt aus der Alias-Domain (ebh_mail setzt sonst „kd“)
+    for domain in env["mail.alias.domain"].search([]):
+        domain.write({"default_from": "leipzig", "catchall_alias": "leipzig"})
     # Nur PROD schreibt echte Kunden an; sonst Umleitung an leipzig@ und SMS nur vermerkt
     live = "1" if os.environ.get("EBH_LIVE") == "1" else ""
     param.set_str("ebh.kommunikation_live", live)

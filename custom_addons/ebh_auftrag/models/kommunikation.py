@@ -93,6 +93,13 @@ class MailMail(models.Model):
             mail["email_to_normalized"] = [ziel.lower()]
             mail["email_to_raw"] = ziel
             mail["email_cc"] = []
+            # Odoo zeigt sonst alle Empfänger im An-Feld (X-Msg-To-Add)
+            if isinstance(mail.get("headers"), dict):
+                mail["headers"] = {
+                    k: v
+                    for k, v in mail["headers"].items()
+                    if k.lower() != "x-msg-to-add"
+                }
             mail["subject"] = "[DEV-Test an %s] %s" % (
                 original,
                 mail.get("subject") or "",
