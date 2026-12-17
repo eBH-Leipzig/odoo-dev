@@ -599,7 +599,8 @@ def mail_und_sms():
         "smtp_port": 465,
         "smtp_encryption": "ssl_strict",
         "smtp_user": "leipzig@ebike-haus.de",
-        "from_filter": "ebike-haus.de",
+        # nur leipzig@ als Absender; Mails von Jan, Sandra … gehen als „Name“ <leipzig@…> raus
+        "from_filter": "leipzig@ebike-haus.de",
     }
     server = env["ir.mail_server"].search([("smtp_user", "=", "leipzig@ebike-haus.de")], limit=1)
     if server:
