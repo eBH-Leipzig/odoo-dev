@@ -3,6 +3,31 @@
      License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
 <templates xml:space="preserve">
     <t t-inherit="mail.Chatter" t-inherit-mode="extension">
+        <!-- Reihenfolge: Neue Notiz, Nachricht senden, Aktion planen -->
+        <xpath expr="//button[hasclass('o-mail-Chatter-logNote')]" position="replace" />
+        <xpath expr="//button[hasclass('o-mail-Chatter-sendMessage')]" position="before">
+            <button
+                class="o-mail-Chatter-logNote btn text-nowrap"
+                t-att-class="{
+                    'btn-primary active': this.state.composerType === 'note',
+                    'btn-primary': this.state.composerType !== 'note' and this.state.composerType !== 'message',
+                    'btn-secondary': this.state.composerType === 'message',
+                }"
+                t-att-disabled="!this.state.thread.canPostMessage and this.thread().id"
+                data-hotkey="shift+m"
+                t-on-click="() => this.toggleComposer('note')"
+            >Neue Notiz</button>
+        </xpath>
+        <xpath expr="//button[hasclass('o-mail-Chatter-sendMessage')]" position="attributes">
+            <attribute name="t-att-class">{
+                'btn-primary active': this.state.composerType === 'message',
+                'btn-secondary': this.state.composerType !== 'message',
+            }</attribute>
+            <attribute name="title">Geht an den Kunden (per Mail)</attribute>
+        </xpath>
+        <xpath expr="//button[hasclass('o-mail-Chatter-activity')]/span" position="replace">
+            <span>Aktion planen</span>
+        </xpath>
         <xpath expr="//button[@title='Search Messages']" position="before">
             <button
                 class="o_ebh_verlauf btn btn-link px-1 text-nowrap"
@@ -13,6 +38,19 @@
                 <t t-if="this.ebhVerlaufZeigen">Verlauf ausblenden</t>
                 <t t-else="">Verlauf zeigen</t>
             </button>
+        </xpath>
+        <!-- Kasten „Was steht an“ ganz oben -->
+        <xpath expr="//div[hasclass('o-mail-Chatter-content')]/t/div[hasclass('o-mail-AttachmentBox')]" position="before">
+            <div t-if="this.ebhKi.text" class="o_ebh_ki mx-2 mt-2 mb-1 p-2 rounded">
+                <div class="d-flex justify-content-between small mb-1">
+                    <span class="fw-bold">Was steht an</span>
+                    <span class="text-muted">KI · Stand <t t-out="this.ebhKi.zeit" /></span>
+                </div>
+                <div class="o_ebh_ki_text" t-out="this.ebhKi.text" />
+                <div t-if="this.ebhKi.schritt" class="mt-1 fw-bold">
+                    → <t t-out="this.ebhKi.schritt" />
+                </div>
+            </div>
         </xpath>
     </t>
 </templates>

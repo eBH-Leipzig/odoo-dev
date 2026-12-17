@@ -5,15 +5,6 @@
         <field name="model">sale.order</field>
         <field name="inherit_id" ref="sale.view_order_form" />
         <field name="arch" type="xml">
-            <xpath expr="//sheet/div[hasclass('oe_title')]" position="before">
-                <div class="mb-2" invisible="not ebh_ist_werkstatt">
-                    <field
-                        name="ebh_werkstatt_status"
-                        widget="statusbar"
-                        options="{'clickable': '1'}"
-                    />
-                </div>
-            </xpath>
             <xpath expr="//group[@name='partner_details']" position="inside">
                 <field name="ebh_ist_werkstatt" />
                 <field name="ebh_empfaenger_rollen" invisible="1" />
@@ -39,7 +30,14 @@
                     class="o_ebh_werkstatt_block border rounded p-3 mb-3"
                     invisible="not ebh_ist_werkstatt"
                 >
-                    <h5 class="mb-2">Werkstatt</h5>
+                    <div class="d-flex flex-wrap align-items-center gap-3 mb-2">
+                        <h5 class="mb-0">Werkstatt</h5>
+                        <field
+                            name="ebh_werkstatt_status"
+                            widget="statusbar"
+                            options="{'clickable': '1'}"
+                        />
+                    </div>
                     <group class="mt-0">
                         <group>
                             <field
@@ -50,7 +48,12 @@
                             <field name="ebh_auftragsart" />
                             <label for="ebh_km" />
                             <div class="d-flex gap-2 align-items-baseline">
-                                <field name="ebh_km" class="oe_inline" placeholder="optional" /> km
+                                <field
+                                    name="ebh_km"
+                                    widget="ebh_zahl_leer"
+                                    class="oe_inline"
+                                    placeholder="optional"
+                                /> km
                                 <span class="text-muted small" invisible="not ebh_km_letzter">
                                     zuletzt <field name="ebh_km_letzter" class="oe_inline" /> km am
                                     <field name="ebh_km_letzter_datum" class="oe_inline" />
@@ -68,7 +71,24 @@
                             />
                         </group>
                         <group>
-                            <field name="ebh_kunde_wartet" widget="boolean_toggle" />
+                            <label for="ebh_kunde_wartet" />
+                            <div class="d-flex gap-4 align-items-center">
+                                <field
+                                    name="ebh_kunde_wartet"
+                                    widget="boolean_toggle"
+                                    nolabel="1"
+                                    class="flex-grow-0 w-auto"
+                                />
+                                <div class="d-flex gap-1 align-items-center">
+                                    <field
+                                        name="ebh_eskalation"
+                                        widget="boolean_toggle"
+                                        nolabel="1"
+                                        class="flex-grow-0 w-auto"
+                                    />
+                                    <label for="ebh_eskalation" class="o_ebh_eskalation_label" />
+                                </div>
+                            </div>
                             <label for="ebh_groesse" />
                             <div class="d-flex gap-2 align-items-center">
                                 <field name="ebh_groesse" class="fw-bold" />
@@ -219,13 +239,6 @@
                                 />
                             </group>
                         </group>
-                    </div>
-                    <div class="mt-3">
-                        <label for="ebh_was_tun" class="fw-bold" />
-                        <field
-                            name="ebh_was_tun"
-                            placeholder="Was der Kunde schildert, was zu tun ist – nur intern, nicht auf der Rechnung"
-                        />
                     </div>
                 </div>
             </xpath>

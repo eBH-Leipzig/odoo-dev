@@ -71,3 +71,17 @@ Paperless und NAS (lokale MCP-Server in der Claude-Desktop-App auf `ebh-ws`).
 - Der Schlüssel steht im Klartext in der Konfigurationsdatei auf dem PC – wie bei
   den anderen lokalen Diensten; nur auf Büro-PCs einrichten.
 - Verlauf in Odoo zeigt Claudes Änderungen als „ClaudIA Silbermeier“.
+
+## Freigabe für eigene Methoden (KI-Zusammenfassung)
+
+odoo-mcp blockiert unbekannte Methoden mit Nebenwirkung. Für den Kasten „Was steht an“
+muss ClaudIA diese beiden aufrufen dürfen – in der Richtliniendatei
+(`ODOO_MCP_POLICY_FILE`, Standard `odoo_mcp_policy.json` im Startordner) oder per
+Umgebungsvariable in der Konfiguration:
+
+```json
+"ODOO_MCP_ALLOWED_SIDE_EFFECT_METHODS": "sale.order.ebh_zusammenfassung_offen,sale.order.ebh_zusammenfassung_setzen"
+```
+
+`ebh_zusammenfassung_offen` liest nur; `ebh_zusammenfassung_setzen` schreibt ausschließlich
+die drei KI-Felder (ohne Feldänderungs-Protokoll).

@@ -3,7 +3,7 @@
 {
     "name": "eBH Aufträge",
     "summary": "Rad am Auftrag, Rechnungsempfänger je Position, Kasse",
-    "version": "20.0.1.7.2",
+    "version": "20.0.1.8.0",
     "category": "Sales",
     "author": "eBike-Haus.de GmbH",
     "website": "https://ebike-haus.de",
@@ -22,6 +22,7 @@
         "views/werkstatt_views.xml",
         "views/product_views.xml",
         "views/account_move_views.xml",
+        "report/werkstattzettel.xml",
     ],
     "assets": {
         "web.assets_backend": [

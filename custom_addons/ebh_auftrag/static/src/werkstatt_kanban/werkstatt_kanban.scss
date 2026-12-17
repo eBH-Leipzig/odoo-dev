@@ -27,3 +27,18 @@
         background: #fbe9eb;
     }
 }
+
+// Eskalation: roter Balken links an der Karte
+.o_kanban_record:has(.o_ebh_eskaliert) {
+    box-shadow: inset 4px 0 0 #dc3545;
+}
+.o_ebh_eskaliert {
+    display: none;
+}
+.o_ebh_naechster {
+    line-height: 1.25;
+}
+.o_ebh_eskalation_label {
+    color: #b02a37;
+    font-weight: 600;
+}

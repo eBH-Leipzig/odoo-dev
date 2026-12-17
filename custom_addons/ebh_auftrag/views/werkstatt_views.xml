@@ -20,8 +20,11 @@
                 <field name="ebh_werkstatt_tag" />
                 <field name="ebh_punkte" />
                 <field name="ebh_kann_weiter" />
+                <field name="ebh_eskalation" />
+                <field name="ebh_naechster_schritt" />
                 <templates>
                     <t t-name="card">
+                        <div t-if="record.ebh_eskalation.raw_value" class="o_ebh_eskaliert" />
                         <div class="d-flex justify-content-between">
                             <field name="name" class="fw-bold" />
                             <field name="amount_total" widget="monetary" />
@@ -29,6 +32,10 @@
                         <field name="partner_id" />
                         <field name="ebh_fahrrad_id" class="text-muted" />
                         <div class="d-flex flex-wrap gap-1 mt-1">
+                            <span
+                                t-if="record.ebh_eskalation.raw_value"
+                                class="badge text-bg-danger"
+                            >Eskalation</span>
                             <span
                                 t-if="record.ebh_kunde_wartet.raw_value"
                                 class="badge text-bg-danger"
@@ -38,6 +45,14 @@
                                 class="badge text-bg-success"
                             >kann weiter</span>
                             <field name="ebh_groesse" class="text-muted" />
+                        </div>
+                        <div
+                            t-if="record.ebh_naechster_schritt.raw_value"
+                            class="o_ebh_naechster small mt-1"
+                            title="Nächster Schritt (KI)"
+                        >
+                            <span class="text-muted">→</span>
+                            <field name="ebh_naechster_schritt" />
                         </div>
                         <button
                             t-if="record.ebh_werkstatt_status.raw_value == 'pausiert'"
@@ -65,11 +80,13 @@
         <field name="model">sale.order</field>
         <field name="priority">99</field>
         <field name="arch" type="xml">
-            <list>
+            <list decoration-danger="ebh_eskalation">
                 <field name="name" />
+                <field name="ebh_eskalation" column_invisible="1" />
                 <field name="ebh_werkstatt_tag" />
                 <field name="ebh_mechaniker_id" optional="show" />
                 <field name="ebh_kunde_wartet" optional="show" />
+                <field name="ebh_naechster_schritt" optional="show" />
                 <field name="ebh_groesse" optional="show" />
                 <field name="ebh_punkte" sum="Punkte" optional="hide" />
                 <field name="date_order" string="Datum" widget="date" optional="hide" />
@@ -103,6 +120,11 @@
                     name="pausiert"
                     string="Pausiert"
                     domain="[('ebh_werkstatt_status', '=', 'pausiert')]"
+                />
+                <filter
+                    name="eskalation"
+                    string="Eskalation"
+                    domain="[('ebh_eskalation', '=', True)]"
                 />
                 <filter
                     name="kunde_wartet"

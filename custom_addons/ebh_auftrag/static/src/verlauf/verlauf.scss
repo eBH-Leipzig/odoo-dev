@@ -1,0 +1,42 @@
+// Rechter Bereich (Chatter) im eBike-Haus: ohne Avatare, Einträge als kleine Boxen,
+// Name farbig wie im Gruppenchat. Gilt nicht für Diskussionskanäle.
+.o-mail-Chatter {
+    // Suche und Abonnenten brauchen wir nicht
+    .o-mail-Chatter-topbar {
+        button[title="Search Messages"],
+        .o-mail-Followers {
+            display: none !important;
+        }
+    }
+
+    .o_ebh_ki {
+        background: #eef6ff;
+        border: 1px solid #b6d4fe;
+        .o_ebh_ki_text {
+            white-space: pre-line;
+        }
+    }
+
+    .o-mail-Thread {
+        .o-mail-Message-sidebar {
+            display: none !important;
+        }
+        .o-mail-Message {
+            margin: 0.3rem 0.5rem;
+            padding: 0.4rem 0.6rem !important;
+            border: 1px solid $border-color;
+            border-radius: 0.5rem;
+            background: $o-view-background-color;
+        }
+        .o-mail-Message-author strong {
+            font-size: 0.8rem;
+        }
+    }
+
+    $ebh-farben: #1f7a8c, #b5179e, #2b9348, #d45d00, #3a0ca3, #9c6644, #c1121f, #0077b6;
+    @for $i from 0 through 7 {
+        .o_ebh_farbe_#{$i} strong {
+            color: nth($ebh-farben, $i + 1);
+        }
+    }
+}

@@ -4,6 +4,8 @@ import { browser } from "@web/core/browser/browser";
 import { patch } from "@web/core/utils/patch";
 import { Chatter } from "@mail/chatter/web_portal_project/chatter";
 import { Thread } from "@mail/core/common/thread";
+import { Message } from "@mail/core/common/message";
+import { deserializeDateTime, formatDateTime } from "@web/core/l10n/dates";
 import { proxy } from "@odoo/owl";
 
 /**
@@ -56,11 +58,60 @@ patch(Thread.prototype, {
     },
 });
 
+/** Kasten „Was steht an“ (von ClaudIA geschrieben) nur an Werkstattaufträgen */
+const KI_MODELLE = ["sale.order"];
+
 patch(Chatter.prototype, {
+    setup() {
+        super.setup(...arguments);
+        this.ebhKi = proxy({ text: "", zeit: "", schritt: "" });
+    },
+    changeThread(threadModel, threadId) {
+        const res = super.changeThread(...arguments);
+        this.ebhKiLaden(threadModel, threadId);
+        return res;
+    },
+    async ebhKiLaden(model, id) {
+        this.ebhKi.text = "";
+        if (!KI_MODELLE.includes(model) || !id) {
+            return;
+        }
+        try {
+            const [daten] = await this.env.services.orm.read(
+                model,
+                [id],
+                ["ebh_was_steht_an", "ebh_was_steht_an_zeit", "ebh_naechster_schritt"]
+            );
+            if (!daten || this.threadId() !== id) {
+                return;
+            }
+            this.ebhKi.text = daten.ebh_was_steht_an || "";
+            this.ebhKi.schritt = daten.ebh_naechster_schritt || "";
+            this.ebhKi.zeit = daten.ebh_was_steht_an_zeit
+                ? formatDateTime(deserializeDateTime(daten.ebh_was_steht_an_zeit), {
+                      format: "dd.MM. HH:mm",
+                  })
+                : "";
+        } catch {
+            // Feld fehlt oder keine Rechte: Kasten bleibt weg
+        }
+    },
     get ebhVerlaufZeigen() {
         return ebhVerlauf.zeigen;
     },
     ebhVerlaufUmschalten() {
         ebhVerlaufUmschalten();
+    },
+});
+
+/** Name des Schreibers farbig wie im Gruppenchat (Farbe fest je Person) */
+patch(Message.prototype, {
+    getAuthorAttClass() {
+        const klassen = super.getAuthorAttClass(...arguments);
+        if (ebhIstChatter(this.props.thread)) {
+            const id = this.message.author_id?.id || 0;
+            klassen[`o_ebh_farbe_${id % 8}`] = true;
+        }
+        return klassen;
     },
 });

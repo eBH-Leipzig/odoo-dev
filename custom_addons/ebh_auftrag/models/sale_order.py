@@ -59,10 +59,20 @@ class SaleOrder(models.Model):
         default=lambda self: self._ebh_standard_mechaniker(),
     )
     ebh_kunde_wartet = fields.Boolean(string="Kunde wartet", tracking=True)
-    ebh_was_tun = fields.Text(
-        string="Interne Notizen",
-        help="Schilderung des Kunden und was zu tun ist. Nur intern (Werkstattzettel), "
-        "erscheint nicht auf Angebot oder Rechnung.",
+    ebh_eskalation = fields.Boolean(
+        string="Eskalation",
+        tracking=True,
+        help="Auftrag brennt: wird in allen Übersichten rot markiert.",
+    )
+    # Von ClaudIA geschrieben (MCP), siehe ebh_zusammenfassung_setzen()
+    ebh_was_steht_an = fields.Text(
+        string="Was steht an (KI)", copy=False, readonly=True
+    )
+    ebh_was_steht_an_zeit = fields.Datetime(
+        string="Stand (KI)", copy=False, readonly=True
+    )
+    ebh_naechster_schritt = fields.Char(
+        string="Nächster Schritt (KI)", copy=False, readonly=True
     )
     ebh_kann_weiter = fields.Boolean(
         string="Kann weiter",
@@ -546,3 +556,111 @@ class SaleOrder(models.Model):
                     i for i in auftrag["order_line"] if i in kunden_zeilen
                 ]
         return daten
+
+    # --- KI-Zusammenfassung (geschrieben von ClaudIA über die Odoo-Anbindung) ---
+    EBH_MIN_EINTRAEGE = 3
+
+    def _ebh_eintraege(self):
+        """Notizen und Nachrichten ohne Feldänderungen, älteste zuerst"""
+        self.ensure_one()
+        return self.message_ids.filtered(
+            lambda m: m.message_type in ("comment", "email", "email_outgoing")
+        ).sorted(lambda m: (m.date, m.id))
+
+    def _ebh_braucht_zusammenfassung(self):
+        self.ensure_one()
+        if not self.ebh_ist_werkstatt or self.ebh_werkstatt_status == "erledigt":
+            return False
+        eintraege = self._ebh_eintraege()
+        if len(eintraege) + len(self.activity_ids) < self.EBH_MIN_EINTRAEGE:
+            return False
+        if not self.ebh_was_steht_an_zeit:
+            return True
+        zuletzt = max(
+            [self.ebh_was_steht_an_zeit]
+            + eintraege.mapped("date")
+            + self.activity_ids.mapped("write_date")
+            + [self.write_date]
+        )
+        return zuletzt > self.ebh_was_steht_an_zeit
+
+    @api.model
+    def ebh_zusammenfassung_offen(self, limit=30):
+        """Werkstattaufträge, deren KI-Zusammenfassung fehlt oder veraltet ist,
+        mit allem, was ClaudIA zum Zusammenfassen braucht (für die geplante Aufgabe).
+
+        :return: Liste von dicts (id, name, kunde, fahrrad, status, pausengrund,
+            termin, mechaniker, kunde_wartet, eskalation, positionen, eintraege,
+            aktivitaeten, bisher)
+        """
+        auftraege = self.search(
+            [
+                ("ebh_ist_werkstatt", "=", True),
+                ("ebh_werkstatt_status", "!=", "erledigt"),
+            ],
+            order="write_date desc",
+        )
+        status = dict(
+            self._fields["ebh_werkstatt_status"]._description_selection(self.env)
+        )
+        ergebnis = []
+        for a in auftraege:
+            if len(ergebnis) >= limit:
+                break
+            if not a._ebh_braucht_zusammenfassung():
+                continue
+            ergebnis.append(
+                {
+                    "id": a.id,
+                    "name": a.name,
+                    "kunde": a.partner_id.display_name,
+                    "fahrrad": a.ebh_fahrrad_id.display_name or "",
+                    "status": status.get(a.ebh_werkstatt_status, ""),
+                    "pausengrund": a.ebh_pausengrund_id.name or "",
+                    "termin": a.ebh_werkstatt_tag and str(a.ebh_werkstatt_tag) or "",
+                    "mechaniker": a.ebh_mechaniker_id.name or "",
+                    "kunde_wartet": a.ebh_kunde_wartet,
+                    "eskalation": a.ebh_eskalation,
+                    "positionen": [
+                        z.name.split("\n")[0]
+                        for z in a.order_line
+                        if not z.display_type
+                    ],
+                    "eintraege": [
+                        {
+                            "datum": str(m.date),
+                            "von": m.author_id.name or "",
+                            "an_kunde": not m.is_internal,
+                            "text": m.preview or "",
+                        }
+                        for m in a._ebh_eintraege()
+                    ],
+                    "aktivitaeten": [
+                        {
+                            "was": act.summary or act.activity_type_id.name or "",
+                            "wer": act.user_id.name or "",
+                            "faellig": str(act.date_deadline),
+                            "notiz": act.note and str(act.note) or "",
+                        }
+                        for act in a.activity_ids
+                    ],
+                    "bisher": a.ebh_was_steht_an or "",
+                }
+            )
+        return ergebnis
+
+    def ebh_zusammenfassung_setzen(self, text, naechster_schritt=""):
+        """KI-Zusammenfassung „Was steht an“ und „Nächster Schritt“ setzen.
+
+        Ohne Feldänderungs-Protokoll, damit die Zusammenfassung nicht selbst als
+        neue Änderung zählt.
+        """
+        self.ensure_one()
+        self.with_context(mail_notrack=True).sudo().write(
+            {
+                "ebh_was_steht_an": (text or "").strip(),
+                "ebh_naechster_schritt": (naechster_schritt or "").strip()[:120],
+                "ebh_was_steht_an_zeit": fields.Datetime.now(),
+            }
+        )
+        return True

@@ -187,11 +187,10 @@ class TestWerkstattplan(TransactionCase):
         self.assertFalse(tag["offen"])
         self.assertEqual(tag["kapazitaet"], 0)
 
-    def test_was_tun_und_verlauf(self):
-        """„Was ist zu tun“ wird gespeichert; Feldänderungen landen als eigener
-        Nachrichtentyp „tracking“, den der rechte Bereich ausblendet, Notizen nicht."""
-        auftrag = self._auftrag(self.klein, ebh_was_tun="Bremse schleift hinten")
-        self.assertEqual(auftrag.ebh_was_tun, "Bremse schleift hinten")
+    def test_verlauf_nachrichtentypen(self):
+        """Feldänderungen landen als eigener Nachrichtentyp „tracking“, den der
+        rechte Bereich ausblendet; Notizen bleiben „comment“."""
+        auftrag = self._auftrag(self.klein)
         self.env.flush_all()
         self.env.cr.flush()  # Anlage abschließen, sonst zählt die Änderung zur Anlage
         auftrag.ebh_werkstatt_status = "abholbereit"
@@ -203,6 +202,55 @@ class TestWerkstattplan(TransactionCase):
         typen = auftrag.message_ids.mapped("message_type")
         self.assertIn("tracking", typen, "Statuswechsel als Feldänderung")
         self.assertIn("comment", typen, "Notiz bleibt sichtbar")
+
+    def test_ki_zusammenfassung(self):
+        """ClaudIA holt Aufträge mit genug Einträgen ohne Zusammenfassung und setzt
+        sie; danach ist der Auftrag erst nach einer neuen Notiz wieder dran."""
+        Auftrag = self.env["sale.order"]
+        wenig = self._auftrag(self.klein)
+        wenig.message_post(body="Nur eine Notiz", message_type="comment")
+        viel = self._auftrag(self.gross)
+        for text in ("Bremse schleift", "Kunde: Freigabe bis 120 €", "Teil bestellt"):
+            viel.message_post(
+                body=text, message_type="comment", subtype_xmlid="mail.mt_note"
+            )
+        offen = {d["id"]: d for d in Auftrag.ebh_zusammenfassung_offen()}
+        self.assertNotIn(wenig.id, offen, "zu wenige Einträge")
+        self.assertIn(viel.id, offen)
+        self.assertEqual(
+            [e["text"] for e in offen[viel.id]["eintraege"]],
+            ["Bremse schleift", "Kunde: Freigabe bis 120 €", "Teil bestellt"],
+        )
+        viel.ebh_zusammenfassung_setzen("Warten auf Teil.", "Jan: Bremse, wenn Teil da")
+        self.assertEqual(viel.ebh_was_steht_an, "Warten auf Teil.")
+        self.assertEqual(viel.ebh_naechster_schritt, "Jan: Bremse, wenn Teil da")
+        self.assertTrue(viel.ebh_was_steht_an_zeit)
+        offen = [d["id"] for d in Auftrag.ebh_zusammenfassung_offen()]
+        self.assertNotIn(viel.id, offen, "aktuell")
+        self.assertFalse(
+            viel.message_ids.filtered(lambda m: m.message_type == "tracking"),
+            "Zusammenfassung erzeugt keine Feldänderung",
+        )
+        # neue Notiz später → wieder fällig
+        viel.ebh_was_steht_an_zeit = fields.Datetime.subtract(
+            fields.Datetime.now(), hours=1
+        )
+        viel.message_post(body="Teil ist da", message_type="comment")
+        self.assertIn(viel.id, [d["id"] for d in Auftrag.ebh_zusammenfassung_offen()])
+
+    def test_eskalation_und_werkstattzettel(self):
+        auftrag = self._auftrag(self.klein, ebh_eskalation=True)
+        self.assertIn(
+            auftrag, self.env["sale.order"].search([("ebh_eskalation", "=", True)])
+        )
+        html = (
+            self.env["ir.actions.report"]
+            ._render_qweb_html("ebh_auftrag.report_werkstattzettel", auftrag.ids)[0]
+            .decode()
+        )
+        self.assertIn(auftrag.name, html)
+        self.assertIn("Test Planungskunde", html)
+        self.assertNotIn("Test Schlauch", html, "keine Positionen auf dem Zettel")
 
     def test_vorbelegter_mechaniker(self):
         karl = self.env["ebh.mechaniker"].create({"name": "Test Karl"})

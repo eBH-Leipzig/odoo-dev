@@ -84,6 +84,14 @@ API
 Versionen
 =========
 
+* 20.0.1.8.0 – Rechter Bereich umgebaut: Knöpfe „Neue Notiz“, „Nachricht senden“,
+  „Aktion planen“; Einträge als kleine Boxen ohne Bilder, Name farbig; Suche und
+  Abonnenten ausgeblendet; Kasten „Was steht an“ (KI) oben. Neue Felder „Was steht
+  an“, „Nächster Schritt“ (auf den Karten der Werkstatt) – geschrieben von ClaudIA
+  über ``ebh_zusammenfassung_offen()`` / ``ebh_zusammenfassung_setzen()``.
+  „Eskalation“ neben „Kunde wartet“ (rot in Tafel und Liste, Filter). Statusleiste
+  im Werkstatt-Block. Kilometerstand leer statt 0. Werkstattzettel (A6, nur Name und
+  Auftragsnummer). Feld „Interne Notizen“ wieder entfernt (alles rechts).
 * 20.0.1.7.2 – Feld heißt „Interne Notizen“ (steht nicht auf der Rechnung).
 * 20.0.1.7.1 – „Was ist zu tun“ unter den Leasing-/Versicherungsblock, direkt über die
   Auftragspositionen (Wunsch Wolfgang).

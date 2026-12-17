@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- Werkstattzettel am Rad: nur Kundenname und Auftragsnummer (Vorgabe Wolfgang
+         17.12.2026 – in der Werkstatt wird am PC gearbeitet). A6 quer. -->
+    <record id="paperformat_werkstattzettel" model="report.paperformat">
+        <field name="name">Werkstattzettel A6 quer</field>
+        <field name="format">A6</field>
+        <field name="orientation">Landscape</field>
+        <field name="margin_top">8</field>
+        <field name="margin_bottom">8</field>
+        <field name="margin_left">8</field>
+        <field name="margin_right">8</field>
+        <field name="header_line" eval="False" />
+        <field name="header_spacing">0</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <record id="action_report_werkstattzettel" model="ir.actions.report">
+        <field name="name">Werkstattzettel</field>
+        <field name="model">sale.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">ebh_auftrag.report_werkstattzettel</field>
+        <field name="print_report_name">'Werkstattzettel %s' % object.name</field>
+        <field name="paperformat_id" ref="paperformat_werkstattzettel" />
+        <field name="binding_model_id" ref="sale.model_sale_order" />
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_werkstattzettel">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <div class="page" style="page-break-after: always; text-align: center; padding-top: 6mm">
+                    <div style="font-size: 30pt; font-weight: bold; line-height: 1.15">
+                        <span t-out="o.partner_id.name" />
+                    </div>
+                    <div style="font-size: 44pt; font-weight: bold; margin-top: 6mm; letter-spacing: 1px">
+                        <span t-out="o.name" />
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>
