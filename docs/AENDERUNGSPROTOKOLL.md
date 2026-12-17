@@ -172,3 +172,6 @@ Entscheidung: [`adr/0004-werkstattplanung-nach-punkten.md`](adr/0004-werkstattpl
 | [ENTSCHEIDUNG] | Kein Anliefertermin | Nur der Werkstatttermin (Tag); ein eigener Anliefertermin macht es unübersichtlich (Wolfgang) |
 | [ENTSCHEIDUNG] | Klein/groß statt Minuten | Vorgabezeiten stimmen in der Praxis nicht (Wolfgang); Startwerte 10 Punkte/Tag, Puffer 2 – Annahmen von Claude, nach Erfahrung anpassen |
 | [MODUL] | `ebh_auftrag` 20.0.1.3.0 | Vorgabe Wolfgang: Plan-Seite entfernt, stattdessen in **Werkstatt › Aufträge**: Spalten nach Status, „Angenommen“ je Mechaniker, darin die Aufträge nach Tag mit Tagesüberschrift und Belegung. Ziehen in eine Spalte setzt Status und Mechaniker. Knopf „Kann weiter“ an pausierten Karten. Geschlossene Tage sind in der Tagesleiste buchbar (Ausnahme, zählt als überbucht). 19 Tests |
+| [EINST] | Mechaniker | Jan (Benutzer jan, 10 Punkte/Tag, Puffer 2) und Karl (Benutzer karl, 6 Punkte/Tag, Puffer 1 – Startwert für Neuradmontagen, anpassen) |
+| [TEST] | Werkstatt-Testaufträge | S00007 (22.12., Kunde wartet), S00008 (23.12.), S00009 (ohne Termin), alle TEST Kunde – löschen, sobald echte Daten kommen |
+| [MODUL] | `ebh_auftrag` 20.0.1.3.2 | Neuer oder umbenannter Mechaniker bekommt sofort seinen Spaltennamen auf der Tafel |

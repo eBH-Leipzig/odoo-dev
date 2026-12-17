@@ -34,6 +34,25 @@ class EbhMechaniker(models.Model):
         "Pause weiterlaufen.",
     )
 
+    # Die Spalten der Werkstatt-Tafel hängen an den Mechanikern: Bei Änderungen
+    # den Ansichts-Zwischenspeicher leeren, sonst fehlen neue Spaltennamen.
+    @api.model_create_multi
+    def create(self, vals_list):
+        res = super().create(vals_list)
+        self.env.registry.clear_cache("templates")
+        return res
+
+    def write(self, vals):
+        res = super().write(vals)
+        if {"name", "active", "sequence"} & set(vals):
+            self.env.registry.clear_cache("templates")
+        return res
+
+    def unlink(self):
+        res = super().unlink()
+        self.env.registry.clear_cache("templates")
+        return res
+
 
 class EbhWerkstattplan(models.AbstractModel):
     """Auslastung und Plan der Werkstatt (öffentlich, auch per API)."""
