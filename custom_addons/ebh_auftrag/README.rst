@@ -84,6 +84,8 @@ API
 Versionen
 =========
 
+* 20.0.1.7.1 – „Was ist zu tun“ unter den Leasing-/Versicherungsblock, direkt über die
+  Auftragspositionen (Wunsch Wolfgang).
 * 20.0.1.7.0 – Feld „Was ist zu tun“ im Werkstatt-Block. Rechter Bereich:
   Feldänderungen und Systemhinweise standardmäßig ausgeblendet, Knopf
   „Verlauf zeigen“ blendet sie ein (gilt für alle Datensätze, im Browser gemerkt).
