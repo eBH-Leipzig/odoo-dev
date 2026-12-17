@@ -195,6 +195,7 @@
                 <field name="name" />
                 <field name="user_id" optional="show" />
                 <field name="employee_id" />
+                <field name="vorbelegt" />
                 <field name="punkte_pro_tag" />
                 <field name="puffer_punkte" />
                 <field name="active" column_invisible="1" />

@@ -178,3 +178,12 @@ Entscheidung: [`adr/0004-werkstattplanung-nach-punkten.md`](adr/0004-werkstattpl
 | [MODUL] | `ebh_auftrag` 20.0.1.4.0 | Kapazität aus Arbeitszeit und Abwesenheiten des mit dem Mechaniker verknüpften Mitarbeiters; Hinweis „Laden zu“ an Arbeitstagen ohne Kundenverkehr; Abhängigkeit `hr`. 20 Tests |
 | [EINST] | Öffnungszeiten, Feiertage, Mitarbeiter | Apps Mitarbeiter/Abwesenheiten; Firmen-Arbeitszeit „Laden Leipzig – Öffnungszeiten“ variabel (Winter Mi–Fr, Sommer Di–Sa, aus Cycly); Weihnachtspause und Feiertage Sachsen 2027 als globale Abwesenheit; Arbeitszeit „Werkstatt Mo–Fr“; Mitarbeiter Jan/Karl ↔ Mechaniker (Entscheidung Wolfgang 17.12.: Odoo-Bordmittel statt eigenem Modul) |
 | [EINST] | Werkstatt-Arbeitszeit | Vorgabe Wolfgang: Winter Mo–Fr 10–18 (Laden Mo/Di zu), Sommer Di–Sa 10–18; Sommerbeginn offen (Januar bis Ostern), Platzhalter 01.03.2027 |
+
+## 17.12.2026 (Vormittag) – Rückmeldungen Wolfgang, durch Claude
+
+| Art | Änderung | Details |
+|---|---|---|
+| [MODUL] | `ebh_fahrrad` 20.0.1.2.0 | Marke und Modell beim Anlegen eines Rads direkt neu eintippbar; alle Mitarbeiter dürfen Marken/Modelle anlegen und ändern (nicht löschen). Modell erst nach Marke wählbar |
+| [MODUL] | `ebh_auftrag` 20.0.1.5.0 | Auftrag: Block „Werkstatt“ unter den Kundendaten (Fahrrad, Auftragsart, Kunde wartet, Größe, Werkstatttermin, Mechaniker, Tagesleiste); Gültigkeit und Lieferdatum bei Werkstattaufträgen ausgeblendet. Mechaniker-Feld „Im Auftrag vorbelegt“. Grün nur an Tagen mit offenem Laden, sonst grau („Ausnahme“) |
+| [ENTSCHEIDUNG] | Teilabrechnung | Wolfgang/Sandra: bleibt vorerst wie gebaut, beobachten |
+| [EINST] | Jan vorbelegt | Mechaniker Jan: „Im Auftrag vorbelegt“ |

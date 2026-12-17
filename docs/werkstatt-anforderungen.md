@@ -51,3 +51,26 @@ Quellen: Cycly (Werkstatt, Auftrag, Kalender, Reparatur-Annahme), Zeitmechanik (
 - **Leihräder:** in der Werkstatt nicht nötig; wenn, dann über Cycle Leipzig (später).
 - **Go-live** nicht vor Ende Januar 2027 – Betriebsferien zwischen den Jahren
   müssen für DEV nicht eingetragen werden.
+
+## Agenda (Stand 17.12.2026, Wolfgang)
+
+1. **Interne Bemerkungen und Log (ein Thema):** Wo stehen interne Bemerkungen
+   zum Auftrag? Der Verlauf (Chatter/Log) ist viel zu präsent und soll versteckt
+   werden. Zusammen besprechen.
+2. **Überblick „komplett abgerechnet?“:** Man muss sehen, welche Aufträge
+   vollständig abgerechnet sind und welche nicht. Im Zusammenhang mit oder nach
+   dem Kassen-Thema klären; evtl. mit einem Status (ähnlich „pausiert“) verbinden.
+3. **Kasse:** Durchspielen, Knopf „Auftrag in der Kasse öffnen“ (siehe oben).
+
+## Entscheidungen 17.12.2026
+
+- **Teilabrechnung:** Wolfgang hat mit Sandra gesprochen – bleibt vorerst wie
+  gebaut (Aufträge können nach Teilabrechnung ergänzt werden), wir schauen, ob es
+  sich bewährt. Keine Sperre.
+- **Grüne Tage** in der Tagesleiste nur, wenn der Laden richtig offen ist
+  (aktuell nicht Mo/Di). Andere Arbeitstage sind belegbar, aber nicht planmäßig
+  (grau).
+- **Jan** ist im Auftrag als Mechaniker vorbelegt.
+- **Fahrräder** müssen bei der Auftragserfassung angelegt werden können, inkl.
+  neuer Marke/Modell.
+- **Auftragsseite:** Alles zur Werkstatt in einem Block unter den Kundendaten.

@@ -162,8 +162,12 @@ class SaleOrder(models.Model):
 
     @api.model
     def _ebh_standard_mechaniker(self):
-        """Gibt es genau einen Mechaniker, ist er vorbelegt."""
-        mechaniker = self.env["ebh.mechaniker"].search([], limit=2)
+        """Der als „vorbelegt“ markierte Mechaniker, sonst der einzige."""
+        Mechaniker = self.env["ebh.mechaniker"]
+        vorbelegt = Mechaniker.search([("vorbelegt", "=", True)], limit=1)
+        if vorbelegt:
+            return vorbelegt
+        mechaniker = Mechaniker.search([], limit=2)
         return mechaniker if len(mechaniker) == 1 else False
 
     @api.depends(

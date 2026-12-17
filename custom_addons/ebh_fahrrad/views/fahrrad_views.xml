@@ -46,11 +46,15 @@
                             <field name="partner_id" />
                             <field
                                 name="marke_id"
-                                options="{'no_create': True, 'no_create_edit': True}"
+                                options="{'no_create_edit': True}"
+                                placeholder="Marke suchen oder neu eintippen"
                             />
                             <field
                                 name="modell_id"
-                                options="{'no_create': True, 'no_create_edit': True}"
+                                options="{'no_create_edit': True}"
+                                readonly="not marke_id"
+                                placeholder="erst Marke wählen"
+                                context="{'default_marke_id': marke_id}"
                             />
                             <field name="bezeichnung" />
                             <field name="farbe" />

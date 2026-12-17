@@ -16,31 +16,48 @@
             </xpath>
             <xpath expr="//group[@name='partner_details']" position="inside">
                 <field name="ebh_ist_werkstatt" />
-                <field
-                    name="ebh_pausengrund_id"
-                    invisible="ebh_werkstatt_status != 'pausiert'"
-                    required="ebh_werkstatt_status == 'pausiert'"
-                    options="{'no_create': True, 'no_open': True}"
-                />
-                <field name="ebh_pausiert_seit" invisible="not ebh_pausiert_seit" />
-                <field
-                    name="ebh_fahrrad_id"
-                    options="{'no_quick_create': True}"
-                    context="{'default_partner_id': partner_shipping_id or partner_id}"
-                />
                 <field name="ebh_empfaenger_rollen" invisible="1" />
                 <field name="ebh_mehrere_empfaenger" invisible="1" />
             </xpath>
+            <!-- Bei Werkstattaufträgen ohne Bedeutung: Gültigkeit und Lieferdatum -->
+            <xpath expr="//field[@name='validity_date']" position="attributes">
+                <attribute name="invisible">state == 'sale' or ebh_ist_werkstatt</attribute>
+            </xpath>
+            <xpath expr="//label[@for='commitment_date'][1]" position="attributes">
+                <attribute name="invisible">state == 'draft' or ebh_ist_werkstatt</attribute>
+            </xpath>
+            <xpath expr="//label[@for='commitment_date'][2]" position="attributes">
+                <attribute name="invisible">state != 'draft' or ebh_ist_werkstatt</attribute>
+            </xpath>
+            <xpath expr="//div[@name='commitment_date_div']" position="attributes">
+                <attribute name="invisible">ebh_ist_werkstatt</attribute>
+            </xpath>
+            <!-- Alles zur Werkstatt in einem Block unter den Kundendaten -->
             <xpath expr="//group[@name='sale_header']" position="after">
-                <div name="ebh_planung" invisible="not ebh_ist_werkstatt">
-                    <group>
+                <div
+                    name="ebh_werkstatt"
+                    class="o_ebh_werkstatt_block border rounded p-3 mb-3"
+                    invisible="not ebh_ist_werkstatt"
+                >
+                    <h5 class="mb-2">Werkstatt</h5>
+                    <group class="mt-0">
                         <group>
-                            <field name="ebh_werkstatt_tag" />
                             <field
-                                name="ebh_mechaniker_id"
-                                options="{'no_create': True, 'no_open': True}"
+                                name="ebh_fahrrad_id"
+                                options="{'no_quick_create': True}"
+                                context="{'default_partner_id': partner_shipping_id or partner_id}"
                             />
                             <field name="ebh_auftragsart" />
+                            <field
+                                name="ebh_pausengrund_id"
+                                invisible="ebh_werkstatt_status != 'pausiert'"
+                                required="ebh_werkstatt_status == 'pausiert'"
+                                options="{'no_create': True, 'no_open': True}"
+                            />
+                            <field
+                                name="ebh_pausiert_seit"
+                                invisible="not ebh_pausiert_seit"
+                            />
                         </group>
                         <group>
                             <field name="ebh_kunde_wartet" widget="boolean_toggle" />
@@ -55,6 +72,15 @@
                             </div>
                             <field name="ebh_punkte" invisible="1" />
                             <field name="ebh_kann_weiter" invisible="1" />
+                        </group>
+                        <group>
+                            <field name="ebh_werkstatt_tag" />
+                        </group>
+                        <group>
+                            <field
+                                name="ebh_mechaniker_id"
+                                options="{'no_create': True, 'no_open': True}"
+                            />
                         </group>
                     </group>
                     <widget name="ebh_tagesleiste" />

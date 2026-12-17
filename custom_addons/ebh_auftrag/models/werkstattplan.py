@@ -30,6 +30,11 @@ class EbhMechaniker(models.Model):
     )
     sequence = fields.Integer(default=10)
     active = fields.Boolean(default=True)
+    vorbelegt = fields.Boolean(
+        string="Im Auftrag vorbelegt",
+        help="Neue Werkstattaufträge bekommen diesen Mechaniker. "
+        "Nur einer kann es sein.",
+    )
     punkte_pro_tag = fields.Integer(
         string="Punkte pro Tag",
         default=10,
@@ -43,6 +48,23 @@ class EbhMechaniker(models.Model):
         "Sie bleiben frei für „Kunde wartet“ und Aufträge, die nach einer "
         "Pause weiterlaufen.",
     )
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        mechaniker = super().create(vals_list)
+        mechaniker.filtered("vorbelegt")[-1:]._nur_einer_vorbelegt()
+        return mechaniker
+
+    def write(self, vals):
+        res = super().write(vals)
+        if vals.get("vorbelegt"):
+            self[-1:]._nur_einer_vorbelegt()
+        return res
+
+    def _nur_einer_vorbelegt(self):
+        if self:
+            andere = self.search([("vorbelegt", "=", True), ("id", "!=", self.id)])
+            andere.write({"vorbelegt": False})
 
     def _arbeitstage(self, von, bis):
         """Tage, an denen der Mechaniker laut Arbeitszeit da ist (ohne Abwesenheit)."""

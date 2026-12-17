@@ -186,3 +186,12 @@ class TestWerkstattplan(TransactionCase):
         tag = self.Plan.ebh_auslastung(urlaub, 1)[0]
         self.assertFalse(tag["offen"])
         self.assertEqual(tag["kapazitaet"], 0)
+
+    def test_vorbelegter_mechaniker(self):
+        karl = self.env["ebh.mechaniker"].create({"name": "Test Karl"})
+        self.assertFalse(self._auftrag(self.klein).ebh_mechaniker_id, "zwei, keiner")
+        self.jan.vorbelegt = True
+        self.assertEqual(self._auftrag(self.klein).ebh_mechaniker_id, self.jan)
+        karl.vorbelegt = True
+        self.assertFalse(self.jan.vorbelegt, "nur einer ist vorbelegt")
+        self.assertEqual(self._auftrag(self.klein).ebh_mechaniker_id, karl)

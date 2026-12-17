@@ -249,3 +249,25 @@ class TestFahrrad(TransactionCase):
         self._liefern(self.rad_artikel, lot, self.kunde)
         rad = self.env["ebh.fahrrad"].search([("lot_id", "=", lot.id)])
         self.assertFalse(rad.leasing_partner_id)
+
+    def test_mitarbeiter_legt_marke_und_modell_an(self):
+        mitarbeiter = self.env["res.users"].create(
+            {
+                "name": "Test Werkstatt",
+                "login": "test_werkstatt_rad",
+                "group_ids": [(6, 0, [self.env.ref("base.group_user").id])],
+            }
+        )
+        env = self.env(user=mitarbeiter)
+        marke_id, _name = env["ebh.fahrrad.marke"].name_create("Test Riese")
+        modell_id, _name = (
+            env["ebh.fahrrad.modell"]
+            .with_context(default_marke_id=marke_id)
+            .name_create("Test Supercharger")
+        )
+        modell = env["ebh.fahrrad.modell"].browse(modell_id)
+        self.assertEqual(modell.marke_id.id, marke_id)
+        rad = env["ebh.fahrrad"].create(
+            {"partner_id": self.kunde.id, "marke_id": marke_id, "modell_id": modell_id}
+        )
+        self.assertIn("Test Supercharger", rad.display_name)

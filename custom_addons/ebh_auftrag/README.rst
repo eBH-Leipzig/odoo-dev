@@ -50,9 +50,11 @@ Werkstattplanung
 
 Entscheidung: ``docs/adr/0004-werkstattplanung-nach-punkten.md``.
 
-* Im Auftrag: **Werkstatttermin**, **Mechaniker**, **Kunde wartet**,
-  **Auftragsart**, **Größe**. Darunter die **Tagesleiste** der nächsten 14 Tage:
-  grün = passt, gelb = passt nur mit Puffer, rot = voll. Klick setzt den Termin.
+* Im Auftrag ein Block **Werkstatt** unter den Kundendaten: Fahrrad,
+  Auftragsart, Kunde wartet, Größe, Werkstatttermin, Mechaniker (der als
+  „vorbelegt“ markierte ist voreingestellt). Darunter die **Tagesleiste**:
+  grün = passt, gelb = passt nur mit Puffer, rot = voll, grau = Laden zu
+  (belegbar, aber nicht planmäßig). Klick setzt den Termin.
 * Größe: aus dem größten Arbeitswert (Feld „Werkstatt-Größe“ am Artikel),
   klein = 1 Punkt, groß = 2 Punkte, ohne Arbeitswert klein. Von Hand änderbar.
 * **Werkstatt › Aufträge** (Tafel): Spalten nach Status, „Angenommen“ je
@@ -82,6 +84,10 @@ API
 Versionen
 =========
 
+* 20.0.1.5.0 – Werkstatt-Block im Auftrag unter den Kundendaten (Fahrrad,
+  Auftragsart, Kunde wartet, Größe, Termin, Mechaniker, Tagesleiste); Gültigkeit
+  und Lieferdatum bei Werkstattaufträgen ausgeblendet; Mechaniker „vorbelegt“;
+  grün nur an Tagen mit offenem Laden, sonst grau („Ausnahme“).
 * 20.0.1.4.0 – Kapazität nach Arbeitszeit und Abwesenheit des Mitarbeiters,
   Hinweis „Laden zu“; hängt jetzt an ``hr``.
 * 20.0.1.3.2 – Neuer Mechaniker bekommt sofort seinen Spaltennamen.

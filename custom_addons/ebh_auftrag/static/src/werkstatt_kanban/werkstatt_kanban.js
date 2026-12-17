@@ -5,7 +5,7 @@ import { useService } from "@web/core/utils/hooks";
 import { kanbanView } from "@web/views/kanban/kanban_view";
 import { KanbanRenderer } from "@web/views/kanban/kanban_renderer";
 import { onMounted, onPatched, proxy } from "@odoo/owl";
-import { ebhTagText } from "../tagesleiste/tagesleiste";
+import { ebhAmpel, ebhTagText } from "../tagesleiste/tagesleiste";
 
 /**
  * Werkstatt-Tafel: Spalten nach Status (bei „Angenommen“ je Mechaniker),
@@ -51,12 +51,7 @@ export class EbhWerkstattKanbanRenderer extends KanbanRenderer {
         if (!b) {
             return { text: ebhTagText(tag), stand: "", klasse: "" };
         }
-        let klasse = "o_ebh_frei";
-        if (b.belegt > b.kapazitaet) {
-            klasse = "o_ebh_voll";
-        } else if (b.belegt > b.kapazitaet - b.puffer) {
-            klasse = "o_ebh_puffer";
-        }
+        const klasse = `o_ebh_${ebhAmpel(b, 0)}`;
         let stand = b.offen ? `${b.belegt}/${b.kapazitaet}` : `zu · ${b.belegt}`;
         if (b.offen && !b.laden_offen) {
             stand += " · Laden zu";

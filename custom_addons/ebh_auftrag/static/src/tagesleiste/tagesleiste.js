@@ -17,13 +17,18 @@ export function ebhTagText(iso) {
 /**
  * Ampel für einen Tag: passt der Auftrag noch rein?
  * frei = passt ohne Puffer, puffer = nur mit Puffer, voll = passt nicht.
+ * Tage ohne Kundenverkehr (Laden zu) sind nie „frei“, sondern „ausnahme“:
+ * belegbar, aber nicht planmäßig.
  */
 export function ebhAmpel(tag, punkte) {
     const danach = tag.belegt + punkte;
-    if (danach <= tag.kapazitaet - tag.puffer) {
-        return "frei";
+    if (danach > tag.kapazitaet) {
+        return "voll";
     }
-    return danach <= tag.kapazitaet ? "puffer" : "voll";
+    if (tag.laden_offen === false) {
+        return "ausnahme";
+    }
+    return danach <= tag.kapazitaet - tag.puffer ? "frei" : "puffer";
 }
 
 export class EbhTagesleiste extends Component {
