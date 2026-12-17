@@ -38,7 +38,9 @@ Paperless und NAS (lokale MCP-Server in der Claude-Desktop-App auf `ebh-ws`).
          "ODOO_DB": "dev_db",
          "ODOO_TRANSPORT": "json2",
          "ODOO_JSON2_DATABASE_HEADER": "1",
-         "ODOO_API_KEY": "<trägt Wolfgang selbst ein>",
+         "ODOO_USERNAME": "ki@eBike-Haus.de",
+         "ODOO_PASSWORD": "<API-Schlüssel, trägt Wolfgang selbst ein>",
+         "ODOO_API_KEY": "<derselbe API-Schlüssel>",
          "ODOO_MCP_ENABLE_WRITES": "1",
          "ODOO_MCP_AUDIT_LOG": "C:\\Users\\<NAME>\\.config\\odoo-mcp\\audit.jsonl"
        }
@@ -49,6 +51,19 @@ Paperless und NAS (lokale MCP-Server in der Claude-Desktop-App auf `ebh-ws`).
 4. Claude-App beenden (Taskleiste › Rechtsklick › Beenden), startet neu.
    Kontrolle: Einstellungen › Desktop-App › Lokale MCP-Server › `odoo-dev` „Läuft“.
 5. Test im neuen Chat: „Zeig mir die offenen Werkstattaufträge in Odoo DEV.“
+
+## Stolperfallen (17.12.2026)
+- **odoo-mcp 1.3.0** liest die Umgebungsvariablen nur, wenn `ODOO_URL`, `ODOO_DB`,
+  `ODOO_USERNAME` **und** `ODOO_PASSWORD` alle gesetzt sind – auch bei JSON-2.
+  Sonst „No Odoo configuration found“. `ODOO_PASSWORD` = API-Schlüssel.
+- **Konfigurationsdatei:** Die aktuelle Desktop-App (Store-Version 19.x) liest
+  nicht mehr `LocalCache\Roaming\Claude\claude_desktop_config.json`. Richtig ist
+  die Datei, in der die übrigen Server (z. B. `paperless`) stehen – am sichersten
+  über „Konfiguration bearbeiten“ in der App öffnen und prüfen. Erweiterungen
+  liegen unter `%LOCALAPPDATA%\Claude-Data\claude_<id>\`.
+- Änderungen nur bei **beendeter** App speichern, sonst überschreibt die App sie.
+- API-Schlüssel normaler Benutzer gelten max. 30 Tage; länger über eine Gruppe
+  mit längerer „API Keys maximum duration“ (geplant: Gruppe „KI-Zugang“, 365 Tage).
 
 ## Hinweise
 - Name `odoo-dev` kurz halten (Werkzeugnamen max. 64 Zeichen).
