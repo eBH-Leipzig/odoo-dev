@@ -92,7 +92,8 @@ Status: `[ ]` offen · `[x]` erledigt · `[~]` teilweise / mit Anmerkung
 | Apps „Mitarbeiter“ (`hr`, kommt mit `ebh_auftrag`) und „Abwesenheiten“ (`hr_holidays`) installiert | [x] | [ ] |
 | Firmen-Arbeitszeit = Laden-Öffnungszeiten, Typ „variabel“: Winterzeiten Mi–Fr 10–18 (11.11.2026–28.02.2027), Di–Sa 10–18 (02.03.–10.11.2027) – jedes Jahr verlängern (Quelle: Cycly › Öffnungszeiten) | [x] | [ ] |
 | Globale Abwesenheiten: Weihnachtspause 24.12.2026–02.01.2027, Feiertage Sachsen 2027 (bundesweite legt Odoo selbst an, auf Deutsch umbenannt; Reformationstag, Buß- und Bettag, Weihnachten 2027 ergänzt) | [x] | [ ] |
-| Arbeitszeit „Werkstatt Mo–Fr“ 10–18 (Annahme, mit Wolfgang klären); Mitarbeiter Jan Müller und Karl Pfeiffer damit angelegt und mit den Mechanikern verknüpft | [x] | [ ] |
+| Arbeitszeit „Werkstatt (Winter Mo–Fr, Sommer Di–Sa)“, variabel, je 10–18 (Wolfgang 17.12.); Mitarbeiter Jan Müller und Karl Pfeiffer damit angelegt und mit den Mechanikern verknüpft | [x] | [ ] |
+| **Sommerbeginn** steht noch nicht fest (Januar bis Ostern möglich): Platzhalter 01.03.2027. Wenn entschieden, in **beiden** Arbeitszeiten (Laden und Werkstatt) das Ende Winter und den Beginn Sommer anpassen | [ ] | [ ] |
 | Werkstatt-Größe an den Arbeitswerten (klein/groß) – kommt mit den Arbeitswerten aus Cycly | [ ] | [ ] |
 
 ## Kasse
