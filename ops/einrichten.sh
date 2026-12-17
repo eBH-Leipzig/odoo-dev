@@ -24,6 +24,10 @@ esac
 cd "$(dirname "$0")/.."
 
 WEB="odoo-$ENV"
+# Echte Kunden-Mails/SMS nur auf PROD (sonst Umleitung an leipzig@)
+if [ "$ENV" = prod ]; then
+    export EBH_LIVE=1
+fi
 ADDONS_PATH=/mnt/extra-addons,/usr/lib/python3/dist-packages/odoo/addons
 APPS="ebh_base,pos_sale,base_automation,project,hr,hr_holidays,ebh_fahrrad,ebh_auftrag"
 if [ -f custom_addons/ebh_mail/__manifest__.py ]; then
@@ -40,7 +44,8 @@ compose() {
 odoo_run() {
     # Eigener Container ohne HTTP, Repo schreibgeschützt unter /mnt/repo
     compose run --rm -T --no-deps --label traefik.enable=false \
-        -v "$PWD:/mnt/repo:ro" -e EBH_REPO=/mnt/repo -e EBH_PHASE -e EBH_IBAN "$WEB" "$@"
+        -v "$PWD:/mnt/repo:ro" -e EBH_REPO=/mnt/repo -e EBH_PHASE -e EBH_IBAN -e EBH_LIVE \
+        "$WEB" "$@"
 }
 
 if [ "$ENV" = prod ]; then

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="ebh_fertig_melden_form" model="ir.ui.view">
+        <field name="name">ebh.fertig.melden.form</field>
+        <field name="model">ebh.fertig.melden</field>
+        <field name="arch" type="xml">
+            <form string="Kunde informieren?">
+                <div class="alert alert-info mb-3" role="status" invisible="not testmodus">
+                    DEV-Test: SMS werden nur im Verlauf vermerkt, Mails gehen an leipzig@ statt an den Kunden.
+                </div>
+                <group>
+                    <field name="auftrag_id" invisible="1" />
+                    <field name="testmodus" invisible="1" />
+                    <field name="partner_id" string="Kunde" readonly="1" />
+                    <field name="telefon" string="Telefon" invisible="not telefon" />
+                    <field name="email" string="Mail" invisible="not email" />
+                    <field name="kanal" string="Benachrichtigen per" widget="radio" options="{'horizontal': true}" />
+                </group>
+                <field
+                    name="text"
+                    nolabel="1"
+                    invisible="kanal == 'keine'"
+                    required="kanal != 'keine'"
+                    placeholder="Nachricht an den Kunden"
+                />
+                <div class="text-muted small" invisible="kanal != 'whatsapp'">
+                    ClaudIA bekommt eine Aktion und schickt die Nachricht über WhatsApp Web.
+                </div>
+                <footer>
+                    <button
+                        name="action_senden"
+                        type="object"
+                        string="Senden"
+                        class="btn-primary"
+                        invisible="kanal == 'keine'"
+                        data-hotkey="q"
+                    />
+                    <button special="cancel" string="Nicht jetzt" class="btn-secondary" data-hotkey="x" />
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

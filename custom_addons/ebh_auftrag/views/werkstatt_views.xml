@@ -22,6 +22,7 @@
                 <field name="ebh_kann_weiter" />
                 <field name="ebh_eskalation" />
                 <field name="ebh_naechster_schritt" />
+                <field name="ebh_fertig_gemeldet" />
                 <templates>
                     <t t-name="card">
                         <div t-if="record.ebh_eskalation.raw_value" class="o_ebh_eskaliert" />
@@ -46,6 +47,12 @@
                             >kann weiter</span>
                             <field name="ebh_groesse" class="text-muted" />
                         </div>
+                        <button
+                            t-if="record.ebh_werkstatt_status.raw_value == 'abholbereit' and !record.ebh_fertig_gemeldet.raw_value"
+                            name="ebh_fertig_melden_dialog"
+                            type="object"
+                            class="btn btn-sm btn-primary mt-1"
+                        >Kunde informieren</button>
                         <div
                             t-if="record.ebh_naechster_schritt.raw_value"
                             class="o_ebh_naechster small mt-1"

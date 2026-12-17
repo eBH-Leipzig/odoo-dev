@@ -84,6 +84,13 @@ API
 Versionen
 =========
 
+* 20.0.1.9.0 – „Kunde informieren?“ beim Wechsel auf Abholbereit (Statusleiste) bzw.
+  Knopf in Auftrag und Werkstatt-Karte: SMS (Odoo-SMS, vorgewählt bei Handynummer),
+  Mail (über leipzig@) oder WhatsApp als Aktion für ClaudIA. Texte anpassbar über
+  Systemparameter ``ebh.text.fertig_sms|fertig_mail|fertig_whatsapp``. Testmodus:
+  solange ``ebh.kommunikation_live`` nicht 1 ist, gehen Mails an leipzig@ („[DEV-Test
+  an …]“) und SMS werden nur vermerkt. Alle Odoo-Mails im eBH-Layout (weiße Karte,
+  Fußzeile mit Adresse, ohne „Powered by Odoo“), ohne die Kernvorlagen zu ändern.
 * 20.0.1.8.1 – KI-Daten: Positionsnamen ohne Beschreibung, Notizen als intern erkannt;
   Suche/Abonnenten im deutschen Odoo ausgeblendet.
 * 20.0.1.8.0 – Rechter Bereich umgebaut: Knöpfe „Neue Notiz“, „Nachricht senden“,

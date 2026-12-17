@@ -37,6 +37,22 @@
                             widget="statusbar"
                             options="{'clickable': '1'}"
                         />
+                        <field name="ebh_fertig_gemeldet" invisible="1" />
+                        <span
+                            class="small text-success"
+                            invisible="ebh_werkstatt_status != 'abholbereit' or not ebh_fertig_gemeldet"
+                        >Kunde informiert per <field
+                                name="ebh_fertig_gemeldet"
+                                readonly="1"
+                                class="d-inline"
+                            /> am <field name="ebh_fertig_gemeldet_am" readonly="1" class="d-inline" /></span>
+                        <button
+                            name="ebh_fertig_melden_dialog"
+                            type="object"
+                            string="Kunde informieren"
+                            class="btn btn-sm btn-primary"
+                            invisible="ebh_werkstatt_status != 'abholbereit' or ebh_fertig_gemeldet"
+                        />
                     </div>
                     <group class="mt-0">
                         <group>

@@ -1,2 +1,3 @@
 from . import test_auftrag
 from . import test_werkstattplan
+from . import test_kommunikation

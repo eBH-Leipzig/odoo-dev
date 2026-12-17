@@ -576,6 +576,33 @@ def benutzer_anlegen():
     return ergebnis
 
 
+def mail_und_sms():
+    print("== Mail-Postausgang (leipzig@ über Strato), Kommunikation")
+    werte = {
+        "name": "Strato leipzig@ebike-haus.de",
+        "smtp_host": "smtp.strato.de",
+        "smtp_port": 465,
+        "smtp_encryption": "ssl_strict",
+        "smtp_user": "leipzig@ebike-haus.de",
+        "from_filter": "ebike-haus.de",
+    }
+    server = env["ir.mail_server"].search([("smtp_user", "=", "leipzig@ebike-haus.de")], limit=1)
+    if server:
+        server.write(werte)
+    else:
+        env["ir.mail_server"].create(werte)
+        melde("Postausgang Strato angelegt – Passwort von leipzig@ von Hand eintragen "
+              "(Einstellungen › Technisch › Ausgehende Mailserver)")
+    param = env["ir.config_parameter"].sudo()
+    param.set_str("mail.default.from", "leipzig")
+    param.set_str("mail.catchall.domain", "ebike-haus.de")
+    param.set_str("mail.catchall.alias", "leipzig")
+    # Nur PROD schreibt echte Kunden an; sonst Umleitung an leipzig@ und SMS nur vermerkt
+    live = "1" if os.environ.get("EBH_LIVE") == "1" else ""
+    param.set_str("ebh.kommunikation_live", live)
+    melde("Kundenkommunikation " + ("LIVE" if live else "im Testmodus (Umleitung an leipzig@)"))
+
+
 def phase_nach():
     firma_und_buchhaltung()
     kas, ec = finanzen()
@@ -590,6 +617,7 @@ def phase_nach():
     partner()
     benutzer = benutzer_anlegen()
     werkstatt(benutzer)
+    mail_und_sms()
     status = firma.ebh_get_setup_status() if hasattr(firma, "ebh_get_setup_status") else {"ok": True, "issues": []}
     for t in status["issues"]:
         melde("Prüfung: " + t)
