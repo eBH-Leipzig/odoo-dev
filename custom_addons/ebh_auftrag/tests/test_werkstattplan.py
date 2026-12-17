@@ -221,6 +221,11 @@ class TestWerkstattplan(TransactionCase):
             [e["text"] for e in offen[viel.id]["eintraege"]],
             ["Bremse schleift", "Kunde: Freigabe bis 120 €", "Teil bestellt"],
         )
+        self.assertFalse(
+            any(e["an_kunde"] for e in offen[viel.id]["eintraege"]),
+            "Notizen sind intern",
+        )
+        self.assertTrue(all(offen[viel.id]["positionen"]), "Positionen mit Namen")
         viel.ebh_zusammenfassung_setzen("Warten auf Teil.", "Jan: Bremse, wenn Teil da")
         self.assertEqual(viel.ebh_was_steht_an, "Warten auf Teil.")
         self.assertEqual(viel.ebh_naechster_schritt, "Jan: Bremse, wenn Teil da")

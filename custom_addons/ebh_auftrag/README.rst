@@ -84,6 +84,8 @@ API
 Versionen
 =========
 
+* 20.0.1.8.1 – KI-Daten: Positionsnamen ohne Beschreibung, Notizen als intern erkannt;
+  Suche/Abonnenten im deutschen Odoo ausgeblendet.
 * 20.0.1.8.0 – Rechter Bereich umgebaut: Knöpfe „Neue Notiz“, „Nachricht senden“,
   „Aktion planen“; Einträge als kleine Boxen ohne Bilder, Name farbig; Suche und
   Abonnenten ausgeblendet; Kasten „Was steht an“ (KI) oben. Neue Felder „Was steht

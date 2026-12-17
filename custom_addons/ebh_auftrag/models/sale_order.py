@@ -623,7 +623,8 @@ class SaleOrder(models.Model):
                     "kunde_wartet": a.ebh_kunde_wartet,
                     "eskalation": a.ebh_eskalation,
                     "positionen": [
-                        z.name.split("\n")[0]
+                        (z.name or "").strip().split("\n")[0]
+                        or z.product_id.display_name
                         for z in a.order_line
                         if not z.display_type
                     ],
@@ -631,7 +632,7 @@ class SaleOrder(models.Model):
                         {
                             "datum": str(m.date),
                             "von": m.author_id.name or "",
-                            "an_kunde": not m.is_internal,
+                            "an_kunde": not m.subtype_id.internal,
                             "text": m.preview or "",
                         }
                         for m in a._ebh_eintraege()
