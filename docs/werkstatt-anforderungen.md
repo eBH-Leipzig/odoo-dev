@@ -110,20 +110,25 @@ Quellen: Cycly (Werkstatt, Auftrag, Kalender, Reparatur-Annahme), Zeitmechanik (
    Nacht 18./19.12.):
    - Menüpunkte „Kunden“ und „Lieferanten“ getrennt, Anlegen direkt als Kunde bzw.
      Lieferant; Auswahl „Kunde / Lieferant“ im Formular, beides möglich → in beiden Listen.
-   - Kunden schlank: oben Name (Vor-/Nachname wie Cycly, für die Anrede), Adresse,
-     Mobil, Festnetz, Mail. Weg bzw. nur für Lieferanten: Einkauf, Lager,
-     Incoterms, Vertriebsmitarbeiter, „ungewöhnlicher Rechnungsbetrag/-datum“
-     (Odoo-Warnung für Eingangsrechnungen). Steuerinfos bleiben (Hersteller-Abrechnung).
-     Verknüpfte Kontakte bleiben, aber unauffällig.
-   - Rechnungsversand für Kunden vorbelegen: per Mail, ZUGFeRD (erzeugt Odoo selbst,
-     keine Kosten), SEPA-QR-Code auf der Rechnung.
-   - Werbeeinwilligung je Kanal (Mail, WhatsApp, ggf. SMS/Brief) mit Protokoll: wann,
-     wie (Laden, Formular, Webshop), wer – Änderungen im Verlauf. Ersetzt das
-     Feld „Keine Werbung“.
+   - Kunden schlank: oben Name (ein Feld, Anrede immer „Guten Tag Vorname Nachname“),
+     Adresse, Mobil und Festnetz getrennt, Mail. Weg bzw. nur für Lieferanten: Einkauf,
+     Lager, Incoterms, Vertriebsmitarbeiter, „ungewöhnlicher Rechnungsbetrag/-datum“.
+     Steuerinfos bleiben (Hersteller-Abrechnung). Verknüpfte Kontakte unauffällig.
+   - Kundengruppe Privat / Geschäft / igL §13b (→ Steuerposition). Kein Geburtsdatum
+     (keine Pseudo-Glückwünsche), keine Akquise.
+   - Rechnungsversand für Kunden vorbelegen: per Mail, ZUGFeRD (keine Kosten),
+     SEPA-QR-Code auf der Rechnung.
+   - Werbung: Einwilligung je Kanal Mail, WhatsApp, Brief (SMS nicht für Werbung) mit
+     Protokoll (wann, wie, wer; Änderungen im Verlauf). Dazu „Keine Werbung“ als Sperre
+     über allem (z. B. Kunden mit Zoff) – schlägt jede Einwilligung.
    - Schlagwörter sichtbar fürs Marketing.
-   - Aus Cycly zusätzlich: Geburtsdatum (Cycly hat eine Geburtstagsliste), Kundengruppe
-     Privat / Geschäft / igL §13b (→ Steuerposition), Akquise (wie gefunden, Vermittler).
-   - Fahrräder auf der Kundenseite neu und besser darstellen.
+   - Fahrräder: Liste bleibt im Hauptteil (kein eigener Reiter), darunter direkt ein
+     vollständiges Formular „Neues Rad“, damit Räder nicht halb gefüllt bleiben.
+   - Knöpfe oben bei Kunden: Meetings, Einkäufe, Los-/Seriennummern weg.
+   - Rechte Leiste wie bei Aufträgen (Neue Notiz, Aktion planen, Verlauf). Regel gegen
+     verstreute Infos: Auftragsbezogenes steht im Auftrag, Personbezogenes beim Kunden;
+     beim Kunden rechts zusätzlich die offenen Aufträge mit ihrem „Was steht an“ (nur
+     lesen, Klick öffnet den Auftrag).
 9. **Rad-Durchlauf und Außenlager:** Ein Rad einmal komplett durchspielen –
    Bestellung beim Lieferanten (ohne Veloconnect), Wareneingang mit Rahmennummer,
    Außenlager/Umlagerung, Aufbau als interner Auftrag (Karl), Verkauf, Rad-Akte.
