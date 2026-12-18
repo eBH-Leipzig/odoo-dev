@@ -164,3 +164,26 @@ class TestRaederBestand(TransactionCase):
         )
         self.assertTrue(nachricht)
         self.assertNotIn("EBH-HAND", nachricht.body)
+
+    def test_kunde_mit_raedern_anlegen_und_kein_schnellanlegen(self):
+        """Kunde samt Fahrrädern in einem Rutsch; im Auftrag kein Schnellanlegen."""
+        from lxml import etree
+
+        kunde = self.env["res.partner"].create(
+            {
+                "name": "Test Kunde mit Rädern",
+                "ebh_fahrrad_ids": [
+                    (0, 0, {"bezeichnung": "Stadtrad blau", "rahmennummer": "RN-K1"}),
+                    (0, 0, {"bezeichnung": "eBike grau", "rahmennummer": "RN-K2"}),
+                ],
+            }
+        )
+        self.assertEqual(len(kunde.ebh_fahrrad_ids), 2)
+        self.assertEqual(kunde.ebh_fahrrad_ids.partner_id, kunde)
+        arch = etree.fromstring(
+            self.env["sale.order"].get_view(view_type="form")["arch"]
+        )
+        feld = arch.xpath("//sheet//field[@name='partner_id']")[0]
+        self.assertIn("no_quick_create", feld.get("options", ""))
+        partner_arch = self.env["res.partner"].get_view(view_type="form")["arch"]
+        self.assertIn("ebh_fahrrad_ids", partner_arch)

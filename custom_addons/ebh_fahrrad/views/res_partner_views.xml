@@ -15,6 +15,44 @@
                     <field name="ebh_fahrrad_count" widget="statinfo" string="Fahrräder" />
                 </button>
             </xpath>
+            <!-- Fahrräder direkt beim Kunden pflegen (auch im Dialog „Erstellen und bearbeiten“) -->
+            <xpath expr="//notebook/page[1]" position="before">
+                <page string="Fahrräder" name="ebh_fahrraeder">
+                    <field
+                        name="ebh_fahrrad_ids"
+                        context="{'default_partner_id': id}"
+                    >
+                        <list editable="bottom">
+                            <field name="marke_id" options="{'no_quick_create': True}" />
+                            <field
+                                name="modell_id"
+                                options="{'no_quick_create': True}"
+                                context="{'default_marke_id': marke_id}"
+                            />
+                            <field name="bezeichnung" optional="show" />
+                            <field name="farbe" optional="show" />
+                            <field name="rahmengroesse" optional="hide" />
+                            <field name="rahmennummer" />
+                            <field name="zusatznummer" optional="hide" />
+                            <field name="ebh_nummer" optional="show" readonly="1" />
+                            <field name="leasing_partner_id" optional="show" />
+                            <field name="versicherung_partner_id" optional="hide" />
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Auftrag: kein Kunde „im Vorbeigehen“ – nur über „Erstellen und bearbeiten“ -->
+    <record id="ebh_sale_order_form_kunde_anlegen" model="ir.ui.view">
+        <field name="name">sale.order.form.ebh.kunde.anlegen</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//sheet//field[@name='partner_id']" position="attributes">
+                <attribute name="options">{'no_quick_create': True}</attribute>
+            </xpath>
         </field>
     </record>
 </odoo>
