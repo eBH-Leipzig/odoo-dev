@@ -374,6 +374,40 @@ def nachbestellen():
         )
 
 
+APP_REIHENFOLGE = [
+    # Wolfgang 18.12.2026: erst Kunden, dann Aufträge, Werkstatt, Einkauf, dann der Rest
+    "contacts.menu_contacts",
+    "sale.sale_menu_root",
+    "ebh_auftrag.ebh_werkstatt_menu_root",
+    "ebh_fahrrad.ebh_fahrrad_menu_root",
+    "purchase.menu_purchase_root",
+    "stock.menu_stock_root",
+    "point_of_sale.menu_point_root",
+    "account.menu_finance",
+    "mail.menu_root_discuss",
+    "project_todo.menu_todo_todos",
+    "calendar.mail_menu_calendar",
+    "project.menu_main_pm",
+    "hr.menu_hr_root",
+    "hr_holidays.menu_hr_holidays_root",
+    "spreadsheet_dashboard.spreadsheet_dashboard_menu_root",
+    "utm.menu_link_tracker_root",
+]
+
+
+def app_reihenfolge():
+    """Reihenfolge der Apps auf der Startseite (Apps/Einstellungen bleiben hinten).
+
+    Hinweis: Ein Update eines Odoo-Moduls (-u sale usw.) kann seine Reihenfolge
+    zurücksetzen – dann dieses Skript erneut laufen lassen.
+    """
+    print("== App-Reihenfolge")
+    for i, xmlid in enumerate(APP_REIHENFOLGE, start=1):
+        menue = env.ref(xmlid, raise_if_not_found=False)
+        if menue and menue.sequence != i * 10:
+            menue.sequence = i * 10
+
+
 def werbesperre():
     print("== Werbesperre an Kontakten")
     m = env["ir.model"]._get("res.partner")
@@ -657,6 +691,7 @@ def phase_nach():
     automatisierung()
     artikel()
     nachbestellen()
+    app_reihenfolge()
     werbesperre()
     kasse(kas, ec, standard)
     partner()
