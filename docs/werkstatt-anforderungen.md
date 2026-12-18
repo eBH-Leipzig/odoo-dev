@@ -145,6 +145,9 @@ Quellen: Cycly (Werkstatt, Auftrag, Kalender, Reparatur-Annahme), Zeitmechanik (
    Wichtig: mehrere Bruchstücke in beliebiger Reihenfolge, z. B. 3 Buchstaben vom Vornamen
    + 3 vom Nachnamen („mar sch“ findet „Markus Schöneberger“) – hilft bei ausländischen
    Namen, die man am Telefon nur halb versteht.
+   Telefonnummer: schon nach ein paar Ziffern der richtige Kunde (Leerzeichen, Striche,
+   +49/0 egal). Ergebnisliste gemischt: Kunden **und** gleich ihre Aufträge darunter,
+   alles direkt anklickbar (Klick auf Kunde → Kunde, Klick auf Auftrag → Auftrag).
 9. **Rad-Durchlauf und Außenlager:** Ein Rad einmal komplett durchspielen –
    Bestellung beim Lieferanten (ohne Veloconnect), Wareneingang mit Rahmennummer,
    Außenlager/Umlagerung, Aufbau als interner Auftrag (Karl), Verkauf, Rad-Akte.
