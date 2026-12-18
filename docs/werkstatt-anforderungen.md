@@ -84,6 +84,13 @@ Quellen: Cycly (Werkstatt, Auftrag, Kalender, Reparatur-Annahme), Zeitmechanik (
      später in Ruhe.
    - Später: EK-Vergleich über alle angebundenen Großhändler per EAN, ClaudIA
      organisiert die EK-Optimierung.
+   - **Ergänzung Wolfgang 18.12.2026 abends:** Artikel per Veloconnect anlegen geht an
+     **beiden Stellen** – im Kundenauftrag (Werkstatt) und in der Bestellung beim
+     Lieferanten. In der Bestellung kann man je Position einen **Kunden bzw.
+     Kundenauftrag** auswählen. Odoo prüft dann, ob der Artikel im Kundenauftrag schon
+     steht, und trägt ihn sonst dort nach (Werkstattaufträge, für die Teile bestellt
+     werden). Umgekehrt (Teil im Auftrag eingetragen und bestellt) ist die Bestellung
+     mit dem Auftrag verknüpft, siehe „Nachbestellen bei Auftrag“.
    - Vorher klären: welche Großhändler in Cycly per Veloconnect angebunden sind
      (Zugangsdaten trägt Wolfgang selbst ein).
 10. **Garantieteile und Altteil-Rücksendung** (Wolfgang 18.12.2026): Lieferanten schicken
