@@ -342,7 +342,10 @@ def _zeilen_aus_antwort(xml):
                 "nummer": _pfad(item, "SellersItemIdentification", "ID"),
                 "bezeichnung": " ".join(_pfad(item, "Description").split())[:120],
                 "menge": _dezimal(_pfad(zeile, "Quantity")),
-                "ek": _dezimal(_pfad(zeile, "UnitPrice", "PriceAmount")),
+                "ek": _dezimal(
+                    _pfad(zeile, "UnitPrice", "PriceAmount")
+                    or _pfad(item, "BasePrice", "PriceAmount")
+                ),
                 "verfuegbarkeit": VERFUEGBARKEIT.get(code, code or "unbekannt"),
                 "menge_lieferbar": _dezimal(_pfad(verfuegbar, "AvailableQuantity")),
                 "lieferdatum": _pfad(zeile, "DeliveryDate")
