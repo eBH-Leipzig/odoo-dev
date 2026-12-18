@@ -29,7 +29,7 @@ if [ "$ENV" = prod ]; then
     export EBH_LIVE=1
 fi
 ADDONS_PATH=/mnt/extra-addons,/usr/lib/python3/dist-packages/odoo/addons
-APPS="ebh_base,pos_sale,base_automation,project,hr,hr_holidays,ebh_fahrrad,ebh_auftrag"
+APPS="ebh_base,pos_sale,base_automation,project,hr,hr_holidays,ebh_fahrrad,ebh_auftrag,ebh_veloconnect"
 if [ -f custom_addons/ebh_mail/__manifest__.py ]; then
     APPS="$APPS,ebh_mail"
 fi

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="ebh_vc_artikel_form" model="ir.ui.view">
+        <field name="name">ebh.vc.artikel.form</field>
+        <field name="model">ebh.vc.artikel</field>
+        <field name="arch" type="xml">
+            <form string="Artikel über Veloconnect">
+                <field name="geholt" invisible="1" />
+                <field name="auftrag_id" invisible="1" />
+                <field name="bestellung_id" invisible="1" />
+                <group>
+                    <group>
+                        <field name="partner_id" options="{'no_create': True, 'no_open': True}" />
+                        <field name="nummer" placeholder="z. B. aus dem Webportal" />
+                        <field name="menge" />
+                    </group>
+                    <group invisible="not geholt">
+                        <field name="bezeichnung" />
+                        <field name="hersteller" invisible="not hersteller" />
+                        <field name="ean" invisible="not ean" />
+                        <field name="ek" />
+                        <field name="uvp" />
+                        <field name="verfuegbarkeit" />
+                        <field name="lieferdatum" invisible="not lieferdatum" />
+                    </group>
+                </group>
+                <footer>
+                    <button name="ebh_holen" type="object" string="Holen" class="btn-secondary" />
+                    <button
+                        name="ebh_uebernehmen"
+                        type="object"
+                        string="Übernehmen"
+                        class="btn-primary"
+                    />
+                    <button string="Abbrechen" special="cancel" class="btn-secondary" />
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="ebh_vc_artikel_action" model="ir.actions.act_window">
+        <field name="name">Artikel über Veloconnect</field>
+        <field name="res_model">ebh.vc.artikel</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

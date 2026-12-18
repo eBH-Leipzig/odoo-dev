@@ -1,0 +1,142 @@
+# Copyright 2026 eBike-Haus.de GmbH
+# License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+from unittest.mock import patch
+
+from odoo.exceptions import UserError
+from odoo.tests import tagged
+from odoo.tests.common import TransactionCase
+
+NS = (
+    'xmlns="urn:veloconnect:order-1.1" '
+    'xmlns:vct="urn:veloconnect:transaction-1.0" '
+    'xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:'
+    'CommonAggregateComponents-1.0" '
+    'xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-1.0"'
+)
+ARTIKEL = f"""<?xml version="1.0" encoding="UTF-8"?>
+<GetItemDetailsResponse {NS}>
+  <vct:BuyersID>123</vct:BuyersID>
+  <vct:ResponseCode>200</vct:ResponseCode>
+  <cac:Item>
+    <cbc:Description>Bremsbelag Disc&amp;nbsp;Shimano B01S  Resin</cbc:Description>
+    <cac:SellersItemIdentification><cac:ID>CT-4711</cac:ID></cac:SellersItemIdentification>
+    <cac:StandardItemIdentification>
+      <cac:ID identificationSchemeID="EAN/UCC-13">4024567890123</cac:ID>
+    </cac:StandardItemIdentification>
+    <cac:ManufacturersItemIdentification>
+      <cac:ID>B01S</cac:ID>
+      <cac:IssuerParty><cac:PartyName><cbc:Name>Shimano</cbc:Name></cac:PartyName></cac:IssuerParty>
+    </cac:ManufacturersItemIdentification>
+    <cac:BasePrice>
+      <cbc:PriceAmount currencyID="EUR">6.40</cbc:PriceAmount>
+    </cac:BasePrice>
+    <cac:RecommendedRetailPrice>
+      <cbc:PriceAmount currencyID="EUR">14.95</cbc:PriceAmount>
+    </cac:RecommendedRetailPrice>
+  </cac:Item>
+  <Availability><Code>available</Code><AvailableQuantity>25</AvailableQuantity></Availability>
+</GetItemDetailsResponse>"""
+UNBEKANNT = f"""<GetItemDetailsResponse {NS}><vct:BuyersID>123</vct:BuyersID>
+<vct:ResponseCode>200</vct:ResponseCode><ItemUnknown><cac:SellersItemIdentification>
+<cac:ID>XX</cac:ID></cac:SellersItemIdentification></ItemUnknown>
+</GetItemDetailsResponse>"""
+FALSCHES_PASSWORT = f"""<GetItemDetailsResponse {NS}><vct:BuyersID>123</vct:BuyersID>
+<vct:ResponseCode>411</vct:ResponseCode></GetItemDetailsResponse>"""
+
+
+class Antwort:
+    def __init__(self, text, status=200):
+        self.content = text.encode()
+        self.status_code = status
+
+
+@tagged("post_install", "-at_install")
+class TestVeloconnect(TransactionCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.hartje = cls.env["res.partner"].create(
+            {
+                "name": "Test Hartje VC",
+                "is_company": True,
+                "ebh_vc_aktiv": True,
+                "ebh_vc_url": "https://vc.example.test/",
+                "ebh_vc_benutzer": "123",
+                "ebh_vc_passwort": "geheim",
+            }
+        )
+        cls.kunde = cls.env["res.partner"].create({"name": "Test Kunde VC"})
+
+    def _post(self, text):
+        return patch(
+            "odoo.addons.ebh_veloconnect.models.veloconnect.requests.post",
+            return_value=Antwort(text),
+        )
+
+    def test_artikel_holen_und_im_auftrag_anlegen(self):
+        """Happy Path: Nummer → Artikel mit EK/UVP/EAN → Position im Auftrag."""
+        auftrag = self.env["sale.order"].create({"partner_id": self.kunde.id})
+        dialog = (
+            self.env["ebh.vc.artikel"]
+            .with_context(default_auftrag_id=auftrag.id)
+            .create({"partner_id": self.hartje.id, "nummer": "CT-4711", "menge": 2})
+        )
+        with self._post(ARTIKEL) as post:
+            dialog.ebh_holen()
+            gesendet = post.call_args.kwargs["data"].decode()
+        self.assertIn("<cac:ID>CT-4711</cac:ID>", gesendet)
+        self.assertIn("geheim", gesendet)
+        self.assertEqual(dialog.bezeichnung, "Bremsbelag Disc Shimano B01S Resin")
+        self.assertEqual(dialog.ek, 6.40)
+        self.assertEqual(dialog.uvp, 14.95)
+        self.assertEqual(dialog.ean, "4024567890123")
+        self.assertEqual(dialog.verfuegbarkeit, "lieferbar")
+        dialog.ebh_uebernehmen()
+        zeile = auftrag.order_line
+        self.assertEqual(zeile.product_uom_qty, 2)
+        produkt = zeile.product_id
+        self.assertEqual(produkt.barcode, "4024567890123")
+        self.assertEqual(produkt.list_price, 14.95)
+        self.assertEqual(produkt.seller_ids.partner_id, self.hartje)
+        self.assertEqual(produkt.seller_ids.product_code, "CT-4711")
+        # Zweites Mal: kein doppelter Artikel
+        with self._post(ARTIKEL):
+            nochmal = self.hartje.ebh_vc_artikel_anlegen("CT-4711")
+        self.assertEqual(nochmal, produkt)
+
+    def test_in_bestellung_nur_beim_richtigen_lieferanten(self):
+        bestellung = self.env["purchase.order"].create({"partner_id": self.hartje.id})
+        dialog = (
+            self.env["ebh.vc.artikel"]
+            .with_context(default_bestellung_id=bestellung.id)
+            .create({"nummer": "CT-4711"})
+        )
+        self.assertEqual(dialog.partner_id, self.hartje, "Lieferant aus der Bestellung")
+        with self._post(ARTIKEL):
+            dialog.ebh_uebernehmen()
+        self.assertEqual(bestellung.order_line.product_qty, 1)
+        self.assertEqual(bestellung.order_line.price_unit, 6.40)
+        anderer = self.env["purchase.order"].create(
+            {"partner_id": self.env["res.partner"].create({"name": "Anderer"}).id}
+        )
+        dialog2 = self.env["ebh.vc.artikel"].create(
+            {
+                "partner_id": self.hartje.id,
+                "nummer": "CT-4711",
+                "bestellung_id": anderer.id,
+            }
+        )
+        with self._post(ARTIKEL), self.assertRaises(UserError):
+            dialog2.ebh_uebernehmen()
+
+    def test_fehler_verstaendlich(self):
+        """Edge Case: unbekannte Nummer, falsches Passwort, fehlende Einrichtung."""
+        with self._post(UNBEKANNT), self.assertRaisesRegex(UserError, "unbekannt"):
+            self.hartje.ebh_vc_artikel("XX")
+        with self._post(FALSCHES_PASSWORT), self.assertRaisesRegex(
+            UserError, "Anmeldung fehlgeschlagen"
+        ):
+            self.hartje.ebh_vc_artikel("CT-4711")
+        ohne = self.env["res.partner"].create({"name": "Ohne VC"})
+        with self.assertRaises(UserError):
+            ohne.ebh_vc_artikel("CT-4711")

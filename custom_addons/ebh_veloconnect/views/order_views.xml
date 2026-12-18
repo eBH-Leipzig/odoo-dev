@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="ebh_vc_sale_order_form" model="ir.ui.view">
+        <field name="name">sale.order.form.ebh.veloconnect</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button
+                    name="%(ebh_veloconnect.ebh_vc_artikel_action)d"
+                    type="action"
+                    string="Artikel über Veloconnect"
+                    class="btn-secondary"
+                    context="{'default_auftrag_id': id}"
+                    invisible="state == 'cancel' or not id"
+                />
+            </xpath>
+        </field>
+    </record>
+
+    <record id="ebh_vc_purchase_order_form" model="ir.ui.view">
+        <field name="name">purchase.order.form.ebh.veloconnect</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button
+                    name="%(ebh_veloconnect.ebh_vc_artikel_action)d"
+                    type="action"
+                    string="Artikel über Veloconnect"
+                    class="btn-secondary"
+                    context="{'default_bestellung_id': id}"
+                    invisible="state not in ('draft', 'sent') or not id"
+                />
+            </xpath>
+        </field>
+    </record>
+</odoo>

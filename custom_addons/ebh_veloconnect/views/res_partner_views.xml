@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="ebh_vc_partner_form" model="ir.ui.view">
+        <field name="name">res.partner.form.ebh.veloconnect</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='sales_purchases']" position="inside">
+                <group string="Veloconnect" name="ebh_veloconnect" groups="base.group_system">
+                    <field name="ebh_vc_aktiv" />
+                    <field name="ebh_vc_url" invisible="not ebh_vc_aktiv" placeholder="https://…" />
+                    <field name="ebh_vc_benutzer" invisible="not ebh_vc_aktiv" />
+                    <field name="ebh_vc_passwort" invisible="not ebh_vc_aktiv" password="True" />
+                    <field name="ebh_vc_testmodus" invisible="not ebh_vc_aktiv" />
+                    <button
+                        name="ebh_vc_verbindung_pruefen"
+                        type="object"
+                        string="Verbindung prüfen"
+                        class="btn-secondary"
+                        invisible="not ebh_vc_aktiv"
+                        colspan="2"
+                    />
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>
