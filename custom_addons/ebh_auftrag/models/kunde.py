@@ -10,18 +10,21 @@ WERBE_KANAELE = ("mail", "whatsapp", "brief")
 class ResPartner(models.Model):
     _inherit = "res.partner"
 
-    # Kunde / Lieferant (aus den Odoo-Rängen, beides möglich)
-    ebh_ist_kunde = fields.Boolean(
-        string="Kunde",
-        compute="_compute_ebh_rolle",
-        inverse="_inverse_ebh_rolle",
-        search="_search_ebh_ist_kunde",
-    )
-    ebh_ist_lieferant = fields.Boolean(
-        string="Lieferant",
-        compute="_compute_ebh_rolle",
-        inverse="_inverse_ebh_rolle",
-        search="_search_ebh_ist_lieferant",
+    # Kontaktart statt „Ist Firma“: welche Rolle hat der Kontakt für uns?
+    ebh_kontaktart = fields.Selection(
+        [
+            ("kunde", "Kunde"),
+            ("partner", "Partner & Lieferant"),
+            ("sonstige", "Sonstige"),
+        ],
+        string="Kontaktart",
+        default="kunde",
+        required=True,
+        index=True,
+        tracking=True,
+        help="Kunde: kauft oder lässt reparieren (Privat oder Firma). "
+        "Partner & Lieferant: Hersteller, Versicherungen, Leasinggesellschaften, "
+        "Großhändler. Sonstige: Dienstleister, Tourismus, IT …",
     )
     ebh_mobil = fields.Char(string="Mobil", tracking=True)
     ebh_kundengruppe = fields.Selection(
@@ -93,36 +96,6 @@ class ResPartner(models.Model):
                 limit=200,
             )
 
-    # ---------------------------------------------------------------- Rollen
-    @api.depends("customer_rank", "supplier_rank")
-    def _compute_ebh_rolle(self):
-        for p in self:
-            p.ebh_ist_kunde = p.customer_rank > 0
-            p.ebh_ist_lieferant = p.supplier_rank > 0
-
-    def _inverse_ebh_rolle(self):
-        for p in self:
-            if p.ebh_ist_kunde and not p.customer_rank:
-                p.customer_rank = 1
-            elif not p.ebh_ist_kunde and p.customer_rank:
-                p.customer_rank = 0
-            if p.ebh_ist_lieferant and not p.supplier_rank:
-                p.supplier_rank = 1
-            elif not p.ebh_ist_lieferant and p.supplier_rank:
-                p.supplier_rank = 0
-
-    def _search_ebh_ist_kunde(self, operator, value):
-        if operator not in ("=", "!=") or not isinstance(value, bool):
-            return NotImplemented
-        ja = (operator == "=") == value
-        return [("customer_rank", ">" if ja else "=", 0)]
-
-    def _search_ebh_ist_lieferant(self, operator, value):
-        if operator not in ("=", "!=") or not isinstance(value, bool):
-            return NotImplemented
-        ja = (operator == "=") == value
-        return [("supplier_rank", ">" if ja else "=", 0)]
-
     # ---------------------------------------------------------- Kundengruppe
     @api.onchange("ebh_kundengruppe")
     def _onchange_ebh_kundengruppe(self):
@@ -137,8 +110,6 @@ class ResPartner(models.Model):
             limit=1,
         )
         for p in self:
-            if p.ebh_kundengruppe in ("geschaeft", "igl") and not p.is_company:
-                p.is_company = True
             if p.ebh_kundengruppe == "igl" and eu:
                 p.property_account_position_id = eu
             elif p.property_account_position_id == eu and eu:

@@ -364,7 +364,7 @@ class SaleOrder(models.Model):
     def create(self, vals_list):
         orders = super().create([self._ebh_status_werte(dict(v)) for v in vals_list])
         orders.filtered("ebh_km")._ebh_km_speichern()
-        # Wer einen Auftrag hat, ist Kunde (Häkchen „Kunde“, Liste „Kunden“)
+        # Odoo-Rang „Kunde“ pflegen (für Odoos eigene Kundenlisten)
         neue_kunden = orders.partner_id.commercial_partner_id.filtered(
             lambda p: not p.customer_rank and p not in self.env.companies.partner_id
         )

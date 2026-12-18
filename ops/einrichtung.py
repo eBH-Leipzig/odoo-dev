@@ -471,6 +471,8 @@ def partner():
     angelegt = {}
     for d in daten:
         werte = {"name": d["name"], "is_company": True}
+        if "ebh_kontaktart" in env["res.partner"]._fields:
+            werte["ebh_kontaktart"] = "partner"
         for k in ("street", "zip", "city", "phone", "email", "ref", "comment", "ebh_abrechnung"):
             if k in d and k in env["res.partner"]._fields:
                 werte[k] = d[k]
@@ -481,7 +483,7 @@ def partner():
         p = env["res.partner"].search([("name", "=", d["name"]), ("parent_id", "=", False)], limit=1)
         if p:
             # Vorhandenes nicht überschreiben, nur fehlende Angaben ergänzen
-            p.write({k: v for k, v in werte.items() if k == "category_id" or not p[k]})
+            p.write({k: v for k, v in werte.items() if k in ("category_id", "ebh_kontaktart") or not p[k]})
         else:
             p = env["res.partner"].create(werte)
             melde(f"Partner {d['name']} angelegt")

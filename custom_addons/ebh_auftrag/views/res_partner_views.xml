@@ -6,7 +6,7 @@
         <field name="inherit_id" ref="base.view_partner_form" />
         <field name="arch" type="xml">
             <xpath expr="//page[@name='sales_purchases']" position="before">
-                <page string="Abrechnung" name="ebh_abrechnung" invisible="not is_company">
+                <page string="Abrechnung" name="ebh_abrechnung" invisible="ebh_kontaktart != 'partner'">
                     <group>
                         <field name="ebh_rechnung_an_id" />
                         <field

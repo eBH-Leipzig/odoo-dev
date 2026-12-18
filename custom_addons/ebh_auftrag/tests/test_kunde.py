@@ -8,28 +8,28 @@ from odoo.tools.safe_eval import safe_eval
 
 @tagged("post_install", "-at_install")
 class TestKunde(TransactionCase):
-    def test_kunde_und_lieferant(self):
-        """Happy Path: als Kunde angelegt, später auch Lieferant → beide Listen."""
-        kunde = (
+    def test_kontaktart_und_listen(self):
+        """Happy Path: Kontaktart bestimmt Liste; Vorgabe ist Kunde."""
+        kunde = self.env["res.partner"].create({"name": "Test Kunde Art"})
+        self.assertEqual(kunde.ebh_kontaktart, "kunde")
+        partner = (
             self.env["res.partner"]
-            .with_context(default_customer_rank=1)
-            .create({"name": "Test Kunde Rolle"})
+            .with_context(default_ebh_kontaktart="partner")
+            .create({"name": "Test Hersteller Art"})
         )
-        self.assertTrue(kunde.ebh_ist_kunde)
-        self.assertFalse(kunde.ebh_ist_lieferant)
-        kunde.ebh_ist_lieferant = True
-        self.assertEqual(kunde.supplier_rank, 1)
-        lieferanten = self.env.ref("ebh_auftrag.ebh_lieferanten_action")
-        kunden = self.env.ref("ebh_auftrag.ebh_kunden_action")
-        self.assertIn(
-            kunde, self.env["res.partner"].search(safe_eval(lieferanten.domain))
+        sonst = self.env["res.partner"].create(
+            {"name": "Test Fensterputzer", "ebh_kontaktart": "sonstige"}
         )
-        self.assertIn(kunde, self.env["res.partner"].search(safe_eval(kunden.domain)))
-        self.assertIn(
-            kunde, self.env["res.partner"].search([("ebh_ist_lieferant", "=", True)])
-        )
-        kunde.ebh_ist_kunde = False
-        self.assertEqual(kunde.customer_rank, 0)
+        for xmlid, drin, nicht in (
+            ("ebh_auftrag.ebh_kunden_action", kunde, partner),
+            ("ebh_auftrag.ebh_lieferanten_action", partner, sonst),
+            ("ebh_auftrag.ebh_sonstige_action", sonst, kunde),
+        ):
+            gefunden = self.env["res.partner"].search(
+                safe_eval(self.env.ref(xmlid).domain)
+            )
+            self.assertIn(drin, gefunden)
+            self.assertNotIn(nicht, gefunden)
 
     def test_werbung_mit_protokoll_und_sperre(self):
         p = self.env["res.partner"].create({"name": "Test Werbung"})
@@ -59,18 +59,16 @@ class TestKunde(TransactionCase):
             p.ebh_werbung_erlaubt("fax")
 
     def test_kundengruppe_igl(self):
-        """Edge Case: innergemeinschaftlich → Firma + EU-Steuerposition."""
+        """Edge Case: innergemeinschaftlich → EU-Steuerposition, zurück → weg."""
         eu = self.env["account.fiscal.position"].create(
             {"name": "Test EU igL", "vat_required": True}
         )
         p = self.env["res.partner"].create(
             {"name": "Test Firma AT", "ebh_kundengruppe": "igl"}
         )
-        self.assertTrue(p.is_company)
         self.assertEqual(p.property_account_position_id.vat_required, True)
         p.ebh_kundengruppe = "geschaeft"
         self.assertNotEqual(p.property_account_position_id, eu)
-        self.assertTrue(p.is_company)
 
     def test_mobil_fuer_sms(self):
         p = self.env["res.partner"].create(
@@ -78,7 +76,7 @@ class TestKunde(TransactionCase):
         )
         self.assertEqual(p._phone_get_number_fields()[0], "ebh_mobil")
         auftrag = self.env["sale.order"].create({"partner_id": p.id})
-        self.assertTrue(p.ebh_ist_kunde, "mit Auftrag ist man Kunde")
+        self.assertTrue(p.customer_rank, "mit Auftrag zählt Odoo ihn als Kunden")
         self.assertEqual(
             self.env["ebh.fertig.melden"].ebh_standard_kanal(auftrag), "sms"
         )
