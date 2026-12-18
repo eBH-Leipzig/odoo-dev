@@ -86,6 +86,11 @@ Quellen: Cycly (Werkstatt, Auftrag, Kalender, Reparatur-Annahme), Zeitmechanik (
      organisiert die EK-Optimierung.
    - Vorher klären: welche Großhändler in Cycly per Veloconnect angebunden sind
      (Zugangsdaten trägt Wolfgang selbst ein).
+10. **Garantieteile und Altteil-Rücksendung** (Wolfgang 18.12.2026): Lieferanten schicken
+   bei Garantiefällen oft Teile ohne Bestellung, die defekten müssen zurück – wird in der
+   Werkstatt oft vergessen. Idee: ClaudIA wertet Mails aus (was kam, zu welchem Fall),
+   legt ggf. eine Bestellung an, beobachtet den Werkstattauftrag und erzeugt automatisch
+   eine Rücksende-Anforderung an die Werkstatt (Altteil zurück an Lieferant).
 9. **Rad-Durchlauf und Außenlager:** Ein Rad einmal komplett durchspielen –
    Bestellung beim Lieferanten (ohne Veloconnect), Wareneingang mit Rahmennummer,
    Außenlager/Umlagerung, Aufbau als interner Auftrag (Karl), Verkauf, Rad-Akte.
