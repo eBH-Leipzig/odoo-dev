@@ -13,6 +13,19 @@ class ProductCategory(models.Model):
         "automatisch eine Rad-Akte beim Kunden an.",
     )
 
+    ebh_neue_artikel = fields.Boolean(
+        string="Ablage für neue Artikel",
+        help="Hier landen Artikel, die schnell angelegt werden (z. B. über "
+        "Veloconnect): Bezeichnung und Preise ungeprüft, oft nur für einen Auftrag. "
+        "Soll ein Artikel ins Sortiment, bekommt er eine echte Kategorie.",
+    )
+    ebh_in_suche_ausblenden = fields.Boolean(
+        string="In der Artikelauswahl ausblenden",
+        help="Artikel dieser Kategorie (und Unterkategorien) erscheinen nicht in "
+        "den Auswahllisten von Auftrag, Bestellung usw. Im Katalog bleiben sie "
+        "auffindbar (Filter nach Kategorie).",
+    )
+
     def ebh_ist_fahrrad(self):
         """True, wenn diese Kategorie oder eine Oberkategorie markiert ist."""
         self.ensure_one()

@@ -3,7 +3,7 @@
 {
     "name": "eBH Veloconnect",
     "summary": "Artikel per Veloconnect vom Großhändler holen (Auftrag und Bestellung)",
-    "version": "20.0.1.3.0",
+    "version": "20.0.1.4.0",
     "category": "Purchase",
     "author": "eBike-Haus.de GmbH",
     "website": "https://ebike-haus.de",

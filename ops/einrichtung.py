@@ -371,6 +371,18 @@ def nachbestellen():
     for kat in env["product.category"].search([("parent_id", "=", False)]):
         if route not in kat.route_ids:
             kat.route_ids = [Command.link(route.id)]
+    # Ablage für schnell angelegte Artikel (Veloconnect): ungeprüft, in der
+    # Artikelauswahl ausgeblendet; ins Sortiment kommen sie von Hand (Wolfgang 19.12.)
+    if "ebh_neue_artikel" in env["product.category"]._fields:
+        ablage = env["product.category"].search([("ebh_neue_artikel", "=", True)], limit=1)
+        if not ablage:
+            ablage = env["product.category"].search(
+                [("name", "=", "Neue Artikel"), ("parent_id", "=", False)], limit=1
+            ) or env["product.category"].create({"name": "Neue Artikel"})
+            melde("Kategorie „Neue Artikel“ angelegt")
+        ablage.write({"ebh_neue_artikel": True, "ebh_in_suche_ausblenden": True})
+        if route not in ablage.route_ids:
+            ablage.route_ids = [Command.link(route.id)]
     if "group_rfq" in env["res.partner"]._fields:
         env["res.partner"].with_context(active_test=False).search([("group_rfq", "!=", "all")]).write(
             {"group_rfq": "all"}

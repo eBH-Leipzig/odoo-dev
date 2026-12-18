@@ -29,13 +29,10 @@
                         <field name="menge_lieferbar" />
                         <field name="lieferdatum" invisible="not lieferdatum" />
                         <field name="vorhanden_id" invisible="not vorhanden_id" />
-                        <field
-                            name="kategorie_id"
-                            invisible="vorhanden_id"
-                            required="geholt and not vorhanden_id"
-                            options="{'no_create': True}"
-                            placeholder="neuer Artikel – Kategorie wählen"
-                        />
+                        <div colspan="2" class="text-muted" invisible="vorhanden_id">
+                            Neu – kommt in „Neue Artikel“ (ungeprüft, in der
+                            Artikelauswahl ausgeblendet).
+                        </div>
                     </group>
                 </group>
                 <div invisible="not treffer_ids">

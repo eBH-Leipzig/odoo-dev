@@ -4,6 +4,7 @@ from datetime import timedelta
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+from odoo.fields import Domain
 
 
 class ProductProduct(models.Model):
@@ -19,6 +20,26 @@ class ProductProduct(models.Model):
         default=1,
         help="So viele Räder dieser Variante sollen da sein (Grundsortiment).",
     )
+
+    @api.model
+    def _ebh_ohne_versteckte(self, domain):
+        """Auswahllisten ohne Artikel aus ausgeblendeten Kategorien."""
+        if self.env.context.get("ebh_alle_artikel"):
+            return domain
+        Kategorie = self.env["product.category"]
+        versteckt = Kategorie.search([("ebh_in_suche_ausblenden", "=", True)])
+        if not versteckt:
+            return domain
+        versteckt = Kategorie.search([("id", "child_of", versteckt.ids)])
+        return Domain(domain or Domain.TRUE) & (
+            Domain("categ_id", "=", False) | Domain("categ_id", "not in", versteckt.ids)
+        )
+
+    @api.model
+    def name_search(self, name="", domain=None, operator="ilike", limit=100):
+        return super().name_search(
+            name, self._ebh_ohne_versteckte(domain), operator, limit
+        )
 
     def _ebh_billiger_bei(self, partner, preis, menge=1.0, waehrung=None):
         """Günstigerer Lieferant als `partner` zum Preis `preis`? → Text oder "".
@@ -55,6 +76,19 @@ class ProductProduct(models.Model):
                 preis=f"{bester[1]:.2f} {waehrung.symbol}".replace(".", ","),
             )
         return ""
+
+
+class ProductTemplate(models.Model):
+    _inherit = "product.template"
+
+    @api.model
+    def name_search(self, name="", domain=None, operator="ilike", limit=100):
+        return super().name_search(
+            name,
+            self.env["product.product"]._ebh_ohne_versteckte(domain),
+            operator,
+            limit,
+        )
 
 
 class ResPartner(models.Model):

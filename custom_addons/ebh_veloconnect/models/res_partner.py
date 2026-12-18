@@ -1,6 +1,6 @@
 # Copyright 2026 eBike-Haus.de GmbH
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
-from odoo import _, fields, models
+from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
 from .veloconnect import VeloconnectClient, VeloconnectFehler
@@ -100,13 +100,31 @@ class ResPartner(models.Model):
             )
         return produkt, info
 
+    @api.model
+    def _ebh_vc_ablage(self):
+        """Kategorie „Neue Artikel“ (wird in der Datenbank gepflegt, siehe
+        ops/einrichtung.py; fehlt sie, wird sie hier angelegt)."""
+        Kategorie = self.env["product.category"].sudo()
+        ablage = Kategorie.search([("ebh_neue_artikel", "=", True)], limit=1)
+        if not ablage:
+            route = self.env.ref("stock.route_warehouse0_mto", raise_if_not_found=False)
+            ablage = Kategorie.create(
+                {
+                    "name": "Neue Artikel",
+                    "ebh_neue_artikel": True,
+                    "ebh_in_suche_ausblenden": True,
+                    "route_ids": [(4, route.id)] if route and route.active else [],
+                }
+            )
+        return ablage
+
     def ebh_vc_artikel_anlegen(self, nummer, daten=None, kategorie_id=False):
         """Artikel aus Veloconnect anlegen oder vorhandenen finden (product.product).
 
         Vorhanden = gleiche Lieferanten-Artikelnummer bei diesem Lieferanten oder
-        gleiche EAN. EK am Lieferanten wird aktualisiert. Neue Artikel brauchen
-        eine Kategorie (daran hängen Nachbestellen und Fahrrad-Nummern); ohne
-        Angabe „Zubehör“.
+        gleiche EAN. EK am Lieferanten wird aktualisiert. Neue Artikel landen in
+        der Ablage für neue Artikel (Bezeichnung/Preise ungeprüft, in der
+        Artikelauswahl ausgeblendet); ins Sortiment kommen sie von Hand.
         """
         self.ensure_one()
         lieferant = self.commercial_partner_id
@@ -128,12 +146,7 @@ class ResPartner(models.Model):
                 )
             return produkt
         kategorie = self.env["product.category"].browse(kategorie_id).exists()
-        if not kategorie:
-            kategorie = self.env["product.category"].search(
-                [("name", "=", "Zubehör"), ("parent_id", "=", False)], limit=1
-            )
-        if not kategorie:
-            raise UserError(_("Bitte eine Kategorie für den neuen Artikel wählen."))
+        kategorie = kategorie or self._ebh_vc_ablage()
         return self.env["product.product"].create(
             {
                 "name": daten["bezeichnung"],
