@@ -1,0 +1,128 @@
+# Copyright 2026 eBike-Haus.de GmbH
+# License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+from odoo.exceptions import UserError, ValidationError
+from odoo.tests import tagged
+from odoo.tests.common import TransactionCase
+from odoo.tools.safe_eval import safe_eval
+
+
+@tagged("post_install", "-at_install")
+class TestRaederBestand(TransactionCase):
+    """Räder im Lager: EBH-Nr. beim Eingang, Rahmennummer beim Aufbau."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.nummernkreis = cls.env["ir.sequence"].search(
+            [("code", "=", "ebh.fahrrad")], limit=1
+        ) or cls.env["ir.sequence"].create(
+            {"name": "Fahrradnummer", "code": "ebh.fahrrad", "prefix": "EBH-"}
+        )
+        cls.kunde = cls.env["res.partner"].create({"name": "Test Kunde Bestand"})
+        cls.kat_rad = cls.env["product.category"].create(
+            {"name": "Test Räder Bestand", "ebh_fahrrad": True}
+        )
+        cls.kat_unter = cls.env["product.category"].create(
+            {"name": "Test Trekking", "parent_id": cls.kat_rad.id}
+        )
+        cls.modell_x = cls.env["product.product"].create(
+            {"name": "Test Modell X", "type": "consu", "categ_id": cls.kat_unter.id}
+        )
+        cls.warehouse = cls.env["stock.warehouse"].search(
+            [("company_id", "=", cls.env.company.id)], limit=1
+        )
+        cls.aussenlager = cls.env["stock.location"].create(
+            {"name": "Test Außenlager", "usage": "internal"}
+        )
+
+    def _rad_einlagern(self, name, ort=None, ref=False):
+        lot = self.env["stock.lot"].create(
+            {"name": name, "product_id": self.modell_x.id, "ref": ref}
+        )
+        self.env["stock.quant"]._update_available_quantity(
+            self.modell_x, ort or self.warehouse.lot_stock_id, 1, lot_id=lot
+        )
+        return lot
+
+    def _auftrag(self):
+        return self.env["sale.order"].create(
+            {
+                "partner_id": self.kunde.id,
+                "order_line": [
+                    (0, 0, {"product_id": self.modell_x.id, "product_uom_qty": 1})
+                ],
+            }
+        )
+
+    def test_fahrradkategorie_stellt_artikel_ein(self):
+        """Artikel in einer Fahrrad-(Unter)Kategorie: Bestand, Seriennr., EBH-."""
+        tmpl = self.modell_x.product_tmpl_id
+        self.assertTrue(tmpl.is_storable)
+        self.assertEqual(tmpl.tracking, "serial")
+        self.assertEqual(tmpl.lot_sequence_id, self.nummernkreis)
+        zubehoer = self.env["product.product"].create(
+            {"name": "Test Klingel", "type": "consu"}
+        )
+        self.assertNotEqual(zubehoer.tracking, "serial")
+        zubehoer.categ_id = self.kat_rad
+        self.assertEqual(zubehoer.tracking, "serial")
+
+    def test_angebot_ohne_nummer_aufbau_und_lieferung(self):
+        """Happy Path: Auftrag ohne Nummer, Aufbau wählt Rad, Lieferung nimmt es."""
+        lot_a = self._rad_einlagern("EBH-T001")
+        self._rad_einlagern("EBH-T002")
+        auftrag = self._auftrag()
+        zeile = auftrag.order_line
+        self.assertTrue(zeile.ebh_ist_fahrrad)
+        auftrag.action_confirm()  # geht ohne Nummer
+        # Aufbau: Rad wählen, Rahmennummer eintragen
+        zeile.ebh_lot_id = lot_a
+        zeile.ebh_rahmennummer = "WTU 4711 X"
+        self.assertEqual(lot_a.ref, "WTU 4711 X")
+        self.assertTrue(lot_a.ebh_aufgebaut)
+        picking = auftrag.picking_ids
+        picking.action_assign()
+        self.assertEqual(picking.move_line_ids.lot_id, lot_a)
+        picking.move_ids.picked = True
+        picking._action_done()
+        rad = self.env["ebh.fahrrad"].search([("lot_id", "=", lot_a.id)])
+        self.assertEqual(rad.partner_id, self.kunde)
+        self.assertEqual(rad.rahmennummer, "WTU 4711 X")
+        self.assertEqual(rad.ebh_nummer, "EBH-T001")
+        # Rahmennummer später korrigiert -> Rad-Akte zieht mit
+        lot_a.ebh_rahmennummer_setzen("WTU 4711 Y")
+        self.assertEqual(rad.rahmennummer, "WTU 4711 Y")
+
+    def test_rad_im_aussenlager_erst_umlagern(self):
+        lot = self._rad_einlagern("EBH-T003", ort=self.aussenlager)
+        auftrag = self._auftrag()
+        auftrag.order_line.ebh_lot_id = lot
+        auftrag.action_confirm()
+        with self.assertRaises(UserError):
+            auftrag.picking_ids.button_validate()
+
+    def test_rad_nur_einmal_und_menge_eins(self):
+        lot = self._rad_einlagern("EBH-T004")
+        erster = self._auftrag()
+        erster.order_line.ebh_lot_id = lot
+        zweiter = self._auftrag()
+        with self.assertRaises(ValidationError):
+            zweiter.order_line.ebh_lot_id = lot
+        with self.assertRaises(ValidationError):
+            erster.order_line.product_uom_qty = 2
+
+    def test_rahmennummer_doppelt_verboten(self):
+        self._rad_einlagern("EBH-T005", ref="WTU-555")
+        lot = self._rad_einlagern("EBH-T006")
+        with self.assertRaises(ValidationError):
+            lot.ebh_rahmennummer_setzen("wtu 555")
+
+    def test_bestandsliste(self):
+        aufgebaut = self._rad_einlagern("EBH-T007", ref="RN-7")
+        offen = self._rad_einlagern("EBH-T008")
+        action = self.env.ref("ebh_fahrrad.ebh_raeder_bestand_action")
+        lots = self.env["stock.lot"].search(safe_eval(action.domain))
+        self.assertIn(aufgebaut, lots)
+        self.assertIn(offen, lots)
+        self.assertFalse(offen.ebh_aufgebaut)
+        self.assertTrue(aufgebaut.ebh_aufgebaut)

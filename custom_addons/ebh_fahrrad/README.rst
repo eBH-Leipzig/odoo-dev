@@ -25,6 +25,23 @@ Voraussetzungen in der Datenbank:
   anlegen“ angehakt (gilt für alle Unterkategorien).
 * Rad-Artikel haben Seriennummern. Seriennummer = EBH-Nummer, die Rahmennummer
   kommt bei der Endmontage in das Feld „Interne Referenz“ der Seriennummer.
+  Artikel in einer Fahrrad-Kategorie werden automatisch auf Lagerbestand,
+  Seriennummer und Nummernkreis „Fahrradnummer“ (EBH-) gestellt.
+
+Räder im Lager (ab 20.0.1.4.0)
+==============================
+
+* **Wareneingang:** „Seriennummern generieren“ vergibt EBH-Nummern, die Nummer
+  kommt auf den Karton. Rahmennummer bleibt leer.
+* **Angebot/Auftrag:** nur das Modell, keine Nummer nötig.
+* **Aufbau:** Im Auftrag an der Rad-Position „Rad (EBH-Nr.)“ wählen (nur Räder
+  dieses Modells im Bestand) und die Rahmennummer eintragen. Die Lieferung nimmt
+  genau dieses Rad; steht es noch im Außenlager, kommt ein Hinweis.
+* **Fahrräder › Räder im Bestand:** EBH-Nr., Modell, Lager, Rahmennummer,
+  „Aufgebaut“ (= Rahmennummer eingetragen). Rahmennummer auch direkt in der
+  Liste nachtragen (z. B. Ausstellungsrad).
+* Rahmennummern sind eindeutig (Vergleich ohne Leer-/Trennzeichen). Eine
+  spätere Korrektur am Rad wird in die Rad-Akte übernommen.
 * Damit Marke/Modell übernommen werden, zeigt das Modell im Katalog auf den
   Verkaufsartikel. Sonst wird der Artikelname als Bezeichnung übernommen.
 

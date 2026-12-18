@@ -216,3 +216,13 @@ Entscheidung: [`adr/0004-werkstattplanung-nach-punkten.md`](adr/0004-werkstattpl
 | [MODUL] | `ebh_auftrag` 20.0.1.12.0 | Mails nach Wolfgangs Signatur: Logo + gelbe Linie, Gruß „Mit herzlichen Grüssen aus Leipzig“ + Name des Absenders, Firmenblock GF / Sitz & Amtsgericht HRB / Adresse / Telefon – Mail / Website, keine Bankverbindung, keine Odoo-Benutzersignatur; Fertig-Mail ohne eigenen Gruß |
 | [EINST] | DEV + Einrichtungs-Skript | Mail-Absender war kd@ebike-haus.de (Alias-Domain, gesetzt vom Install-Hook von ebh_mail) → Alias-Domain „ebike-haus.de“: Absender und Catchall = leipzig. DEV-Umleitung entfernt zusätzlich die Kundenadresse aus dem An-Feld (verschickt wurde schon vorher nur an leipzig@) |
 | [EINST] | DEV + Skript | Postausgang `from_filter` = leipzig@ebike-haus.de: alle Odoo-Mails gehen von leipzig@ (mit Namen des Absenders), nicht von jan@/sandra@ |
+
+## 18.12.2026 (Nacht) – Rad-Durchlauf, durch Claude
+
+Rad einmal durchgespielt (Bestellung bei Lemmo → Wareneingang Außenlager → Umfuhr → Montageauftrag → Verkauf → Rad-Akte). Entscheidung Wolfgang: EBH-Nummer beim Wareneingang (kommt auf den Karton), Rahmennummer erst beim Aufbau; Angebot/Auftrag ohne Nummer; an der Kasse über die EBH-Nummer finden (kein Scannen).
+
+| Art | Änderung | Details |
+|---|---|---|
+| [MODUL] | `ebh_fahrrad` 20.0.1.4.0 | Artikel in Fahrrad-Kategorien automatisch: Lagerbestand, Seriennummer, Nummernkreis EBH-. Auftragsposition: „Rad (EBH-Nr.)“ (nur Räder des Modells im Bestand) + Rahmennummer → Lieferung nimmt genau dieses Rad, Hinweis wenn es noch im Außenlager steht; ein Rad nur in einem offenen Auftrag, Menge 1. Menü „Fahrräder › Räder im Bestand“ (EBH-Nr., Modell, Lager, Rahmennummer, Aufgebaut; Rahmennummer direkt nachtragen). Rahmennummer eindeutig, Korrektur zieht in die Rad-Akte. 6 neue Tests |
+| [TEST] | DEV | P00001 (2 × TEST eBike bei Lemmo), AUS/IN/00001 (EBH-0001/0002), WH/INT/00001, Montageauftrag S00011, Verkauf S00012 mit Rad-Akte. Lieferant Lemmo mit EK 1.800 € am TEST-Rad |
+| [EINST] | DEV | Partner aus der Einrichtung als Firma markiert (das Skript macht das schon) |

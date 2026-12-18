@@ -4,3 +4,6 @@ from . import fahrrad
 from . import product_category
 from . import res_partner
 from . import stock_picking
+from . import product_template
+from . import stock_lot
+from . import sale_order_line
