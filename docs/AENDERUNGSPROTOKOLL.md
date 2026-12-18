@@ -231,5 +231,6 @@ Rad einmal durchgespielt (Bestellung bei Lemmo → Wareneingang Außenlager → 
 | [MODUL] | `ebh_base` 20.0.1.1.0 | eBike-Haus-Farben: Kopfleiste und Hauptknöpfe Graphit (#2b2f33), gelbe Linie unter der Kopfleiste (#f2b705), Links/aktive Elemente dunkles Gelb (#a37800) |
 | [EINST] | DEV + Skript `app_reihenfolge()` | Apps sortiert: Kontakte, Verkauf, Werkstatt, Fahrräder, Einkauf, Lager, Kassensystem, Rechnungsstellung, dann Dialog, To-do, Kalender, Projekt, Mitarbeiter, Abwesenheiten, Dashboards, Link-Tracker |
 | [MODUL] | `ebh_fahrrad` 20.0.1.8.0 | Kunde (Kontakte und Dialog „Erstellen und bearbeiten“): Reiter „Fahrräder“ – Räder direkt beim Anlegen pflegen. Auftrag: Kunde nicht mehr per Schnellanlegen (Name tippen → Kontakt), nur noch über „Erstellen und bearbeiten“. 1 neuer Test |
+| [EINST] | DEV + Skript `einstellungen()` | Vorgabe-Sprache neuer Kontakte Deutsch statt English (US) |
 | [TEST] | DEV | P00001 (2 × TEST eBike bei Lemmo), AUS/IN/00001 (EBH-0001/0002), WH/INT/00001, Montageauftrag S00011, Verkauf S00012 mit Rad-Akte. Lieferant Lemmo mit EK 1.800 € am TEST-Rad |
 | [EINST] | DEV | Partner aus der Einrichtung als Firma markiert (das Skript macht das schon) |

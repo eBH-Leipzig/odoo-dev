@@ -201,6 +201,8 @@ def finanzen():
 
 def einstellungen():
     print("== Einstellungen")
+    # Neue Kontakte auf Deutsch (Odoo setzt sonst en_US als Vorgabe)
+    env["ir.default"].set("res.partner", "lang", "de_DE")
     s = env["res.config.settings"].create({})
     werte = {
         "group_product_variant": True,
