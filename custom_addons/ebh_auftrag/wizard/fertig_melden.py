@@ -21,13 +21,20 @@ def ist_handy(nummer):
     return bool(re.match(r"^01[567]\d{7,}$", ziffern))
 
 
+def handy_von(partner):
+    """Mobilnummer des Kunden: Feld „Mobil“, sonst eine Handynummer im Telefonfeld."""
+    if partner.ebh_mobil:
+        return partner.ebh_mobil
+    return partner.phone if ist_handy(partner.phone) else False
+
+
 class EbhFertigMelden(models.TransientModel):
     _name = "ebh.fertig.melden"
     _description = "Kunde informieren: Fahrrad abholbereit"
 
     auftrag_id = fields.Many2one("sale.order", required=True, ondelete="cascade")
     partner_id = fields.Many2one(related="auftrag_id.partner_id")
-    telefon = fields.Char(related="auftrag_id.partner_id.phone", readonly=True)
+    telefon = fields.Char(compute="_compute_telefon")
     email = fields.Char(related="auftrag_id.partner_id.email", readonly=True)
     kanal = fields.Selection(KANAELE, required=True, default="sms")
     text = fields.Text(string="Nachricht")
@@ -38,14 +45,21 @@ class EbhFertigMelden(models.TransientModel):
         for rec in self:
             rec.testmodus = not live
 
+    @api.depends("auftrag_id.partner_id.ebh_mobil", "auftrag_id.partner_id.phone")
+    def _compute_telefon(self):
+        for rec in self:
+            rec.telefon = (
+                handy_von(rec.auftrag_id.partner_id) or rec.auftrag_id.partner_id.phone
+            )
+
     @api.model
     def ebh_standard_kanal(self, auftrag):
         partner = auftrag.partner_id
-        if ist_handy(partner.phone):
+        if handy_von(partner):
             return "sms"
         if partner.email:
             return "mail"
-        return "whatsapp" if partner.phone else "keine"
+        return "whatsapp" if handy_von(partner) or partner.phone else "keine"
 
     @api.onchange("kanal")
     def _onchange_kanal(self):
@@ -121,14 +135,14 @@ class SaleOrder(models.Model):
         partner = self.partner_id
         komm = self.env["ebh.kommunikation"]
         if kanal == "sms":
-            if not partner.phone:
-                raise UserError("Der Kunde hat keine Telefonnummer.")
+            if not handy_von(partner):
+                raise UserError("Der Kunde hat keine Mobilnummer.")
             if komm.ebh_ist_live():
                 self._message_sms(text, partner_ids=partner.ids)
             else:
                 self.message_post(
                     body="SMS (DEV-Test, nicht verschickt) an %s: %s"
-                    % (partner.phone, text),
+                    % (handy_von(partner), text),
                     subtype_xmlid="mail.mt_note",
                 )
         elif kanal == "mail":
@@ -153,7 +167,11 @@ class SaleOrder(models.Model):
                 summary="WhatsApp: Fahrrad abholbereit",
                 note=self._ebh_text_als_html(
                     "An: %s (%s)\n\n%s"
-                    % (partner.name, partner.phone or "keine Nummer", text)
+                    % (
+                        partner.name,
+                        handy_von(partner) or partner.phone or "keine Nummer",
+                        text,
+                    )
                 ),
                 user_id=(ki or self.env.user).id,
             )

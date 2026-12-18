@@ -187,3 +187,23 @@ class TestRaederBestand(TransactionCase):
         self.assertIn("no_quick_create", feld.get("options", ""))
         partner_arch = self.env["res.partner"].get_view(view_type="form")["arch"]
         self.assertIn("ebh_fahrrad_ids", partner_arch)
+
+    def test_neues_rad_auf_der_kundenseite(self):
+        marke = self.env["ebh.fahrrad.marke"].create({"name": "Test Marke Neu"})
+        kunde = self.env["res.partner"].create(
+            {
+                "name": "Test Kunde Neues Rad",
+                "ebh_neu_marke_id": marke.id,
+                "ebh_neu_rahmennummer": "RN-NEU-1",
+                "ebh_neu_farbe": "blau",
+            }
+        )
+        self.assertEqual(len(kunde.ebh_fahrrad_ids), 1)
+        self.assertEqual(kunde.ebh_fahrrad_ids.marke_id, marke)
+        self.assertEqual(kunde.ebh_fahrrad_ids.rahmennummer, "RN-NEU-1")
+        kunde.invalidate_recordset()
+        self.assertFalse(kunde.ebh_neu_rahmennummer, "Formular ist danach wieder leer")
+        kunde.write({"ebh_neu_bezeichnung": "Zweitrad"})
+        self.assertEqual(len(kunde.ebh_fahrrad_ids), 2)
+        kunde.write({"name": "Test Kunde Neues Rad 2"})
+        self.assertEqual(len(kunde.ebh_fahrrad_ids), 2, "ohne Eingabe kein Rad")

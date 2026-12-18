@@ -1,0 +1,10 @@
+// Kundenformular: Knöpfe, die im Laden niemand braucht
+.o_form_view .oe_button_box {
+    button[name="action_schedule_meeting"],
+    button[name="action_view_tasks"],
+    button[name="action_view_stock_serial"],
+    button[name="action_open_employees"],
+    button:has(.o_field_widget[name="payment_token_count"]) {
+        display: none !important;
+    }
+}

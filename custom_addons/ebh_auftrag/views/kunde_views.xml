@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- Kunden- und Lieferantenformular: schlank für Kunden, Einkauf nur bei Lieferanten -->
+    <record id="ebh_partner_form_kunde" model="ir.ui.view">
+        <field name="name">res.partner.form.ebh.kunde</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form" />
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <!-- Kunde / Lieferant und Kundengruppe gleich unter dem Namen -->
+            <xpath expr="//field[@name='category_id']" position="before">
+                <label for="ebh_ist_kunde" string="Ist" />
+                <div class="d-flex gap-4">
+                    <span class="d-flex gap-1">
+                        <field name="ebh_ist_kunde" nolabel="1" />
+                        <span>Kunde</span>
+                    </span>
+                    <span class="d-flex gap-1">
+                        <field name="ebh_ist_lieferant" nolabel="1" />
+                        <span>Lieferant</span>
+                    </span>
+                </div>
+                <field name="ebh_kundengruppe" invisible="not ebh_ist_kunde" />
+            </xpath>
+            <xpath expr="//field[@name='category_id']" position="attributes">
+                <attribute name="string">Schlagwörter</attribute>
+            </xpath>
+            <!-- Mobil neben Telefon -->
+            <xpath expr="(//sheet//field[@name='phone'])[1]" position="attributes">
+                <attribute name="placeholder">Festnetz</attribute>
+            </xpath>
+            <xpath expr="(//sheet//field[@name='phone'])[1]/.." position="before">
+                <div class="d-flex align-items-baseline w-md-50 gap-2">
+                    <i
+                        class="oi oi-filled d-none d-md-inline-flex"
+                        data-icon="smartphone"
+                        title="Mobil"
+                    />
+                    <field
+                        name="ebh_mobil"
+                        widget="phone"
+                        placeholder="Mobil"
+                        class="w-100"
+                    />
+                </div>
+            </xpath>
+
+            <!-- Werbung mit Sperre und Protokoll -->
+            <xpath expr="//notebook" position="before">
+                <div
+                    class="o_ebh_werbung mt-2 mb-3"
+                    name="ebh_werbung"
+                    invisible="not ebh_ist_kunde"
+                >
+                    <h5 class="mb-2">Werbung</h5>
+                    <div
+                        class="alert alert-danger py-1 px-2 mb-2"
+                        role="status"
+                        invisible="not ebh_keine_werbung"
+                    >
+                        Keine Werbung – gilt für alle Kanäle.
+                    </div>
+                    <group>
+                        <group>
+                            <field name="ebh_keine_werbung" widget="boolean_toggle" />
+                            <field
+                                name="ebh_keine_werbung_grund"
+                                invisible="not ebh_keine_werbung"
+                                required="ebh_keine_werbung"
+                            />
+                            <field name="ebh_werbung_quelle" invisible="ebh_keine_werbung" />
+                        </group>
+                        <group invisible="ebh_keine_werbung">
+                            <label for="ebh_werbung_mail" string="Mail" />
+                            <div class="d-flex gap-2 align-items-center">
+                                <field name="ebh_werbung_mail" widget="boolean_toggle" nolabel="1" />
+                                <field
+                                    name="ebh_werbung_mail_am"
+                                    invisible="not ebh_werbung_mail"
+                                    readonly="1"
+                                    nolabel="1"
+                                    class="text-muted"
+                                />
+                            </div>
+                            <label for="ebh_werbung_whatsapp" string="WhatsApp" />
+                            <div class="d-flex gap-2 align-items-center">
+                                <field
+                                    name="ebh_werbung_whatsapp"
+                                    widget="boolean_toggle"
+                                    nolabel="1"
+                                />
+                                <field
+                                    name="ebh_werbung_whatsapp_am"
+                                    invisible="not ebh_werbung_whatsapp"
+                                    readonly="1"
+                                    nolabel="1"
+                                    class="text-muted"
+                                />
+                            </div>
+                            <label for="ebh_werbung_brief" string="Brief" />
+                            <div class="d-flex gap-2 align-items-center">
+                                <field name="ebh_werbung_brief" widget="boolean_toggle" nolabel="1" />
+                                <field
+                                    name="ebh_werbung_brief_am"
+                                    invisible="not ebh_werbung_brief"
+                                    readonly="1"
+                                    nolabel="1"
+                                    class="text-muted"
+                                />
+                            </div>
+                        </group>
+                    </group>
+                </div>
+            </xpath>
+
+            <!-- Reiter „Aufträge“ vorne -->
+            <xpath expr="//notebook/page[1]" position="before">
+                <page
+                    string="Aufträge"
+                    name="ebh_auftraege"
+                    invisible="not ebh_ist_kunde"
+                    autofocus="autofocus"
+                >
+                    <field name="sale_order_ids" readonly="1">
+                        <list
+                            create="0"
+                            decoration-muted="state == 'cancel'"
+                            decoration-info="state in ('draft', 'sent')"
+                        >
+                            <field name="name" string="Auftrag" />
+                            <field name="date_order" string="Datum" widget="date" />
+                            <field name="ebh_ist_werkstatt" string="Werkstatt" widget="boolean" />
+                            <field name="ebh_werkstatt_status" string="Werkstatt-Status" />
+                            <field name="ebh_was_steht_an" string="Was steht an" optional="show" />
+                            <field name="state" string="Status" widget="badge" />
+                            <field name="amount_total" string="Betrag" sum="Summe" />
+                            <field name="currency_id" column_invisible="1" />
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+
+            <!-- Nur für Lieferanten bzw. nicht für Kunden -->
+            <xpath expr="//page[@name='sales_purchases']//group[@name='purchase']" position="attributes">
+                <attribute name="invisible">not ebh_ist_lieferant</attribute>
+            </xpath>
+            <xpath expr="//page[@name='sales_purchases']//group[@name='inventory']" position="attributes">
+                <attribute name="invisible">not ebh_ist_lieferant</attribute>
+            </xpath>
+            <xpath expr="//page[@name='sales_purchases']//field[@name='user_id']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//page[@name='sales_purchases']//field[@name='incoterm_id']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//page[@name='sales_purchases']//field[@name='incoterm_location']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//page[@name='sales_purchases']//field[@name='purchase_incoterm_id']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//page[@name='sales_purchases']//field[@name='purchase_incoterm_location']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//page[@name='accounting']//field[@name='ignore_abnormal_invoice_amount']" position="attributes">
+                <attribute name="invisible">not ebh_ist_lieferant</attribute>
+            </xpath>
+            <xpath expr="//page[@name='accounting']//field[@name='ignore_abnormal_invoice_date']" position="attributes">
+                <attribute name="invisible">not ebh_ist_lieferant</attribute>
+            </xpath>
+            <xpath expr="//div[@name='button_box']/button[.//field[@name='purchase_order_count']]" position="attributes">
+                <attribute name="invisible">not ebh_ist_lieferant</attribute>
+            </xpath>
+            <xpath expr="//div[@name='button_box']/button[.//field[@name='supplier_invoice_count']]" position="attributes">
+                <attribute name="invisible">not ebh_ist_lieferant</attribute>
+            </xpath>
+            <xpath expr="//div[@name='button_box']/button[.//field[@name='on_time_rate']]" position="attributes">
+                <attribute name="invisible">not ebh_ist_lieferant</attribute>
+            </xpath>
+            <!-- Verknüpfte Kontakte: bei Privatkunden nach hinten -->
+            <xpath expr="//page[@name='contact_addresses']" position="attributes">
+                <attribute name="string">Ansprechpartner</attribute>
+                <attribute name="autofocus" />
+            </xpath>
+            <!-- Privatkunden: keine Stelle, Website, USt-IdNr. -->
+            <xpath expr="//field[@name='function']" position="attributes">
+                <attribute name="invisible">ebh_ist_kunde and not is_company</attribute>
+            </xpath>
+            <xpath expr="//field[@name='website']" position="attributes">
+                <attribute name="invisible">ebh_ist_kunde and not is_company</attribute>
+            </xpath>
+            <xpath expr="//div[@name='identifiers']" position="attributes">
+                <attribute name="invisible">ebh_kundengruppe == 'privat' and not ebh_ist_lieferant</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Kunden und Lieferanten als eigene Listen -->
+    <record id="ebh_kunden_action" model="ir.actions.act_window">
+        <field name="name">Kunden</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">['|', ('customer_rank', '>', 0), ('supplier_rank', '=', 0)]</field>
+        <field
+            name="context"
+        >{'default_customer_rank': 1, 'default_is_company': False, 'res_partner_search_mode': 'customer'}</field>
+        <field name="search_view_id" ref="base.view_res_partner_filter" />
+    </record>
+
+    <record id="ebh_lieferanten_action" model="ir.actions.act_window">
+        <field name="name">Lieferanten</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="domain">[('supplier_rank', '>', 0)]</field>
+        <field
+            name="context"
+        >{'default_supplier_rank': 1, 'default_is_company': True, 'res_partner_search_mode': 'supplier'}</field>
+        <field name="search_view_id" ref="base.view_res_partner_filter" />
+    </record>
+
+    <menuitem
+        id="ebh_menu_kunden"
+        name="Kunden"
+        parent="contacts.menu_contacts"
+        action="ebh_kunden_action"
+        sequence="1"
+    />
+    <menuitem
+        id="ebh_menu_lieferanten"
+        name="Lieferanten"
+        parent="contacts.menu_contacts"
+        action="ebh_lieferanten_action"
+        sequence="2"
+    />
+</odoo>

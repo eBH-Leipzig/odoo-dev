@@ -15,31 +15,65 @@
                     <field name="ebh_fahrrad_count" widget="statinfo" string="Fahrräder" />
                 </button>
             </xpath>
-            <!-- Fahrräder direkt beim Kunden pflegen (auch im Dialog „Erstellen und bearbeiten“) -->
-            <xpath expr="//notebook/page[1]" position="before">
-                <page string="Fahrräder" name="ebh_fahrraeder">
-                    <field
-                        name="ebh_fahrrad_ids"
-                        context="{'default_partner_id': id}"
-                    >
-                        <list editable="bottom">
+            <!-- Fahrräder direkt im Hauptteil (kein Reiter): Liste + Formular „Neues Rad“ -->
+            <xpath expr="//notebook" position="before">
+                <div class="o_ebh_kunde_raeder mt-3 mb-3" name="ebh_fahrraeder" invisible="is_company and not ebh_fahrrad_ids">
+                    <h5 class="mb-2">Fahrräder</h5>
+                    <field name="ebh_fahrrad_ids" nolabel="1" invisible="not ebh_fahrrad_ids">
+                        <list editable="bottom" create="0">
                             <field name="marke_id" options="{'no_quick_create': True}" />
-                            <field
-                                name="modell_id"
-                                options="{'no_quick_create': True}"
-                                context="{'default_marke_id': marke_id}"
-                            />
+                            <field name="modell_id" options="{'no_quick_create': True}" />
                             <field name="bezeichnung" optional="show" />
                             <field name="farbe" optional="show" />
                             <field name="rahmengroesse" optional="hide" />
                             <field name="rahmennummer" />
                             <field name="zusatznummer" optional="hide" />
                             <field name="ebh_nummer" optional="show" readonly="1" />
+                            <field name="km_letzter" string="km" optional="show" readonly="1" />
                             <field name="leasing_partner_id" optional="show" />
                             <field name="versicherung_partner_id" optional="hide" />
                         </list>
                     </field>
-                </page>
+                    <div class="o_ebh_neues_rad border rounded p-2 mt-2 bg-light">
+                        <div class="fw-bold mb-1">Neues Rad</div>
+                        <group class="mb-0">
+                            <group>
+                                <field name="ebh_neu_marke_id" options="{'no_quick_create': True}" />
+                                <field
+                                    name="ebh_neu_modell_id"
+                                    options="{'no_quick_create': True}"
+                                    domain="[('marke_id', '=?', ebh_neu_marke_id)]"
+                                    context="{'default_marke_id': ebh_neu_marke_id}"
+                                />
+                                <field name="ebh_neu_bezeichnung" placeholder="z. B. wie der Kunde es nennt" />
+                                <field name="ebh_neu_farbe" />
+                                <field name="ebh_neu_rahmengroesse" />
+                                <field name="ebh_neu_kaufdatum" />
+                            </group>
+                            <group>
+                                <field name="ebh_neu_rahmennummer" placeholder="so, wie sie am Rahmen steht" />
+                                <field name="ebh_neu_zusatznummer" placeholder="BikeID, Seriennummer …" />
+                                <field name="ebh_neu_leasing_partner_id" options="{'no_create': True}" />
+                                <field
+                                    name="ebh_neu_leasing_vertrag"
+                                    invisible="not ebh_neu_leasing_partner_id"
+                                />
+                                <field name="ebh_neu_versicherung_partner_id" options="{'no_create': True}" />
+                                <field
+                                    name="ebh_neu_versicherung_nummer"
+                                    invisible="not ebh_neu_versicherung_partner_id"
+                                />
+                            </group>
+                        </group>
+                        <button
+                            name="ebh_neues_rad_speichern"
+                            type="object"
+                            string="Rad hinzufügen"
+                            class="btn-secondary btn-sm"
+                            icon="fa-plus"
+                        />
+                    </div>
+                </div>
             </xpath>
         </field>
     </record>

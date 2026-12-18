@@ -345,12 +345,6 @@ def artikel():
         pos_ersatz.product_tmpl_id.name = "Freie Zeile (aus Auftrag)"
 
 
-WERBESPERRE_ARCH = """<xpath expr="//field[@name='category_id']" position="after">
-    <field name="x_keine_werbung"/>
-    <field name="x_keine_werbung_grund" invisible="not x_keine_werbung"/>
-</xpath>"""
-
-
 def nachbestellen():
     """Nachbestellen bei Auftrag: aus dem Lager nehmen, sonst Anfrage beim Lieferanten.
 
@@ -411,23 +405,34 @@ def app_reihenfolge():
 
 
 def werbesperre():
-    print("== Werbesperre an Kontakten")
-    m = env["ir.model"]._get("res.partner")
-    F = env["ir.model.fields"]
-    if not F.search([("model", "=", "res.partner"), ("name", "=", "x_keine_werbung")]):
-        F.create({"model_id": m.id, "name": "x_keine_werbung", "field_description": "Keine Werbung",
-                  "ttype": "boolean", "tracking": 1})
-        melde("Feld x_keine_werbung angelegt")
-    if not F.search([("model", "=", "res.partner"), ("name", "=", "x_keine_werbung_grund")]):
-        F.create({"model_id": m.id, "name": "x_keine_werbung_grund", "field_description": "Grund (Werbesperre)",
-                  "ttype": "selection", "tracking": 1,
-                  "selection_ids": [Command.create({"value": "kunde", "name": "Widerspruch des Kunden", "sequence": 1}),
-                                    Command.create({"value": "intern", "name": "Interne Entscheidung", "sequence": 2})]})
-        melde("Feld x_keine_werbung_grund angelegt")
-    suche_oder_lege_an("ir.ui.view", [("name", "=", "res.partner.form.ebh.werbesperre")], {
-        "name": "res.partner.form.ebh.werbesperre", "model": "res.partner", "type": "form",
-        "inherit_id": env.ref("base.view_partner_form").id, "arch_db": WERBESPERRE_ARCH,
-    })
+    """Alte Werbesperre (Felder x_keine_werbung …) in die Modul-Felder übernehmen.
+
+    Seit ebh_auftrag 20.0.1.13.0 gibt es Werbung mit Einwilligung je Kanal und
+    Sperre im Modul. Auf einer neuen Datenbank gibt es die alten Felder nicht.
+    """
+    print("== Werbesperre (Übernahme alter Felder)")
+    P = env["res.partner"].with_context(active_test=False)
+    if "x_keine_werbung" in P._fields and "ebh_keine_werbung" in P._fields:
+        for p in P.search([("x_keine_werbung", "=", True)]):
+            p.write({"ebh_keine_werbung": True, "ebh_keine_werbung_grund": p.x_keine_werbung_grund or "intern"})
+            melde(f"Werbesperre übernommen: {p.display_name}")
+    alt = env["ir.ui.view"].search([("name", "=", "res.partner.form.ebh.werbesperre")])
+    if alt.active:
+        alt.active = False
+        melde("alte Ansicht Werbesperre ausgeschaltet")
+
+
+def rechnungsversand():
+    """Kunden: Rechnung per Mail mit ZUGFeRD (in Odoo kostenlos), SEPA-QR-Code."""
+    print("== Rechnungsversand")
+    D = env["ir.default"]
+    if "invoice_sending_method" in env["res.partner"]._fields:
+        D.set("res.partner", "invoice_sending_method", "email", company_id=firma.id)
+    if "invoice_edi_format_store" in env["res.partner"]._fields:
+        D.set("res.partner", "invoice_edi_format_store", "zugferd", company_id=firma.id)
+    if "qr_code" in firma._fields and not firma.qr_code:
+        firma.qr_code = True
+        melde("SEPA-QR-Code auf Rechnungen eingeschaltet")
 
 
 def kasse(kas, ec, standard):
@@ -695,6 +700,7 @@ def phase_nach():
     nachbestellen()
     app_reihenfolge()
     werbesperre()
+    rechnungsversand()
     kasse(kas, ec, standard)
     partner()
     benutzer = benutzer_anlegen()
