@@ -142,6 +142,9 @@ Quellen: Cycly (Werkstatt, Auftrag, Kalender, Reparatur-Annahme), Zeitmechanik (
    Fragmente aus allem (Name, Teile von Nummern, Rahmennummer, Telefon, Mail …) und sie
    findet es. Ziel: eine ähnliche „eine Suche für alles“ in Odoo (Kunden, Aufträge,
    Räder, Artikel). Später gemeinsam anschauen.
+   Wichtig: mehrere Bruchstücke in beliebiger Reihenfolge, z. B. 3 Buchstaben vom Vornamen
+   + 3 vom Nachnamen („mar sch“ findet „Markus Schöneberger“) – hilft bei ausländischen
+   Namen, die man am Telefon nur halb versteht.
 9. **Rad-Durchlauf und Außenlager:** Ein Rad einmal komplett durchspielen –
    Bestellung beim Lieferanten (ohne Veloconnect), Wareneingang mit Rahmennummer,
    Außenlager/Umlagerung, Aufbau als interner Auftrag (Karl), Verkauf, Rad-Akte.
