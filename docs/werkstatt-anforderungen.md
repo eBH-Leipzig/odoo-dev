@@ -156,6 +156,14 @@ Quellen: Cycly (Werkstatt, Auftrag, Kalender, Reparatur-Annahme), Zeitmechanik (
    man in Odoo auch darüber findet)? Odoo hat dafür schon die Lieferanten-Tabelle am
    Artikel (Lieferant, Artikelnummer, Bezeichnung, Preis, mehrere Lieferanten möglich);
    Veloconnect füllt sie heute mit Hartje-Nummer und EK.
+   **Abgleich mit den Lieferanten** (Wolfgang 18.12.2026): Bei der Übernahme aus Cycly
+   alle Artikel einmal durch die Veloconnect-Suche der Lieferanten laufen lassen →
+   EK, Lieferanten-Artikelnummer, EAN, Herstellernummer sauber am Artikel. Danach ein-
+   bis zweimal im Jahr wiederholen, damit die Daten sauber bleiben. Umsetzung: nachts,
+   gebremst (Lieferanten-Server nicht überlasten), mehrere Nummern je Anfrage
+   (GetItemDetailsList); Ergebnis als Liste „geändert / nicht gefunden / unklar
+   (mehrere Treffer)“, Unklares löst ClaudIA oder wir. Verkaufspreise werden dabei
+   nicht angefasst.
 9. **Rad-Durchlauf und Außenlager:** Ein Rad einmal komplett durchspielen –
    Bestellung beim Lieferanten (ohne Veloconnect), Wareneingang mit Rahmennummer,
    Außenlager/Umlagerung, Aufbau als interner Auftrag (Karl), Verkauf, Rad-Akte.
