@@ -337,6 +337,21 @@ class StockMove(models.Model):
         ergebnis = []
         for move, menge in zip(self, mengen):
             mtso = menge > 0 and move.rule_id.procure_method == "mts_else_mto"
+            if mtso and move.sale_line_id:
+                # Schon von Hand für diesen Auftrag bestellt (Bestellung mit
+                # „Für Auftrag“) → nicht noch einmal anfragen
+                schon = sum(
+                    self.env["purchase.order.line"]
+                    .search(
+                        [
+                            ("sale_line_id", "=", move.sale_line_id.id),
+                            ("state", "!=", "cancel"),
+                        ]
+                    )
+                    .mapped("product_qty")
+                )
+                menge = max(0, menge - schon)
+                mtso = menge > 0
             if mtso and not (
                 move.product_id.seller_ids or move.product_id._has_confirmed_purchase()
             ):
@@ -361,3 +376,94 @@ class StockMove(models.Model):
                 menge -= nehmen
             ergebnis.append(menge)
         return ergebnis
+
+
+class PurchaseOrderLine(models.Model):
+    """Bestellposition „Für Auftrag“: Teil für einen (Werkstatt-)Auftrag bestellen.
+
+    Steht der Artikel im Auftrag schon, wird die Position damit verknüpft;
+    sonst wird er im Auftrag nachgetragen. Beim Einbuchen wird er dann für
+    den Kunden reserviert.
+    """
+
+    _inherit = "purchase.order.line"
+
+    ebh_auftrag_id = fields.Many2one(
+        "sale.order",
+        string="Für Auftrag",
+        compute="_compute_ebh_auftrag_id",
+        store=True,
+        readonly=False,
+        index="btree_not_null",
+        domain="[('state', '!=', 'cancel')]",
+        help="Kundenauftrag, für den das Teil bestellt wird. Fehlt der Artikel "
+        "dort, trägt Odoo ihn nach.",
+    )
+    ebh_kunde_id = fields.Many2one(
+        related="ebh_auftrag_id.partner_id", string="Kunde", readonly=True
+    )
+
+    @api.depends("sale_line_id")
+    def _compute_ebh_auftrag_id(self):
+        for zeile in self:
+            if zeile.sale_line_id:
+                zeile.ebh_auftrag_id = zeile.sale_line_id.order_id
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        zeilen = super().create(vals_list)
+        zeilen._ebh_mit_auftrag_verbinden()
+        return zeilen
+
+    def write(self, vals):
+        res = super().write(vals)
+        if "ebh_auftrag_id" in vals or "product_id" in vals:
+            self._ebh_mit_auftrag_verbinden()
+        return res
+
+    def _ebh_mit_auftrag_verbinden(self):
+        for zeile in self:
+            auftrag = zeile.ebh_auftrag_id
+            if (
+                not auftrag
+                or not zeile.product_id
+                or zeile.display_type
+                or zeile.sale_line_id.order_id == auftrag
+            ):
+                continue
+            schon_verknuepft = self.search(
+                [("sale_line_id.order_id", "=", auftrag.id), ("id", "!=", zeile.id)]
+            ).sale_line_id
+            passend = auftrag.order_line.filtered(
+                lambda z, p=zeile.product_id: z.product_id == p and not z.display_type
+            )
+            kunden_zeile = (passend - schon_verknuepft)[:1] or passend[:1]
+            neu = not kunden_zeile
+            if neu:
+                kunden_zeile = (
+                    self.env["sale.order.line"]
+                    .with_context(skip_procurement=True)
+                    .create(
+                        {
+                            "order_id": auftrag.id,
+                            "product_id": zeile.product_id.id,
+                            "product_uom_qty": zeile.product_qty,
+                        }
+                    )
+                    .with_context(skip_procurement=False)
+                )
+            zeile.sale_line_id = kunden_zeile
+            if neu and auftrag.state == "sale":
+                # Lieferung für den Kunden anlegen; nachbestellt wird nichts,
+                # weil diese Position schon bestellt ist (siehe StockMove)
+                kunden_zeile._action_launch_stock_rule()
+            auftrag.message_post(
+                body=_(
+                    "%(artikel)s wird bestellt mit %(bestellung)s%(neu)s.",
+                    artikel=zeile.product_id.display_name,
+                    bestellung=zeile.order_id.name,
+                    neu=_(" (im Auftrag nachgetragen)") if neu else "",
+                ),
+                message_type="comment",
+                subtype_xmlid="mail.mt_note",
+            )

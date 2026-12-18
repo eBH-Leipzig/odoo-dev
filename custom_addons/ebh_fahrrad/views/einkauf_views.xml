@@ -118,6 +118,27 @@
         sequence="30"
     />
 
+    <!-- Bestellung: je Position „Für Auftrag“ (Teile für Werkstattaufträge) -->
+    <record id="ebh_purchase_order_form_auftrag" model="ir.ui.view">
+        <field name="name">purchase.order.form.ebh.auftrag</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form" />
+        <field name="arch" type="xml">
+            <xpath
+                expr="//field[@name='order_line']/list/column[@name='product_and_description']"
+                position="after"
+            >
+                <field
+                    name="ebh_auftrag_id"
+                    optional="show"
+                    options="{'no_create': True}"
+                    readonly="state in ('done', 'cancel')"
+                />
+                <field name="ebh_kunde_id" optional="show" />
+            </xpath>
+        </field>
+    </record>
+
     <!-- Lieferant: Schwelle und Hinweis im Reiter Verkauf & Einkauf -->
     <record id="ebh_partner_form_einkauf" model="ir.ui.view">
         <field name="name">res.partner.form.ebh.einkauf</field>

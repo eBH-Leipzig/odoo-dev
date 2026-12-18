@@ -253,3 +253,68 @@ class TestNachbestellenBeiAuftrag(TransactionCase):
         auftrag = self._verkaufen(rad)
         self.assertEqual(auftrag.state, "sale")
         self.assertFalse(self._anfrage())
+
+    def test_bestellung_fuer_auftrag(self):
+        """Teil von Hand für einen Werkstattauftrag bestellen."""
+        teil = self.env["product.product"].create(
+            {
+                "name": "Test Bremsbelag MTO",
+                "is_storable": True,
+                "seller_ids": [(0, 0, {"partner_id": self.vm.id, "price": 9})],
+            }
+        )
+        kabel = self.env["product.product"].create(
+            {
+                "name": "Test Schaltzug MTO",
+                "is_storable": True,
+                "seller_ids": [(0, 0, {"partner_id": self.vm.id, "price": 3})],
+            }
+        )
+        auftrag = self._verkaufen(kabel)  # Kabel steht schon im Auftrag
+        anfragen_vorher = self._anfrage()
+        bestellung = self.env["purchase.order"].create(
+            {
+                "partner_id": self.vm.id,
+                "order_line": [
+                    (
+                        0,
+                        0,
+                        {
+                            "product_id": teil.id,
+                            "product_qty": 2,
+                            "ebh_auftrag_id": auftrag.id,
+                        },
+                    ),
+                ],
+            }
+        )
+        neu = auftrag.order_line.filtered(lambda z: z.product_id == teil)
+        self.assertEqual(neu.product_uom_qty, 2, "im Auftrag nachgetragen")
+        self.assertEqual(bestellung.order_line.sale_line_id, neu)
+        self.assertEqual(bestellung.order_line.ebh_kunde_id, self.kunde)
+        self.assertEqual(
+            self._anfrage() - bestellung, anfragen_vorher, "keine doppelte Anfrage"
+        )
+        self.assertTrue(
+            auftrag.picking_ids.move_ids.filtered(lambda m: m.product_id == teil)
+        )
+        # Artikel steht schon im Auftrag → nur verknüpfen
+        bestellung.order_line = [
+            (
+                0,
+                0,
+                {
+                    "product_id": kabel.id,
+                    "product_qty": 1,
+                    "ebh_auftrag_id": auftrag.id,
+                },
+            )
+        ]
+        self.assertEqual(
+            len(auftrag.order_line.filtered(lambda z: z.product_id == kabel)), 1
+        )
+        # Einbuchen → für den Kunden reserviert
+        bestellung.button_confirm()
+        bestellung.picking_ids.button_validate()
+        zug = auftrag.picking_ids.move_ids.filtered(lambda m: m.product_id == teil)
+        self.assertEqual(zug.quantity, 2)
