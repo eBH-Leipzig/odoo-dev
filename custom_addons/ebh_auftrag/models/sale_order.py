@@ -364,6 +364,12 @@ class SaleOrder(models.Model):
     def create(self, vals_list):
         orders = super().create([self._ebh_status_werte(dict(v)) for v in vals_list])
         orders.filtered("ebh_km")._ebh_km_speichern()
+        # Wer einen Auftrag hat, ist Kunde (Häkchen „Kunde“, Liste „Kunden“)
+        neue_kunden = orders.partner_id.commercial_partner_id.filtered(
+            lambda p: not p.customer_rank
+        )
+        if neue_kunden:
+            neue_kunden.sudo().customer_rank = 1
         return orders
 
     def ebh_status_setzen(self, status, pausengrund_id=False):

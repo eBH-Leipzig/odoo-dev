@@ -1,5 +1,5 @@
 // Kundenformular: Knöpfe, die im Laden niemand braucht
-.o_form_view .oe_button_box {
+.o_form_view :is(.o-form-buttonbox, .oe_button_box) {
     button[name="action_schedule_meeting"],
     button[name="action_view_tasks"],
     button[name="action_view_stock_serial"],

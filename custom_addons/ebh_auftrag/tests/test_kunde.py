@@ -78,6 +78,7 @@ class TestKunde(TransactionCase):
         )
         self.assertEqual(p._phone_get_number_fields()[0], "ebh_mobil")
         auftrag = self.env["sale.order"].create({"partner_id": p.id})
+        self.assertTrue(p.ebh_ist_kunde, "mit Auftrag ist man Kunde")
         self.assertEqual(
             self.env["ebh.fertig.melden"].ebh_standard_kanal(auftrag), "sms"
         )
