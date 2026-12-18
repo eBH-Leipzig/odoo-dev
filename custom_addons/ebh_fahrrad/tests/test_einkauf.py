@@ -318,3 +318,26 @@ class TestNachbestellenBeiAuftrag(TransactionCase):
         bestellung.picking_ids.button_validate()
         zug = auftrag.picking_ids.move_ids.filtered(lambda m: m.product_id == teil)
         self.assertEqual(zug.quantity, 2)
+
+    def test_auftrag_ueber_kunden_finden(self):
+        kunde = self.env["res.partner"].create({"name": "Test Kunde Suche Zzyzx"})
+        teil = self.env["product.product"].create(
+            {"name": "Test Teil Suche", "is_storable": True}
+        )
+        auftrag = self.env["sale.order"].create(
+            {
+                "partner_id": kunde.id,
+                "order_line": [(0, 0, {"product_id": teil.id, "product_uom_qty": 1})],
+            }
+        )
+        # Suche nach dem Kundennamen findet den Auftrag
+        gefunden = (
+            self.env["sale.order"]
+            .with_context(sale_show_partner_name=True)
+            .name_search("Zzyzx")
+        )
+        self.assertIn(auftrag.id, [g[0] for g in gefunden])
+        # Kunde gewählt, genau ein offener Auftrag → wird gleich gesetzt
+        zeile = self.env["purchase.order.line"].new({"ebh_kunde_id": kunde.id})
+        zeile._onchange_ebh_kunde_id()
+        self.assertEqual(zeile.ebh_auftrag_id, auftrag)

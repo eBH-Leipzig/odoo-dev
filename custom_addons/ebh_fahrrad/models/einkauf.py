@@ -395,12 +395,19 @@ class PurchaseOrderLine(models.Model):
         store=True,
         readonly=False,
         index="btree_not_null",
-        domain="[('state', '!=', 'cancel')]",
+        domain="[('state', '!=', 'cancel'), ('invoice_status', '!=', 'invoiced')]"
+        " + ([('partner_id', 'child_of', ebh_kunde_id)] if ebh_kunde_id else [])",
         help="Kundenauftrag, für den das Teil bestellt wird. Fehlt der Artikel "
-        "dort, trägt Odoo ihn nach.",
+        "dort, trägt Odoo ihn nach. Suche auch nach Kundenname.",
     )
     ebh_kunde_id = fields.Many2one(
-        related="ebh_auftrag_id.partner_id", string="Kunde", readonly=True
+        "res.partner",
+        string="Kunde",
+        compute="_compute_ebh_kunde_id",
+        store=True,
+        readonly=False,
+        help="Erst den Kunden wählen – dann zeigt „Für Auftrag“ nur seine "
+        "offenen Aufträge (ohne Rechnung).",
     )
 
     @api.depends("sale_line_id")
@@ -408,6 +415,31 @@ class PurchaseOrderLine(models.Model):
         for zeile in self:
             if zeile.sale_line_id:
                 zeile.ebh_auftrag_id = zeile.sale_line_id.order_id
+
+    @api.depends("ebh_auftrag_id")
+    def _compute_ebh_kunde_id(self):
+        for zeile in self:
+            if zeile.ebh_auftrag_id:
+                zeile.ebh_kunde_id = zeile.ebh_auftrag_id.partner_id
+
+    @api.onchange("ebh_kunde_id")
+    def _onchange_ebh_kunde_id(self):
+        """Kunde gewählt: hat er genau einen offenen Auftrag, gleich nehmen."""
+        if not self.ebh_kunde_id:
+            return
+        if self.ebh_auftrag_id.partner_id.commercial_partner_id == (
+            self.ebh_kunde_id.commercial_partner_id
+        ):
+            return
+        offen = self.env["sale.order"].search(
+            [
+                ("partner_id", "child_of", self.ebh_kunde_id.commercial_partner_id.id),
+                ("state", "!=", "cancel"),
+                ("invoice_status", "!=", "invoiced"),
+            ],
+            limit=2,
+        )
+        self.ebh_auftrag_id = offen if len(offen) == 1 else False
 
     @api.model_create_multi
     def create(self, vals_list):

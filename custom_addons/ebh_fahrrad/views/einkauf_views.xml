@@ -129,12 +129,18 @@
                 position="after"
             >
                 <field
-                    name="ebh_auftrag_id"
+                    name="ebh_kunde_id"
                     optional="show"
                     options="{'no_create': True}"
                     readonly="state in ('done', 'cancel')"
                 />
-                <field name="ebh_kunde_id" optional="show" />
+                <field
+                    name="ebh_auftrag_id"
+                    optional="show"
+                    options="{'no_create': True}"
+                    context="{'sale_show_partner_name': True}"
+                    readonly="state in ('done', 'cancel')"
+                />
             </xpath>
         </field>
     </record>
