@@ -651,6 +651,9 @@ def benutzer_anlegen():
     admin = env.ref("base.user_admin")
     if "notification_type" in admin._fields:
         admin.notification_type = "inbox"
+    # Mitarbeiter gehören nicht in die Kundenliste
+    if "ebh_kontaktart" in env["res.partner"]._fields:
+        U.search([]).partner_id.write({"ebh_kontaktart": "sonstige"})
     return ergebnis
 
 
