@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- Bestellvorschlag Räder je Lieferant -->
+    <record id="ebh_bestellvorschlag_form" model="ir.ui.view">
+        <field name="name">ebh.bestellvorschlag.form</field>
+        <field name="model">ebh.bestellvorschlag</field>
+        <field name="arch" type="xml">
+            <form string="Bestellvorschlag Räder">
+                <header>
+                    <button
+                        name="ebh_bestellung_anlegen"
+                        string="Bestellung anlegen"
+                        type="object"
+                        class="oe_highlight"
+                        invisible="not zeile_ids"
+                    />
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field
+                                name="partner_id"
+                                options="{'no_create': True}"
+                            />
+                            <field name="zusammenfassung" string="Stand" />
+                        </group>
+                        <group>
+                            <field name="schwelle" string="Räder pro Bestellung" />
+                            <field name="hinweis" string="Hinweis" />
+                        </group>
+                    </group>
+                    <field name="zeile_ids" nolabel="1">
+                        <list
+                            editable="bottom"
+                            create="0"
+                            decoration-danger="grund == 'rueckstand'"
+                            decoration-warning="grund == 'grundsortiment'"
+                            decoration-muted="grund == 'kein'"
+                        >
+                            <field name="product_id" readonly="1" force_save="1" />
+                            <field name="grund" readonly="1" force_save="1" />
+                            <field
+                                name="grundsortiment"
+                                readonly="1"
+                                force_save="1"
+                                widget="boolean"
+                            />
+                            <field name="soll" readonly="1" force_save="1" />
+                            <field name="bestand" readonly="1" force_save="1" />
+                            <field name="bestellt" readonly="1" force_save="1" />
+                            <field name="kunden" readonly="1" force_save="1" />
+                            <field name="frei" readonly="1" force_save="1" />
+                            <field name="verkauft" readonly="1" force_save="1" />
+                            <field name="menge" sum="Summe" />
+                            <field name="info" readonly="1" force_save="1" />
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="ebh_bestellvorschlag_action" model="ir.actions.act_window">
+        <field name="name">Bestellvorschlag Räder</field>
+        <field name="res_model">ebh.bestellvorschlag</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+    </record>
+
+    <menuitem
+        id="ebh_bestellvorschlag_menu_einkauf"
+        name="Bestellvorschlag Räder"
+        parent="purchase.menu_procurement_management"
+        action="ebh_bestellvorschlag_action"
+        sequence="0"
+    />
+    <menuitem
+        id="ebh_bestellvorschlag_menu_fahrrad"
+        name="Bestellvorschlag"
+        parent="ebh_fahrrad_menu_root"
+        action="ebh_bestellvorschlag_action"
+        sequence="17"
+    />
+
+    <!-- Grundsortiment schnell pflegen: alle Rad-Varianten in einer Liste -->
+    <record id="ebh_grundsortiment_list" model="ir.ui.view">
+        <field name="name">ebh.grundsortiment.list</field>
+        <field name="model">product.product</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list string="Grundsortiment" editable="bottom" create="0" delete="0">
+                <field name="display_name" string="Rad" readonly="1" />
+                <field name="categ_id" readonly="1" optional="hide" />
+                <field name="seller_ids" widget="many2many_tags" readonly="1" optional="hide" />
+                <field name="ebh_grundsortiment" widget="boolean_toggle" />
+                <field name="ebh_sollmenge" invisible="not ebh_grundsortiment" />
+                <field name="qty_available" string="Im Lager" readonly="1" />
+            </list>
+        </field>
+    </record>
+
+    <record id="ebh_grundsortiment_action" model="ir.actions.act_window">
+        <field name="name">Grundsortiment</field>
+        <field name="res_model">product.product</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="ebh_grundsortiment_list" />
+        <field name="domain">[('tracking', '=', 'serial')]</field>
+        <field name="context">{'search_default_filter_to_sell': 0}</field>
+    </record>
+
+    <menuitem
+        id="ebh_fahrrad_menu_grundsortiment"
+        name="Grundsortiment"
+        parent="ebh_fahrrad_menu_katalog"
+        action="ebh_grundsortiment_action"
+        sequence="30"
+    />
+
+    <!-- Lieferant: Schwelle und Hinweis im Reiter Verkauf & Einkauf -->
+    <record id="ebh_partner_form_einkauf" model="ir.ui.view">
+        <field name="name">res.partner.form.ebh.einkauf</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='purchase']" position="inside">
+                <field name="ebh_bestell_schwelle" />
+                <field name="ebh_bestell_hinweis" />
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Variante: Grundsortiment -->
+    <record id="ebh_product_variant_form_grundsortiment" model="ir.ui.view">
+        <field name="name">product.product.form.ebh.grundsortiment</field>
+        <field name="model">product.product</field>
+        <field name="inherit_id" ref="product.product_normal_form_view" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='categ_id']" position="after">
+                <field name="ebh_grundsortiment" />
+                <field name="ebh_sollmenge" invisible="not ebh_grundsortiment" />
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -67,3 +67,21 @@ Versionen
 * 20.0.1.1.0 – Rahmennummer wie eingegeben (Vergleich/Suche ohne Leer- und Trennzeichen), Feld „Weitere Nummer“, Leasinggesellschaft beim Verkauf automatisch.
 * 20.0.1.0.1 – Kaufdatum in Ortszeit (nicht UTC).
 * 20.0.1.0.0 – erste Version.
+
+Einkauf Räder (ab 20.0.1.6.0)
+=============================
+
+* **Katalog › Grundsortiment:** je Rad-Variante „Grundsortiment“ und Sollmenge
+  (meist 1) – soll immer da sein (Laden + Außenlager zusammen).
+* **Lieferant › Verkauf & Einkauf:** „Räder pro Bestellung“ (Schwelle, z. B.
+  VanMoof 4, Deruiz 10) und ein kurzer Bestellhinweis.
+* **Einkauf › Aufträge › Bestellvorschlag Räder** (auch in der App Fahrräder):
+  Lieferant wählen → Zeilen in der Reihenfolge Kunde wartet (rot, mit Auftrag und
+  Wartetagen) → Grundsortiment fehlt (gelb) → Auffüllen bis zur Schwelle
+  (Grundsortiment zuerst, dann was sich in 12 Monaten am besten verkauft hat).
+  Aufgefüllt wird nur, wenn es überhaupt Bedarf gibt. Mengen änderbar,
+  „Bestellung anlegen“ erzeugt die Bestellung (Entwurf).
+* Gezählt: Im Lager + Unterwegs (bestätigte Bestellungen) − Für Kunden
+  (bestätigte, noch nicht gelieferte Aufträge) = Frei.
+* Für ClaudIA (JSON-RPC, nur lesen):
+  ``ebh.bestellvorschlag.ebh_bestellvorschlag(partner_id)``.
