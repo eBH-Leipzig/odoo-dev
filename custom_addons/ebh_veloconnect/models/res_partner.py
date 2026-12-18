@@ -73,6 +73,18 @@ class ResPartner(models.Model):
         except VeloconnectFehler as e:
             raise UserError(_("Veloconnect: %s", e)) from e
 
+    def ebh_vc_finden(self, eingabe, menge=1):
+        """Artikel finden über Artikelnummer, EAN, Herstellernummer oder Text.
+
+        Öffentlich (z. B. für ClaudIA). Gibt {"gesamt": n, "treffer": [dict, …]}.
+        """
+        self.ensure_one()
+        try:
+            gesamt, treffer = self._ebh_vc_client().finden(eingabe, menge)
+        except VeloconnectFehler as e:
+            raise UserError(_("Veloconnect: %s", e)) from e
+        return {"gesamt": gesamt, "treffer": treffer}
+
     def ebh_vc_artikel_anlegen(self, nummer, daten=None):
         """Artikel aus Veloconnect anlegen oder vorhandenen finden (product.product).
 

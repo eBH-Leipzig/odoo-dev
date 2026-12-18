@@ -44,6 +44,35 @@ FALSCHES_PASSWORT = f"""<GetItemDetailsResponse {NS}><vct:BuyersID>123</vct:Buye
 <vct:ResponseCode>411</vct:ResponseCode></GetItemDetailsResponse>"""
 
 
+VCC = 'xmlns:vcc="urn:veloconnect:catalog-1.5"'
+SUCHE = f"""<vcc:CreateTextSearchResponse {NS} {VCC}><vct:BuyersID>123</vct:BuyersID>
+<vct:ResponseCode>200</vct:ResponseCode><vct:TransactionID>T1</vct:TransactionID>
+<vct:StatusCode>open</vct:StatusCode><vcc:TotalCount>2</vcc:TotalCount>
+</vcc:CreateTextSearchResponse>"""
+
+
+def _detail(nummer, ean, herstellernr, text):
+    return f"""<ItemDetail><cac:Item><cbc:Description>{text}</cbc:Description>
+<cac:SellersItemIdentification><cac:ID>{nummer}</cac:ID></cac:SellersItemIdentification>
+<cac:StandardItemIdentification>
+<cac:ID identificationSchemeID="EAN/UCC-13">{ean}</cac:ID>
+</cac:StandardItemIdentification><cac:ManufacturersItemIdentification>
+<cac:ID>{herstellernr}</cac:ID><cac:IssuerParty><cac:PartyName><cbc:Name>CONTEC</cbc:Name>
+</cac:PartyName></cac:IssuerParty></cac:ManufacturersItemIdentification>
+<cac:BasePrice><cbc:PriceAmount currencyID="EUR">5.39</cbc:PriceAmount></cac:BasePrice>
+</cac:Item><Availability><Code>available</Code></Availability></ItemDetail>"""
+
+
+ERGEBNIS = f"""<vcc:SearchResultResponse {NS} {VCC}><vct:BuyersID>123</vct:BuyersID>
+<vct:ResponseCode>200</vct:ResponseCode><vct:TransactionID>T1</vct:TransactionID>
+<vct:StatusCode>open</vct:StatusCode><vcc:StartIndex>0</vcc:StartIndex>
+<vcc:Count>2</vcc:Count><vcc:TotalCount>2</vcc:TotalCount>
+<vcc:ResultFormat>ITEM_DETAIL</vcc:ResultFormat>
+{_detail("08174278", "4250311373461", "CBP-560", "CONTEC Belag CBP-560 organisch")}
+{_detail("08174279", "4250311373478", "CBP-560S", "CONTEC Belag CBP-560 Sinter")}
+</vcc:SearchResultResponse>"""
+
+
 class Antwort:
     def __init__(self, text, status=200):
         self.content = text.encode()
@@ -79,7 +108,7 @@ class TestVeloconnect(TransactionCase):
         dialog = (
             self.env["ebh.vc.artikel"]
             .with_context(default_auftrag_id=auftrag.id)
-            .create({"partner_id": self.hartje.id, "nummer": "CT-4711", "menge": 2})
+            .create({"partner_id": self.hartje.id, "suche": "CT-4711", "menge": 2})
         )
         with self._post(ARTIKEL) as post:
             dialog.ebh_holen()
@@ -109,7 +138,7 @@ class TestVeloconnect(TransactionCase):
         dialog = (
             self.env["ebh.vc.artikel"]
             .with_context(default_bestellung_id=bestellung.id)
-            .create({"nummer": "CT-4711"})
+            .create({"suche": "CT-4711"})
         )
         self.assertEqual(dialog.partner_id, self.hartje, "Lieferant aus der Bestellung")
         with self._post(ARTIKEL):
@@ -122,7 +151,7 @@ class TestVeloconnect(TransactionCase):
         dialog2 = self.env["ebh.vc.artikel"].create(
             {
                 "partner_id": self.hartje.id,
-                "nummer": "CT-4711",
+                "suche": "CT-4711",
                 "bestellung_id": anderer.id,
             }
         )
@@ -140,3 +169,45 @@ class TestVeloconnect(TransactionCase):
         ohne = self.env["res.partner"].create({"name": "Ohne VC"})
         with self.assertRaises(UserError):
             ohne.ebh_vc_artikel("CT-4711")
+
+    def _posts(self, *texte):
+        return patch(
+            "odoo.addons.ebh_veloconnect.models.veloconnect.requests.post",
+            side_effect=[Antwort(t) for t in texte],
+        )
+
+    def test_suche_ueber_ean_und_herstellernummer(self):
+        """Keine Lieferanten-Nummer → Textsuche; genaue EAN/Herstellernr. gewinnt."""
+        with self._posts(UNBEKANNT, SUCHE, ERGEBNIS) as post:
+            ergebnis = self.hartje.ebh_vc_finden("4250311373461")
+            gesendet = [c.kwargs["data"].decode() for c in post.call_args_list]
+        self.assertIn("<vcc:SearchString>4250311373461</vcc:SearchString>", gesendet[1])
+        self.assertIn("<vct:TransactionID>T1</vct:TransactionID>", gesendet[2])
+        self.assertEqual(len(ergebnis["treffer"]), 1)
+        self.assertEqual(ergebnis["treffer"][0]["nummer"], "08174278")
+        with self._posts(UNBEKANNT, SUCHE, ERGEBNIS):
+            ergebnis = self.hartje.ebh_vc_finden("cbp 560s")
+        self.assertEqual(ergebnis["treffer"][0]["herstellernummer"], "CBP-560S")
+
+    def test_mehrere_treffer_auswaehlen(self):
+        """Text mit mehreren Treffern → Liste, „Nehmen“ füllt den Dialog."""
+        auftrag = self.env["sale.order"].create({"partner_id": self.kunde.id})
+        dialog = self.env["ebh.vc.artikel"].create(
+            {
+                "partner_id": self.hartje.id,
+                "suche": "contec 560",
+                "auftrag_id": auftrag.id,
+            }
+        )
+        with self._posts(UNBEKANNT, SUCHE, ERGEBNIS):
+            dialog.ebh_holen()
+        self.assertFalse(dialog.geholt)
+        self.assertEqual(len(dialog.treffer_ids), 2)
+        dialog.treffer_ids.filtered(lambda t: t.nummer == "08174279").ebh_nehmen()
+        self.assertTrue(dialog.geholt)
+        self.assertEqual(dialog.nummer, "08174279")
+        self.assertFalse(dialog.treffer_ids)
+        dialog.ebh_uebernehmen()
+        self.assertEqual(
+            auftrag.order_line.product_id.seller_ids.product_code, "08174279"
+        )

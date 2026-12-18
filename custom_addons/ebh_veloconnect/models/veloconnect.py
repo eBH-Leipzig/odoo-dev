@@ -2,8 +2,12 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 """Veloconnect-Client (XML-POST, Veloconnect 1.x).
 
-Nur das, was wir brauchen: GetProfile (Verbindung prüfen) und GetItemDetails
-(Artikel per Artikelnummer des Lieferanten). Bestellen folgt später.
+Nur das, was wir brauchen: GetProfile (Verbindung prüfen), GetItemDetails
+(Artikel per Artikelnummer des Lieferanten) und TextSearch (Suche über EAN,
+Herstellernummer, Bezeichnung …). Bestellen folgt später.
+
+Antworten werden über lokale Elementnamen gelesen: Lieferanten nutzen
+verschiedene Versionen der Namensräume (profile-1.1 … 1.6, catalog-1.5 …).
 """
 
 import logging
@@ -21,9 +25,10 @@ NS = {
     "vco": "urn:veloconnect:order-1.1",
     "vcp": "urn:veloconnect:profile-1.1",
     "vct": "urn:veloconnect:transaction-1.0",
+    "vcc": "urn:veloconnect:catalog-1.5",
 }
 VCO = ElementMaker(namespace=NS["vco"], nsmap=NS)
-VCP = ElementMaker(namespace=NS["vcp"], nsmap=NS)
+VCC = ElementMaker(namespace=NS["vcc"], nsmap=NS)
 VCT = ElementMaker(namespace=NS["vct"])
 CAC = ElementMaker(namespace=NS["cac"])
 CBC = ElementMaker(namespace=NS["cbc"])
@@ -44,9 +49,20 @@ VERFUEGBARKEIT = {
     "not_available": "nicht lieferbar",
 }
 
+# Mehr Treffer zeigen wir nicht: dann lieber genauer suchen.
+MAX_TREFFER = 20
+
 
 class VeloconnectFehler(Exception):
     """Fehler mit lesbarem deutschem Text."""
+
+    def __init__(self, text, code=""):
+        super().__init__(text)
+        self.code = code
+
+
+class ArtikelUnbekannt(VeloconnectFehler):
+    """Die Eingabe ist beim Lieferanten keine Artikelnummer (dann wird gesucht)."""
 
 
 def _dezimal(text):
@@ -54,6 +70,70 @@ def _dezimal(text):
         return float(Decimal((text or "").strip())) if text else 0.0
     except InvalidOperation:
         return 0.0
+
+
+def _name(knoten):
+    return etree.QName(knoten).localname if isinstance(knoten.tag, str) else ""
+
+
+def _kinder(knoten, name):
+    return [k for k in (knoten if knoten is not None else []) if _name(k) == name]
+
+
+def _kind(knoten, name):
+    gefunden = _kinder(knoten, name)
+    return gefunden[0] if gefunden else None
+
+
+def _pfad(knoten, *namen):
+    """Text entlang lokaler Namen: _pfad(item, "BasePrice", "PriceAmount")."""
+    for name in namen:
+        knoten = _kind(knoten, name)
+    return ((knoten.text if knoten is not None else "") or "").strip()
+
+
+def _alle(knoten, name):
+    return knoten.xpath(f".//*[local-name()='{name}']")
+
+
+def _erster_text(knoten, name):
+    gefunden = _alle(knoten, name)
+    return ((gefunden[0].text or "").strip()) if gefunden else ""
+
+
+def normalisieren(nummer):
+    """Für den Vergleich von Nummern: nur Buchstaben/Ziffern, groß."""
+    return "".join(z for z in (nummer or "").upper() if z.isalnum())
+
+
+def artikel_aus_xml(item, verfuegbar=None, nummer=""):
+    """cac:Item (+ vco:Availability) → dict mit unseren Feldern."""
+    ean = ""
+    for kennung in _kinder(item, "StandardItemIdentification"):
+        id_ = _kind(kennung, "ID")
+        if id_ is not None and "13" in (id_.get("identificationSchemeID") or "13"):
+            ean = (id_.text or "").strip()
+            break
+    bezeichnung = " ".join(
+        (_pfad(item, "Description") or _pfad(item, "Name") or nummer)
+        .replace("&nbsp;", " ")
+        .split()
+    )
+    code = _pfad(verfuegbar, "Code")
+    return {
+        "nummer": _pfad(item, "SellersItemIdentification", "ID") or nummer,
+        "bezeichnung": bezeichnung[:200],
+        "ean": ean,
+        "herstellernummer": _pfad(item, "ManufacturersItemIdentification", "ID"),
+        "ek": _dezimal(_pfad(item, "BasePrice", "PriceAmount")),
+        "uvp": _dezimal(_pfad(item, "RecommendedRetailPrice", "PriceAmount")),
+        "hersteller": _pfad(
+            item, "ManufacturersItemIdentification", "IssuerParty", "PartyName", "Name"
+        ),
+        "verfuegbarkeit": VERFUEGBARKEIT.get(code, code or "unbekannt"),
+        "menge_lieferbar": _dezimal(_pfad(verfuegbar, "AvailableQuantity")),
+        "lieferdatum": _pfad(verfuegbar, "ExpectedDeliveryDate"),
+    }
 
 
 class VeloconnectClient:
@@ -69,9 +149,11 @@ class VeloconnectClient:
         self.timeout = timeout
 
     # ------------------------------------------------------------ Transport
-    def _kopf(self, wurzel):
+    def _kopf(self, wurzel, transaktion=None):
         wurzel.append(VCT.BuyersID(self.benutzer))
         wurzel.append(VCT.Credential(VCT.Password(self.passwort)))
+        if transaktion:
+            wurzel.append(VCT.TransactionID(transaktion))
         wurzel.append(VCT.IsTest("true" if self.test else "false"))
         return wurzel
 
@@ -99,11 +181,12 @@ class VeloconnectClient:
             raise VeloconnectFehler(
                 "Antwort des Lieferanten ist kein gültiges XML."
             ) from e
-        code = (xml.findtext(".//vct:ResponseCode", namespaces=NS) or "").strip()
+        code = _erster_text(xml, "ResponseCode")
         if code and code != "200":
-            text = xml.findtext(".//vct:ResponseMessage", namespaces=NS) or ""
-            raise VeloconnectFehler(
-                f"{FEHLER.get(code, 'Fehler')} (Code {code}) {text}".strip()
+            text = _erster_text(xml, "ResponseMessage")
+            fehler = ArtikelUnbekannt if code == "415" else VeloconnectFehler
+            raise fehler(
+                f"{FEHLER.get(code, 'Fehler')} (Code {code}) {text}".strip(), code
             )
         return xml
 
@@ -118,15 +201,8 @@ class VeloconnectClient:
             }
         )
         funktionen = sorted(
-            {
-                (e.text or "").strip()
-                for e in xml.iterfind(".//vcp:Transaction", namespaces=NS)
-            }
-            | {
-                (e.text or "").strip()
-                for e in xml.iterfind(".//vcp:Operation", namespaces=NS)
-            }
-            - {""}
+            {(e.text or "").strip() for e in _alle(xml, "Transaction")}
+            | {(e.text or "").strip() for e in _alle(xml, "Operation")} - {""}
         )
         return {"funktionen": funktionen}
 
@@ -139,51 +215,116 @@ class VeloconnectClient:
         anfrage.append(CAC.SellersItemIdentification(CAC.ID(nummer)))
         anfrage.append(CBC.Quantity(str(int(menge or 1)), quantityUnitCode="EA"))
         xml = self._senden(anfrage)
-        if xml.find(".//vco:ItemUnknown", namespaces=NS) is not None:
-            ersatz = xml.findtext(".//vco:RequestReplacement//cac:ID", namespaces=NS)
-            raise VeloconnectFehler(
+        ersatz = ""
+        for knoten in _alle(xml, "RequestReplacement"):
+            ersatz = _erster_text(knoten, "ID")
+        if _alle(xml, "ItemUnknown"):
+            raise ArtikelUnbekannt(
                 f"Artikelnummer {nummer} ist beim Lieferanten unbekannt."
-                + (f" Ersatz: {ersatz}" if ersatz else "")
             )
-        item = xml.find(".//cac:Item", namespaces=NS)
+        item = _erster(xml, "Item")
         if item is None:
-            ersatz = xml.findtext(".//vco:RequestReplacement//cac:ID", namespaces=NS)
             if ersatz:
                 raise VeloconnectFehler(
                     f"Artikel {nummer} wird ersetzt durch {ersatz} – "
                     "bitte diese Nummer holen."
                 )
             raise VeloconnectFehler("Der Lieferant hat keine Artikeldaten geliefert.")
+        return artikel_aus_xml(item, _erster(xml, "Availability"), nummer)
 
-        def text(pfad, knoten=item):
-            return (knoten.findtext(pfad, namespaces=NS) or "").strip()
+    def suche(self, begriff, anzahl=MAX_TREFFER):
+        """TextSearch beim Lieferanten → (Trefferzahl gesamt, [dict, …]).
 
-        ean = ""
-        for kennung in item.iterfind(
-            "cac:StandardItemIdentification/cac:ID", namespaces=NS
-        ):
-            if "13" in (kennung.get("identificationSchemeID") or "13"):
-                ean = (kennung.text or "").strip()
-                break
-        bezeichnung = " ".join(
-            (text("cbc:Description") or text("cbc:Name") or nummer)
-            .replace("&nbsp;", " ")
-            .split()
-        )
-        code = text("vco:Availability/vco:Code", xml)
-        return {
-            "nummer": text("cac:SellersItemIdentification/cac:ID") or nummer,
-            "bezeichnung": bezeichnung[:200],
-            "ean": ean,
-            "ek": _dezimal(text("cac:BasePrice/cbc:PriceAmount")),
-            "uvp": _dezimal(text("cac:RecommendedRetailPrice/cbc:PriceAmount")),
-            "hersteller": text(
-                "cac:ManufacturersItemIdentification/cac:IssuerParty"
-                "/cac:PartyName/cbc:Name"
-            ),
-            "verfuegbarkeit": VERFUEGBARKEIT.get(code, code or "unbekannt"),
-            "menge_lieferbar": _dezimal(
-                text("vco:Availability/vco:AvailableQuantity", xml)
-            ),
-            "lieferdatum": text("vco:Availability/vco:ExpectedDeliveryDate", xml),
-        }
+        Der Standard sucht über Artikelnummer und Beschreibung; viele Lieferanten
+        haben EAN und Herstellernummer mit im Index.
+        """
+        begriff = " ".join((begriff or "").split())
+        if not begriff:
+            raise VeloconnectFehler("Bitte einen Suchbegriff angeben.")
+        anfrage = self._kopf(VCC.CreateTextSearchRequest())
+        anfrage.append(VCC.SearchString(begriff))
+        xml = self._senden(anfrage)
+        gesamt = int(_dezimal(_erster_text(xml, "TotalCount")))
+        transaktion = _erster_text(xml, "TransactionID")
+        if not gesamt:
+            return 0, []
+        anzahl = min(anzahl, gesamt)
+        try:
+            treffer = self._suchergebnis(transaktion, anzahl, "ITEM_DETAIL")
+        except VeloconnectFehler as e:
+            _logger.info("Veloconnect ITEM_DETAIL nicht möglich (%s), nehme ID_ONLY", e)
+            treffer = []
+        if not treffer:
+            transaktion = self._neu_suchen(begriff) or transaktion
+            treffer = self._suchergebnis(transaktion, anzahl, "ID_ONLY")
+        return gesamt, treffer
+
+    def _neu_suchen(self, begriff):
+        anfrage = self._kopf(VCC.CreateTextSearchRequest())
+        anfrage.append(VCC.SearchString(begriff))
+        return _erster_text(self._senden(anfrage), "TransactionID")
+
+    def _suchergebnis(self, transaktion, anzahl, format_):
+        anfrage = self._kopf(VCC.SearchResultRequest(), transaktion)
+        anfrage.append(VCC.StartIndex("0"))
+        anfrage.append(VCC.Count(str(anzahl)))
+        anfrage.append(VCC.ResultFormat(format_))
+        xml = self._senden(anfrage)
+        if format_ == "ID_ONLY":
+            nummern = []
+            for kennung in _alle(xml, "SellersItemIdentification"):
+                nummer = _pfad(kennung, "ID")
+                if nummer and nummer not in nummern:
+                    nummern.append(nummer)
+            treffer = []
+            for nummer in nummern[:anzahl]:
+                try:
+                    treffer.append(self.artikel(nummer))
+                except VeloconnectFehler:
+                    continue
+            return treffer
+        treffer = []
+        details = _alle(xml, "ItemDetail")
+        if details:
+            for detail in details:
+                item = _kind(detail, "Item")
+                if item is not None:
+                    treffer.append(artikel_aus_xml(item, _kind(detail, "Availability")))
+        else:
+            for item in _alle(xml, "Item"):
+                treffer.append(artikel_aus_xml(item))
+        return treffer
+
+    def finden(self, eingabe, menge=1):
+        """Artikelnummer, EAN, Herstellernummer oder Text → (gesamt, [dict, …]).
+
+        Erst als Artikelnummer des Lieferanten probieren (schnell, genau), sonst
+        suchen. Passt eine Nummer (Artikel-, EAN- oder Herstellernummer) genau,
+        kommen nur diese Treffer zurück.
+        """
+        eingabe = (eingabe or "").strip()
+        try:
+            return 1, [self.artikel(eingabe, menge)]
+        except ArtikelUnbekannt:
+            pass
+        gesamt, treffer = self.suche(eingabe)
+        gesucht = normalisieren(eingabe)
+        genau = [
+            t
+            for t in treffer
+            if gesucht
+            and gesucht
+            in {
+                normalisieren(t["nummer"]),
+                normalisieren(t["ean"]),
+                normalisieren(t["herstellernummer"]),
+            }
+        ]
+        if genau:
+            return len(genau), genau
+        return gesamt, treffer
+
+
+def _erster(knoten, name):
+    gefunden = _alle(knoten, name)
+    return gefunden[0] if gefunden else None

@@ -1,3 +1,5 @@
 id,name,model_id,group_id/id,operation,domain
 access_ebh_vc_artikel_sale,ebh.vc.artikel.sale,ebh.vc.artikel,sales_team.group_sale_salesman,crud,
 access_ebh_vc_artikel_purchase,ebh.vc.artikel.purchase,ebh.vc.artikel,purchase.group_purchase_user,crud,
+access_ebh_vc_artikel_treffer_sale,ebh.vc.artikel.treffer.sale,ebh.vc.artikel.treffer,sales_team.group_sale_salesman,crud,
+access_ebh_vc_artikel_treffer_purchase,ebh.vc.artikel.treffer.purchase,ebh.vc.artikel.treffer,purchase.group_purchase_user,crud,
