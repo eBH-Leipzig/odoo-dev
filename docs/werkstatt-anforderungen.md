@@ -148,6 +148,10 @@ Quellen: Cycly (Werkstatt, Auftrag, Kalender, Reparatur-Annahme), Zeitmechanik (
    Telefonnummer: schon nach ein paar Ziffern der richtige Kunde (Leerzeichen, Striche,
    +49/0 egal). Ergebnisliste gemischt: Kunden **und** gleich ihre Aufträge darunter,
    alles direkt anklickbar (Klick auf Kunde → Kunde, Klick auf Auftrag → Auftrag).
+   **Stand 19.12.2026:** Hartje angebunden (Abruf, Suche, Bestellung prüfen).
+   Echte Bestellung per Veloconnect noch nicht getestet – erst wenn Hartje nach der
+   Weihnachtspause erreichbar ist (falls etwas doppelt ankommt); dann eine echte
+   Nachorder aus Odoo bestellen und in Cycly löschen.
 15. **Artikelstamm und Lieferanten am Artikel** (Wolfgang 18.12.2026, aufheben bis wir
    uns mit Artikeln beschäftigen): Beim Artikel die Lieferanten pflegen, je Lieferant
    seine Daten (Artikelnummer beim Lieferanten, Herstellerartikelnummer, EK, …); ein
