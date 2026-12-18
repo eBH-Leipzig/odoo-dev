@@ -29,7 +29,7 @@ NS = {
 }
 VCO = ElementMaker(namespace=NS["vco"], nsmap=NS)
 VCC = ElementMaker(namespace=NS["vcc"], nsmap=NS)
-VCT = ElementMaker(namespace=NS["vct"])
+VCT = ElementMaker(namespace=NS["vct"], nsmap=NS)
 CAC = ElementMaker(namespace=NS["cac"])
 CBC = ElementMaker(namespace=NS["cbc"])
 
@@ -328,3 +328,67 @@ class VeloconnectClient:
 def _erster(knoten, name):
     gefunden = _alle(knoten, name)
     return gefunden[0] if gefunden else None
+
+
+def _zeilen_aus_antwort(xml):
+    """OrderResponseLine → [dict(nummer, menge, ek, verfuegbarkeit, …)]."""
+    zeilen = []
+    for zeile in _alle(xml, "OrderResponseLine"):
+        item = _kind(zeile, "Item")
+        verfuegbar = _kind(zeile, "Availability")
+        code = _pfad(verfuegbar, "Code")
+        zeilen.append(
+            {
+                "nummer": _pfad(item, "SellersItemIdentification", "ID"),
+                "bezeichnung": " ".join(_pfad(item, "Description").split())[:120],
+                "menge": _dezimal(_pfad(zeile, "Quantity")),
+                "ek": _dezimal(_pfad(zeile, "UnitPrice", "PriceAmount")),
+                "verfuegbarkeit": VERFUEGBARKEIT.get(code, code or "unbekannt"),
+                "menge_lieferbar": _dezimal(_pfad(verfuegbar, "AvailableQuantity")),
+                "lieferdatum": _pfad(zeile, "DeliveryDate")
+                or _pfad(verfuegbar, "ExpectedDeliveryDate"),
+            }
+        )
+    unbekannt = [_erster_text(k, "ID") for k in _alle(xml, "ItemUnknown")]
+    return zeilen, unbekannt
+
+
+class VeloconnectBestellung:
+    """Bestellung beim Lieferanten: anlegen → (abschließen | verwerfen).
+
+    anlegen() legt beim Lieferanten einen Warenkorb an und liefert Preise und
+    Verfügbarkeit. Erst abschliessen() bestellt verbindlich; verwerfen() löscht
+    den Warenkorb (Rollback).
+    """
+
+    def __init__(self, client):
+        self.client = client
+        self.transaktion = ""
+
+    def anlegen(self, zeilen):
+        """zeilen: [(lieferanten_nummer, menge)] → (zeilen, unbekannte Nummern)."""
+        if not zeilen:
+            raise VeloconnectFehler("Keine Positionen zum Bestellen.")
+        anfrage = self.client._kopf(VCO.CreateOrderRequest())
+        for nummer, menge in zeilen:
+            anfrage.append(
+                VCO.OrderRequestLine(
+                    CAC.SellersItemIdentification(CAC.ID(nummer)),
+                    CBC.Quantity(str(int(menge)), quantityUnitCode="EA"),
+                )
+            )
+        xml = self.client._senden(anfrage)
+        self.transaktion = _erster_text(xml, "TransactionID")
+        if not self.transaktion:
+            raise VeloconnectFehler("Lieferant hat keine Transaktions-ID geliefert.")
+        return _zeilen_aus_antwort(xml)
+
+    def abschliessen(self):
+        """Verbindlich bestellen → Bestellnummer des Lieferanten."""
+        anfrage = self.client._kopf(VCO.FinishOrderRequest(), self.transaktion)
+        xml = self.client._senden(anfrage)
+        return _erster_text(xml, "OrderID") or self.transaktion
+
+    def verwerfen(self):
+        anfrage = self.client._kopf(VCT.RollbackRequest(), self.transaktion)
+        self.client._senden(anfrage)

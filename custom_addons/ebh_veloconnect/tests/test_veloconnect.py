@@ -73,6 +73,24 @@ ERGEBNIS = f"""<vcc:SearchResultResponse {NS} {VCC}><vct:BuyersID>123</vct:Buyer
 </vcc:SearchResultResponse>"""
 
 
+BESTELLUNG = f"""<OrderResponse {NS}><vct:BuyersID>123</vct:BuyersID>
+<vct:ResponseCode>200</vct:ResponseCode><vct:TransactionID>B7</vct:TransactionID>
+<vct:StatusCode>open</vct:StatusCode><OrderResponseLine>
+<cbc:Quantity quantityUnitCode="EA">3</cbc:Quantity><cac:Item>
+<cbc:Description>Bremsbelag</cbc:Description><cac:SellersItemIdentification>
+<cac:ID>CT-4711</cac:ID></cac:SellersItemIdentification></cac:Item>
+<cac:UnitPrice><cbc:PriceAmount currencyID="EUR">6.40</cbc:PriceAmount></cac:UnitPrice>
+<Availability><Code>available</Code></Availability></OrderResponseLine>
+</OrderResponse>"""
+ROLLBACK = f"""<vct:RollbackResponse {NS}><vct:BuyersID>123</vct:BuyersID>
+<vct:ResponseCode>200</vct:ResponseCode><vct:TransactionID>B7</vct:TransactionID>
+<vct:StatusCode>closed</vct:StatusCode></vct:RollbackResponse>"""
+FERTIG = f"""<FinalOrderResponse {NS}><vct:BuyersID>123</vct:BuyersID>
+<vct:ResponseCode>200</vct:ResponseCode><vct:TransactionID>B7</vct:TransactionID>
+<vct:StatusCode>closed</vct:StatusCode><OrderHeader><OrderID>HJ-998877</OrderID>
+<cbc:IssueDate>2026-12-19</cbc:IssueDate></OrderHeader></FinalOrderResponse>"""
+
+
 class Antwort:
     def __init__(self, text, status=200):
         self.content = text.encode()
@@ -227,3 +245,50 @@ class TestVeloconnect(TransactionCase):
         self.assertEqual(
             auftrag.order_line.product_id.seller_ids.product_code, "08174279"
         )
+
+    def _bestellung(self):
+        with self._post(ARTIKEL):
+            produkt = self.hartje.ebh_vc_artikel_anlegen("CT-4711")
+        ohne = self.env["product.product"].create({"name": "Test ohne Nummer"})
+        bestellung = self.env["purchase.order"].create(
+            {
+                "partner_id": self.hartje.id,
+                "order_line": [(0, 0, {"product_id": produkt.id, "product_qty": 3})],
+            }
+        )
+        return bestellung, ohne
+
+    def test_bestellung_pruefen_und_bestellen(self):
+        """Prüfen = Warenkorb + Rollback (nichts bestellt); Bestellen = Finish."""
+        bestellung, _ohne = self._bestellung()
+        self.assertTrue(bestellung.ebh_vc_moeglich)
+        with self._posts(BESTELLUNG, ROLLBACK) as post:
+            bestellung.ebh_vc_pruefen()
+            gesendet = [c.kwargs["data"].decode() for c in post.call_args_list]
+        self.assertIn("CreateOrderRequest", gesendet[0])
+        self.assertIn("<cac:ID>CT-4711</cac:ID>", gesendet[0])
+        self.assertIn("RollbackRequest", gesendet[1])
+        self.assertIn("<vct:TransactionID>B7</vct:TransactionID>", gesendet[1])
+        self.assertIn("nichts bestellt", bestellung.message_ids[0].body)
+        self.assertEqual(bestellung.state, "draft")
+        # Testmodus: Finish läuft, Bestellung bleibt Entwurf
+        with self._posts(BESTELLUNG, FERTIG) as post:
+            bestellung.ebh_vc_bestellen()
+            self.assertIn("FinishOrderRequest", post.call_args.kwargs["data"].decode())
+        self.assertFalse(bestellung.ebh_vc_bestellnummer)
+        self.assertIn("TEST", bestellung.message_ids[0].body)
+        # Echt: Bestellnummer, Bestellung bestätigt
+        self.hartje.ebh_vc_testmodus = False
+        with self._posts(BESTELLUNG, FERTIG):
+            bestellung.ebh_vc_bestellen()
+        self.assertEqual(bestellung.ebh_vc_bestellnummer, "HJ-998877")
+        self.assertEqual(bestellung.state, "purchase")
+        with self.assertRaisesRegex(UserError, "Schon per Veloconnect"):
+            bestellung.ebh_vc_bestellen()
+
+    def test_bestellung_ohne_lieferanten_nummer(self):
+        """Edge Case: Position ohne Hartje-Nummer → verständlicher Fehler."""
+        bestellung, ohne = self._bestellung()
+        bestellung.order_line = [(0, 0, {"product_id": ohne.id, "product_qty": 1})]
+        with self.assertRaisesRegex(UserError, "Test ohne Nummer"):
+            bestellung.ebh_vc_pruefen()
