@@ -122,6 +122,134 @@ class TestBestellvorschlag(TransactionCase):
         # API für ClaudIA
         daten = self.env["ebh.bestellvorschlag"].ebh_bestellvorschlag(tw.id)
         self.assertEqual(daten["zeilen"][0]["artikel"], rad.display_name)
+        # Nochmal ohne Menge: öffnet die offene Bestellung, legt keine zweite an
         vorschlag.zeile_ids.menge = 0
+        vorschlag.ebh_bestellung_anlegen()
+        self.assertEqual(
+            self.env["purchase.order"].search_count([("partner_id", "=", tw.id)]), 1
+        )
+        leer = self.env["ebh.bestellvorschlag"].create(
+            {"partner_id": self._lieferant("Test Leer").id}
+        )
         with self.assertRaises(UserError):
-            vorschlag.ebh_bestellung_anlegen()
+            leer.ebh_bestellung_anlegen()
+
+
+@tagged("post_install", "-at_install")
+class TestNachbestellenBeiAuftrag(TransactionCase):
+    """Kunde kauft, was nicht da ist → Anfrage beim Lieferanten, gebündelt."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        # Einstellung wie ops/einrichtung.py nachbestellen()
+        route = cls.env.ref("stock.route_warehouse0_mto").with_context(
+            active_test=False
+        )
+        route.active = True
+        route.product_categ_selectable = True
+        cls.wh = cls.env["stock.warehouse"].search(
+            [("company_id", "=", cls.env.company.id)], limit=1
+        )
+        regeln = route.rule_ids | cls.wh.mto_pull_id
+        regeln.write({"active": True, "procure_method": "mts_else_mto"})
+        cls.kat = cls.env["product.category"].create(
+            {
+                "name": "Test Räder MTO",
+                "ebh_fahrrad": True,
+                "route_ids": [(4, route.id)],
+            }
+        )
+        cls.vm = cls.env["res.partner"].create(
+            {"name": "Test VanMoof MTO", "is_company": True, "ebh_bestell_schwelle": 4}
+        )
+        cls.kunde = cls.env["res.partner"].create({"name": "Test Kunde MTO"})
+
+    def _rad(self, name, lieferant=True, grundsortiment=False):
+        werte = {
+            "name": name,
+            "type": "consu",
+            "categ_id": self.kat.id,
+            "ebh_grundsortiment": grundsortiment,
+        }
+        if lieferant:
+            werte["seller_ids"] = [(0, 0, {"partner_id": self.vm.id, "price": 2100})]
+        return self.env["product.product"].create(werte)
+
+    def _verkaufen(self, rad, kunde=None):
+        auftrag = self.env["sale.order"].create(
+            {
+                "partner_id": (kunde or self.kunde).id,
+                "warehouse_id": self.wh.id,
+                "order_line": [(0, 0, {"product_id": rad.id, "product_uom_qty": 1})],
+            }
+        )
+        auftrag.action_confirm()
+        return auftrag
+
+    def _anfrage(self):
+        return self.env["purchase.order"].search(
+            [("partner_id", "=", self.vm.id), ("state", "=", "draft")]
+        )
+
+    def test_auftraege_sammeln_sich_in_einer_anfrage(self):
+        a5 = self._rad("Test A5 Grau MTO", grundsortiment=True)
+        s5 = self._rad("Test S5 Grau MTO", grundsortiment=True)
+        erster = self._verkaufen(a5)
+        zweiter = self._verkaufen(a5, self.env["res.partner"].create({"name": "K2"}))
+        anfrage = self._anfrage()
+        self.assertEqual(len(anfrage), 1, "eine Anfrage je Lieferant")
+        self.assertEqual(anfrage.order_line.product_id, a5)
+        self.assertEqual(sum(anfrage.order_line.mapped("product_qty")), 2)
+        self.assertIn(erster, anfrage._get_sale_orders())
+        self.assertIn(zweiter, anfrage._get_sale_orders())
+        # Bestellvorschlag zählt die Anfrage mit, bestellt die Kunden nicht doppelt
+        werte = {
+            w["product_id"]: w
+            for w in self.env["ebh.bestellvorschlag"]._ebh_vorschlag_berechnen(self.vm)
+        }
+        self.assertEqual(werte[a5.id]["anfrage"], 2)
+        self.assertEqual(werte[a5.id]["grund"], "rueckstand")
+        self.assertIn("in der Anfrage", werte[a5.id]["info"])
+        # Grundsortiment: je 1 fehlt (A5 und S5) → 2 dazu, mit Anfrage 4 = Schwelle
+        self.assertEqual(werte[a5.id]["menge"], 1)
+        self.assertEqual(werte[s5.id]["menge"], 1)
+        vorschlag = self.env["ebh.bestellvorschlag"].create({"partner_id": self.vm.id})
+        vorschlag._onchange_partner_id()
+        self.assertEqual(vorschlag.anfrage_id, anfrage)
+        vorschlag.ebh_bestellung_anlegen()
+        self.assertEqual(len(self._anfrage()), 1, "ergänzt, keine zweite Bestellung")
+        self.assertEqual(sum(anfrage.order_line.mapped("product_qty")), 4)
+        # Bestellen und einbuchen: das Rad ist für den Kunden reserviert
+        anfrage.button_confirm()
+        eingang = anfrage.picking_ids
+        eingang.button_validate()
+        lieferung = erster.picking_ids
+        self.assertEqual(lieferung.move_ids.quantity, 1, "für den Kunden reserviert")
+        self.assertTrue(
+            eingang.message_ids.filtered(lambda m: erster.name in (m.body or ""))
+        )
+        self.assertTrue(
+            erster.message_ids.filtered(lambda m: eingang.name in (m.body or ""))
+        )
+
+    def test_aussenlager_zaehlt_als_da(self):
+        rad = self._rad("Test Rad im Außenlager MTO")
+        aussen = self.env["stock.warehouse"].create(
+            {"name": "Test Außenlager MTO", "code": "TAM"}
+        )
+        lot = self.env["stock.lot"].create({"name": "EBH-TAM1", "product_id": rad.id})
+        self.env["stock.quant"]._update_available_quantity(
+            rad, aussen.lot_stock_id, 1, lot_id=lot
+        )
+        self._verkaufen(rad)
+        self.assertFalse(
+            self._anfrage(), "Rad steht im Außenlager: umlagern statt bestellen"
+        )
+
+    def test_ohne_lieferant_wird_nichts_bestellt(self):
+        """Edge Case: Artikel ohne Lieferant blockiert den Auftrag nicht."""
+        rad = self._rad("Test Rad ohne Lieferant MTO", lieferant=False)
+        auftrag = self._verkaufen(rad)
+        self.assertEqual(auftrag.state, "sale")
+        self.assertFalse(self._anfrage())

@@ -349,6 +349,31 @@ WERBESPERRE_ARCH = """<xpath expr="//field[@name='category_id']" position="after
 </xpath>"""
 
 
+def nachbestellen():
+    """Nachbestellen bei Auftrag: aus dem Lager nehmen, sonst Anfrage beim Lieferanten.
+
+    Route „Replenish on Order (MTO)“ aktiv, Regeln auf „Take From Stock, if
+    unavailable, Trigger Another Rule“, Route an allen Hauptkategorien. Anfragen je
+    Lieferant immer bündeln. Artikel ohne Lieferant: es wird nichts bestellt.
+    """
+    print("== Nachbestellen bei Auftrag")
+    route = env.ref("stock.route_warehouse0_mto").with_context(active_test=False)
+    if not route.active:
+        route.active = True
+        melde("Route „Nachbestellen bei Auftrag“ aktiviert")
+    route.product_categ_selectable = True
+    regeln = route.rule_ids.filtered(lambda r: r.company_id in (firma, env["res.company"]))
+    regeln.filtered(lambda r: not r.active).write({"active": True})
+    regeln.filtered(lambda r: r.procure_method != "mts_else_mto").write({"procure_method": "mts_else_mto"})
+    for kat in env["product.category"].search([("parent_id", "=", False)]):
+        if route not in kat.route_ids:
+            kat.route_ids = [Command.link(route.id)]
+    if "group_rfq" in env["res.partner"]._fields:
+        env["res.partner"].with_context(active_test=False).search([("group_rfq", "!=", "all")]).write(
+            {"group_rfq": "all"}
+        )
+
+
 def werbesperre():
     print("== Werbesperre an Kontakten")
     m = env["ir.model"]._get("res.partner")
@@ -631,6 +656,7 @@ def phase_nach():
     nummernkreise()
     automatisierung()
     artikel()
+    nachbestellen()
     werbesperre()
     kasse(kas, ec, standard)
     partner()

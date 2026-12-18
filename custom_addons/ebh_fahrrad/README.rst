@@ -85,3 +85,21 @@ Einkauf Räder (ab 20.0.1.6.0)
   (bestätigte, noch nicht gelieferte Aufträge) = Frei.
 * Für ClaudIA (JSON-RPC, nur lesen):
   ``ebh.bestellvorschlag.ebh_bestellvorschlag(partner_id)``.
+
+Nachbestellen bei Auftrag (ab 20.0.1.7.0)
+=========================================
+
+* Einstellung in der Datenbank (``ops/einrichtung.py`` → ``nachbestellen()``):
+  Route „Replenish on Order (MTO)“ aktiv, Regeln „aus dem Lager, sonst
+  nachbestellen“ (``mts_else_mto``), an allen Hauptkategorien.
+* Kunde kauft, was nicht da ist → Odoo legt beim Bestätigen eine **Anfrage**
+  beim Lieferanten an (Entwurf, nichts wird verschickt). Alle Kundenaufträge für
+  einen Lieferanten sammeln sich in **einer** Anfrage (Partner „Anfragen
+  bündeln: immer“ ist jetzt Standard).
+* Steht das Rad im Außenlager, wird nichts bestellt (umlagern). Artikel ohne
+  Lieferant werden nicht nachbestellt, der Auftrag geht trotzdem durch.
+* Bestellvorschlag zählt die Anfrage mit („In Anfrage“), „In Bestellung
+  übernehmen“ ergänzt sie statt eine zweite Bestellung anzulegen.
+* Einbuchen: die Ware wird für den Kunden reserviert; im Verlauf des Eingangs
+  steht „Für Kunden: …“, im Kundenauftrag „Eingetroffen mit …“.
+* „Entsperren“ an fertigen Lagervorgängen nur für Admins.

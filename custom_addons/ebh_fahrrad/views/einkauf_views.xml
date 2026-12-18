@@ -9,7 +9,7 @@
                 <header>
                     <button
                         name="ebh_bestellung_anlegen"
-                        string="Bestellung anlegen"
+                        string="In Bestellung übernehmen"
                         type="object"
                         class="oe_highlight"
                         invisible="not zeile_ids"
@@ -23,6 +23,7 @@
                                 options="{'no_create': True}"
                             />
                             <field name="zusammenfassung" string="Stand" />
+                            <field name="anfrage_id" invisible="not anfrage_id" />
                         </group>
                         <group>
                             <field name="schwelle" string="Räder pro Bestellung" />
@@ -48,6 +49,7 @@
                             <field name="soll" readonly="1" force_save="1" />
                             <field name="bestand" readonly="1" force_save="1" />
                             <field name="bestellt" readonly="1" force_save="1" />
+                            <field name="anfrage" readonly="1" force_save="1" />
                             <field name="kunden" readonly="1" force_save="1" />
                             <field name="frei" readonly="1" force_save="1" />
                             <field name="verkauft" readonly="1" force_save="1" />

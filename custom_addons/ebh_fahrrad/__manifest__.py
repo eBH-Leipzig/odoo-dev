@@ -3,7 +3,7 @@
 {
     "name": "eBH Fahrräder",
     "summary": "Rad-Akte je Kunde, Marken und Modelle für das eBike-Haus Leipzig",
-    "version": "20.0.1.6.0",
+    "version": "20.0.1.7.0",
     "category": "Sales",
     "author": "eBike-Haus.de GmbH",
     "website": "https://ebike-haus.de",

@@ -107,7 +107,47 @@ class StockPicking(models.Model):
     def _action_done(self):
         res = super()._action_done()
         self._ebh_fahrraeder_anlegen()
+        self._ebh_fuer_kunden_vormerken()
         return res
+
+    def _ebh_fuer_kunden_vormerken(self):
+        """Wareneingang: Ware aus „Nachbestellen bei Auftrag“ dem Kunden vormerken.
+
+        Reserviert die Lieferung des Kundenauftrags und schreibt in beide
+        Verläufe, für wen die Ware ist.
+        """
+        for picking in self.filtered(lambda p: p.picking_type_code == "incoming"):
+            kunden_zeilen = picking.move_ids.filtered(
+                lambda m: m.state == "done"
+            ).purchase_line_id.sale_line_id
+            if not kunden_zeilen:
+                continue
+            zeilen_text = []
+            for auftrag in kunden_zeilen.order_id:
+                artikel = kunden_zeilen.filtered(lambda z, a=auftrag: z.order_id == a)
+                namen = ", ".join(artikel.product_id.mapped("display_name"))
+                zeilen_text.append(
+                    f"{auftrag.name} – {auftrag.partner_id.display_name} ({namen})"
+                )
+                lieferungen = auftrag.picking_ids.filtered(
+                    lambda p: p.state not in ("done", "cancel")
+                    and p.picking_type_code == "outgoing"
+                )
+                lieferungen.action_assign()
+                auftrag.message_post(
+                    body=_(
+                        "Eingetroffen mit %(eingang)s: %(artikel)s",
+                        eingang=picking.name,
+                        artikel=namen,
+                    ),
+                    message_type="comment",
+                    subtype_xmlid="mail.mt_note",
+                )
+            picking.message_post(
+                body=_("Für Kunden: %s", "; ".join(zeilen_text)),
+                message_type="comment",
+                subtype_xmlid="mail.mt_note",
+            )
 
     def _ebh_fahrraeder_anlegen(self):
         """Rad-Akte für jedes an einen Kunden gelieferte Fahrrad anlegen.

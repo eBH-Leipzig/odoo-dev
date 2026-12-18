@@ -33,6 +33,9 @@ class ResPartner(models.Model):
         string="Bestellhinweis",
         help="Kurz, z. B. „Versandkosten bis 4 Räder“ oder „Rabatt ab 10“.",
     )
+    # Nachbestellen bei Auftrag: alles für einen Lieferanten sammelt sich in
+    # EINER offenen Anfrage, bis jemand bestellt (statt je Kundenauftrag eine).
+    group_rfq = fields.Selection(default="all")
 
 
 GRUENDE = [
@@ -63,17 +66,48 @@ class EbhBestellvorschlag(models.TransientModel):
         "ebh.bestellvorschlag.zeile", "vorschlag_id", string="Vorschlag"
     )
     zusammenfassung = fields.Char(compute="_compute_zusammenfassung")
+    anfrage_id = fields.Many2one(
+        "purchase.order",
+        string="Offene Anfrage",
+        compute="_compute_anfrage_id",
+        help="Hierhin sammelt Odoo Räder aus Kundenaufträgen. „Bestellung "
+        "anlegen“ ergänzt diese Anfrage.",
+    )
 
-    @api.depends("zeile_ids.menge", "zeile_ids.grund", "schwelle")
+    @api.depends("partner_id")
+    def _compute_display_name(self):
+        for v in self:
+            v.display_name = _("Bestellvorschlag")
+
+    @api.depends("partner_id")
+    def _compute_anfrage_id(self):
+        for v in self:
+            v.anfrage_id = self._ebh_offene_anfrage(v.partner_id)
+
+    @api.model
+    def _ebh_offene_anfrage(self, partner):
+        if not partner:
+            return self.env["purchase.order"]
+        return self.env["purchase.order"].search(
+            [
+                ("partner_id", "=", partner.commercial_partner_id.id),
+                ("state", "in", ("draft", "sent")),
+                ("company_id", "=", self.env.company.id),
+            ],
+            order="id desc",
+            limit=1,
+        )
+
+    @api.depends("zeile_ids.menge", "zeile_ids.anfrage", "schwelle")
     def _compute_zusammenfassung(self):
         for v in self:
-            bedarf = sum(
-                z.menge
-                for z in v.zeile_ids
-                if z.grund in ("rueckstand", "grundsortiment")
-            )
-            gesamt = sum(v.zeile_ids.mapped("menge"))
-            teile = [_("Bedarf %s", bedarf), _("Vorschlag %s", gesamt)]
+            in_anfrage = sum(v.zeile_ids.mapped("anfrage"))
+            dazu = sum(v.zeile_ids.mapped("menge"))
+            teile = [
+                _("In Anfrage %s", int(in_anfrage)),
+                _("Dazu %s", dazu),
+                _("Zusammen %s", int(in_anfrage) + dazu),
+            ]
             if v.schwelle:
                 teile.append(_("Schwelle %s", v.schwelle))
             v.zusammenfassung = " · ".join(teile)
@@ -142,15 +176,28 @@ class EbhBestellvorschlag(models.TransientModel):
                 ["qty_delivered:sum"],
             )
         }
+        # Offene Anfragen (Entwürfe) beim Lieferanten – dort sammelt Odoo
+        # Räder aus Kundenaufträgen (Nachbestellen bei Auftrag)
+        anfrage = {}
+        for z in self.env["purchase.order.line"].search(
+            [
+                ("product_id", "in", produkte.ids),
+                ("order_id.state", "in", ("draft", "sent")),
+                ("order_id.partner_id", "=", partner.commercial_partner_id.id),
+            ]
+        ):
+            anfrage[z.product_id.id] = anfrage.get(z.product_id.id, 0) + z.product_qty
         heute = fields.Date.context_today(self)
         werte = []
         for p in produkte:
             o = offen.get(p.id, {"menge": 0, "auftraege": [], "seit": False})
-            frei = p.qty_available + p.incoming_qty - o["menge"]
+            in_anfrage = anfrage.get(p.id, 0)
+            frei = p.qty_available + p.incoming_qty + in_anfrage - o["menge"]
             basis = {
                 "product_id": p.id,
                 "bestand": p.qty_available,
                 "bestellt": p.incoming_qty,
+                "anfrage": in_anfrage,
                 "kunden": o["menge"],
                 "frei": frei,
                 "soll": p.ebh_sollmenge if p.ebh_grundsortiment else 0,
@@ -161,32 +208,37 @@ class EbhBestellvorschlag(models.TransientModel):
                 "info": "",
             }
             rueckstand = max(0, -frei)
-            if rueckstand:
+            if o["menge"] > p.qty_available + p.incoming_qty:
+                # Kunde wartet auf ein Rad, das noch nicht bestellt ist
                 tage = (heute - o["seit"]).days if o["seit"] else 0
+                wartet = (
+                    _("wartet seit heute")
+                    if tage == 0
+                    else _("wartet seit %s Tagen", tage)
+                )
                 basis.update(
                     menge=rueckstand,
                     grund="rueckstand",
-                    info=_(
-                        "%(auftraege)s, wartet seit %(tage)s Tagen",
-                        auftraege=", ".join(o["auftraege"]),
-                        tage=tage,
-                    ),
+                    info=", ".join(o["auftraege"])
+                    + " "
+                    + wartet
+                    + (_(" (in der Anfrage)") if in_anfrage else ""),
                 )
             fehlt = max(0, basis["soll"] - max(frei, 0))
             if fehlt:
                 basis["menge"] += fehlt
-                if not rueckstand:
+                if basis["grund"] == "kein":
                     basis["grund"] = "grundsortiment"
             werte.append(basis)
-        # Auffüllen bis zur Schwelle – nur wenn es überhaupt Bedarf gibt
+        # Auffüllen bis zur Schwelle – nur wenn es überhaupt etwas zu bestellen gibt
         schwelle = partner.commercial_partner_id.ebh_bestell_schwelle
-        summe = sum(w["menge"] for w in werte)
+        summe = sum(w["menge"] + w["anfrage"] for w in werte)
         if schwelle and 0 < summe < schwelle:
             reihenfolge = sorted(
                 werte,
                 key=lambda w: (
                     not w["grundsortiment"],
-                    w["frei"] + w["menge"],
+                    w["frei"] + w["menge"],  # wovon am wenigsten da ist
                     -w["verkauft"],
                 ),
             )
@@ -220,19 +272,25 @@ class EbhBestellvorschlag(models.TransientModel):
     def ebh_bestellung_anlegen(self):
         self.ensure_one()
         zeilen = self.zeile_ids.filtered(lambda z: z.menge > 0)
-        if not zeilen:
+        bestellung = self._ebh_offene_anfrage(self.partner_id)
+        if not zeilen and not bestellung:
             raise UserError(_("Im Vorschlag steht keine Menge."))
-        bestellung = self.env["purchase.order"].create(
-            {
-                "partner_id": self.partner_id.id,
-                "order_line": [
+        if not bestellung:
+            bestellung = self.env["purchase.order"].create(
+                {"partner_id": self.partner_id.commercial_partner_id.id}
+            )
+        for z in zeilen:
+            vorhanden = bestellung.order_line.filtered(
+                lambda x, p=z.product_id: x.product_id == p and not x.display_type
+            )[:1]
+            if vorhanden:
+                vorhanden.product_qty += z.menge
+            else:
+                bestellung.order_line = [
                     fields.Command.create(
                         {"product_id": z.product_id.id, "product_qty": z.menge}
                     )
-                    for z in zeilen
-                ],
-            }
-        )
+                ]
         return {
             "type": "ir.actions.act_window",
             "res_model": "purchase.order",
@@ -255,9 +313,51 @@ class EbhBestellvorschlagZeile(models.TransientModel):
     grundsortiment = fields.Boolean(string="Grundsort.")
     bestand = fields.Float(string="Im Lager", digits=(16, 0))
     bestellt = fields.Float(string="Unterwegs", digits=(16, 0))
+    anfrage = fields.Float(string="In Anfrage", digits=(16, 0))
     kunden = fields.Float(string="Für Kunden", digits=(16, 0))
     frei = fields.Float(string="Frei", digits=(16, 0))
     soll = fields.Integer(string="Soll")
     verkauft = fields.Float(string="Verkauft 12 Mon.", digits=(16, 0))
     menge = fields.Integer(string="Bestellen")
     info = fields.Char(string="Hinweis")
+
+
+class StockMove(models.Model):
+    _inherit = "stock.move"
+
+    def _prepare_procurement_qty(self):
+        """Nachbestellen bei Auftrag: auch das Außenlager zählt als „da“.
+
+        Odoo schaut nur in den Lagerort der Lieferung (Laden). Steht das Rad im
+        Außenlager, wird nichts bestellt – es wird umgelagert. Artikel ohne
+        Lieferant werden nicht nachbestellt (sonst bricht der Auftrag ab).
+        """
+        mengen = super()._prepare_procurement_qty()
+        verbraucht = {}
+        ergebnis = []
+        for move, menge in zip(self, mengen):
+            mtso = menge > 0 and move.rule_id.procure_method == "mts_else_mto"
+            if mtso and not (
+                move.product_id.seller_ids or move.product_id._has_confirmed_purchase()
+            ):
+                menge = 0
+            elif mtso and move.product_id.is_storable:
+                andere = (
+                    self.env["stock.warehouse"]
+                    .search([("company_id", "=", move.company_id.id)])
+                    .lot_stock_id.filtered(
+                        lambda loc, m=move: not loc._child_of(m.location_id)
+                        and not m.location_id._child_of(loc)
+                    )
+                )
+                frei = sum(
+                    move.product_id.with_context(location=loc.id).free_qty
+                    for loc in andere
+                ) - verbraucht.get(move.product_id.id, 0)
+                nehmen = min(menge, max(frei, 0))
+                verbraucht[move.product_id.id] = (
+                    verbraucht.get(move.product_id.id, 0) + nehmen
+                )
+                menge -= nehmen
+            ergebnis.append(menge)
+        return ergebnis
