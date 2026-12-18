@@ -91,6 +91,14 @@ Quellen: Cycly (Werkstatt, Auftrag, Kalender, Reparatur-Annahme), Zeitmechanik (
    Werkstatt oft vergessen. Idee: ClaudIA wertet Mails aus (was kam, zu welchem Fall),
    legt ggf. eine Bestellung an, beobachtet den Werkstattauftrag und erzeugt automatisch
    eine Rücksende-Anforderung an die Werkstatt (Altteil zurück an Lieferant).
+11. **Bestellungen aus Bestätigungsmails** (Wolfgang 18.12.2026): Räder werden in den
+   Herstellerportalen bestellt (Wolfgang meist ohne Odoo-Auftrag, Sandra schreibt gern
+   Bestellungen im System). Plan: ClaudIA liest Bestellbestätigungen im Postfach und legt
+   die Bestellung in Odoo an (Lieferant, Räder, Mengen, EK, Liefertermin, Bestellnummer
+   als Lieferantenreferenz; keine Dubletten). Odoo-Teil: öffentliche Methode „Bestellung
+   aus Bestätigung“ – bauen, wenn die KI-Funktionen mit Sandra drankommen. Bestellen im
+   Portal durch ClaudIA nur mit Freigabe direkt vor dem Absenden – vorerst nicht geplant,
+   Sandra bestellt selbst; der Bestellvorschlag ist ihre Einkaufsliste.
 9. **Rad-Durchlauf und Außenlager:** Ein Rad einmal komplett durchspielen –
    Bestellung beim Lieferanten (ohne Veloconnect), Wareneingang mit Rahmennummer,
    Außenlager/Umlagerung, Aufbau als interner Auftrag (Karl), Verkauf, Rad-Akte.
