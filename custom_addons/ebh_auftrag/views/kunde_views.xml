@@ -125,6 +125,40 @@
                 />
             </xpath>
 
+            <!-- Partnernummer oben, Referenz/Branche/Barcode weg -->
+            <xpath expr="//field[@name='category_id']" position="after">
+                <field name="ref" string="Partnernummer" />
+            </xpath>
+            <xpath expr="//page[@name='sales_purchases']//field[@name='ref']" position="replace" />
+            <xpath expr="//field[@name='industry_id']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//page[@name='sales_purchases']//field[@name='barcode']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
+            <!-- Vertragspartner (JobRad & Co.): Aufträge der Kunden, die hier abgerechnet werden -->
+            <xpath expr="//page[@name='contact_addresses']" position="before">
+                <page
+                    string="Abgerechnet für Kunden"
+                    name="ebh_fremd_auftraege"
+                    invisible="not ebh_fremd_auftrag_ids"
+                >
+                    <field name="ebh_fremd_auftrag_ids" readonly="1">
+                        <list create="0">
+                            <field name="name" string="Auftrag" />
+                            <field name="partner_id" string="Kunde" />
+                            <field name="date_order" string="Datum" widget="date" />
+                            <field name="ebh_fahrrad_id" string="Fahrrad" optional="show" />
+                            <field name="state" string="Status" widget="badge" />
+                            <field name="invoice_status" string="Abgerechnet" optional="show" />
+                            <field name="amount_total" string="Betrag" />
+                            <field name="currency_id" column_invisible="1" />
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+
             <!-- Reiter: Fahrräder · Aufträge · Ansprechpartner · Formalia -->
             <xpath expr="//page[@name='ebh_fahrraeder']" position="after">
                 <page string="Aufträge" name="ebh_auftraege" invisible="not ebh_ist_kunde">
@@ -139,6 +173,7 @@
                             <field name="ebh_ist_werkstatt" string="Werkstatt" widget="boolean" />
                             <field name="ebh_werkstatt_status" string="Werkstatt-Status" />
                             <field name="ebh_was_steht_an" string="Was steht an" optional="show" />
+                            <field name="partner_invoice_id" string="Rechnung an" optional="show" />
                             <field name="state" string="Status" widget="badge" />
                             <field name="amount_total" string="Betrag" sum="Summe" />
                             <field name="currency_id" column_invisible="1" />

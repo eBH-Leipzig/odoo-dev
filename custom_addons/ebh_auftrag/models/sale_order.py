@@ -491,10 +491,21 @@ class SaleOrder(models.Model):
     def _prepare_invoice(self):
         vals = super()._prepare_invoice()
         rad = self.ebh_fahrrad_id
+        rahmennummer = rad.rahmennummer
+        if not rad:
+            # Radverkauf: das Rad steht an der Position bzw. in der Lieferung
+            lots = self.order_line.ebh_lot_id or self.picking_ids.filtered(
+                lambda p: p.state == "done"
+            ).move_line_ids.lot_id.filtered("ebh_ist_fahrrad")
+            if len(lots) == 1:
+                rad = self.env["ebh.fahrrad"].search(
+                    [("lot_id", "=", lots.id)], limit=1
+                )
+                rahmennummer = rad.rahmennummer or lots.ref
         vals.update(
             {
                 "ebh_fahrrad_id": rad.id,
-                "ebh_rahmennummer": rad.rahmennummer,
+                "ebh_rahmennummer": rahmennummer,
                 "ebh_fallnummer": self.ebh_fallnummer,
                 "ebh_schadenart": self.ebh_schadenart,
                 "ebh_leasing_vertrag": rad.leasing_vertrag,

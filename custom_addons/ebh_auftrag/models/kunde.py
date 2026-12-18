@@ -69,6 +69,30 @@ class ResPartner(models.Model):
         help="Wie die (letzte) Einwilligung kam. Wer und wann steht im Verlauf.",
     )
 
+    ebh_fremd_auftrag_ids = fields.Many2many(
+        "sale.order",
+        string="Abgerechnet für Kunden",
+        compute="_compute_ebh_fremd_auftrag_ids",
+        help="Aufträge anderer Kunden, die (ganz oder teilweise) an diesen "
+        "Partner abgerechnet werden, z. B. bei JobRad.",
+    )
+
+    def _compute_ebh_fremd_auftrag_ids(self):
+        for p in self:
+            if not p.id:
+                p.ebh_fremd_auftrag_ids = False
+                continue
+            p.ebh_fremd_auftrag_ids = self.env["sale.order"].search(
+                [
+                    ("partner_id", "!=", p.id),
+                    "|",
+                    ("partner_invoice_id", "=", p.id),
+                    ("order_line.ebh_rechnungsempfaenger_id", "=", p.id),
+                ],
+                order="date_order desc",
+                limit=200,
+            )
+
     # ---------------------------------------------------------------- Rollen
     @api.depends("customer_rank", "supplier_rank")
     def _compute_ebh_rolle(self):
@@ -123,8 +147,16 @@ class ResPartner(models.Model):
     # ---------------------------------------------------------------- Werbung
     @api.model_create_multi
     def create(self, vals_list):
+        nummern = (
+            self.env["ir.sequence"]
+            .sudo()
+            .search([("code", "=", "ebh.partner")], limit=1)
+        )
         for vals in vals_list:
             self._ebh_werbung_datum(vals)
+            # Partnernummer für neue Firmen/Personen (nicht für Ansprechpartner)
+            if nummern and not vals.get("ref") and not vals.get("parent_id"):
+                vals["ref"] = nummern.next_by_id()
         partner = super().create(vals_list)
         if any("ebh_kundengruppe" in v for v in vals_list):
             partner._ebh_kundengruppe_anwenden()

@@ -93,3 +93,72 @@ class TestKunde(TransactionCase):
         self.assertEqual(auftrag.partner_id, kunde)
         self.assertEqual(auftrag.ebh_fahrrad_id, rad)
         self.assertTrue(auftrag.ebh_ist_werkstatt)
+
+    def test_jobrad_rechnung_mit_rad_und_endkunde(self):
+        """Radverkauf über JobRad: Rad-Akte beim Kunden, Rechnung an JobRad mit
+        Rahmennummer, bei JobRad unter „Abgerechnet für Kunden“ zu finden."""
+        self.env["ir.sequence"].create(
+            {"name": "Test Partnernr", "code": "ebh.partner", "number_next": 10000}
+        )
+        jobrad = self.env["res.partner"].create(
+            {"name": "Test JobRad", "is_company": True}
+        )
+        kunde = self.env["res.partner"].create({"name": "Test Dienstradler"})
+        self.assertTrue(kunde.ref, "neue Kontakte bekommen eine Partnernummer")
+        kat = self.env["product.category"].create(
+            {"name": "Test Räder JR", "ebh_fahrrad": True}
+        )
+        rad = self.env["product.product"].create(
+            {
+                "name": "Test Rad JR",
+                "type": "consu",
+                "categ_id": kat.id,
+                "list_price": 3000,
+            }
+        )
+        lager = (
+            self.env["stock.warehouse"]
+            .search([("company_id", "=", self.env.company.id)], limit=1)
+            .lot_stock_id
+        )
+        lot = self.env["stock.lot"].create({"name": "EBH-JR1", "product_id": rad.id})
+        self.env["stock.quant"]._update_available_quantity(rad, lager, 1, lot_id=lot)
+        auftrag = self.env["sale.order"].create(
+            {
+                "partner_id": kunde.id,
+                "partner_invoice_id": jobrad.id,
+                "order_line": [
+                    (
+                        0,
+                        0,
+                        {
+                            "product_id": rad.id,
+                            "product_uom_qty": 1,
+                            "ebh_lot_id": lot.id,
+                        },
+                    )
+                ],
+            }
+        )
+        auftrag.order_line.ebh_rahmennummer = "JR-RN-1"
+        auftrag.action_confirm()
+        lieferung = auftrag.picking_ids
+        lieferung.action_assign()
+        lieferung.move_ids.picked = True
+        lieferung._action_done()
+        rechnung = auftrag._create_invoices()
+        self.assertEqual(rechnung.partner_id, jobrad)
+        self.assertEqual(rechnung.partner_shipping_id, kunde)
+        self.assertEqual(rechnung.ebh_rahmennummer, "JR-RN-1")
+        self.assertEqual(rechnung.ebh_fahrrad_id.partner_id, kunde)
+        self.assertIn(auftrag, jobrad.ebh_fremd_auftrag_ids)
+        gefunden = self.env["account.move"].search(
+            [
+                (
+                    "invoice_line_ids.sale_line_ids.order_id.partner_id",
+                    "child_of",
+                    kunde.id,
+                )
+            ]
+        )
+        self.assertIn(rechnung, gefunden)

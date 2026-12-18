@@ -258,6 +258,13 @@ def nummernkreise():
             "number_next": 57000, "implementation": "no_gap", "company_id": False,
         })
         melde("Nummernkreis Artikelnummer ab 57000 angelegt")
+    # Partnernummer: Cycly-Kunden behalten ihre Nummer (bis ~9.600), neue ab 10000
+    if not env["ir.sequence"].search([("code", "=", "ebh.partner")], limit=1):
+        env["ir.sequence"].create({
+            "name": "Partnernummer", "code": "ebh.partner", "padding": 0,
+            "number_next": 10000, "implementation": "no_gap", "company_id": False,
+        })
+        melde("Nummernkreis Partnernummer ab 10000 angelegt (vor Übernahme an Cycly anpassen)")
 
 
 REGEL_ARTIKEL = """# Artikelnummer: Artikel mit genau einer Variante ohne Interne Referenz bekommen die nächste Nummer

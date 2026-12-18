@@ -19,6 +19,41 @@
         </field>
     </record>
 
+    <!-- Rechnungsliste: Endkunde und Rahmennummer – Rechnungen an JobRad & Co.
+         auch über den Kunden finden -->
+    <record id="ebh_invoice_list_endkunde" model="ir.ui.view">
+        <field name="name">account.move.list.ebh.endkunde</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_invoice_tree" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='invoice_date']" position="before">
+                <field
+                    name="partner_shipping_id"
+                    string="Endkunde"
+                    optional="show"
+                    column_invisible="context.get('default_move_type') in ('in_invoice', 'in_refund', 'in_receipt')"
+                />
+                <field name="ebh_rahmennummer" optional="hide" />
+            </xpath>
+        </field>
+    </record>
+
+    <record id="ebh_invoice_search_endkunde" model="ir.ui.view">
+        <field name="name">account.move.search.ebh.endkunde</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_account_invoice_filter" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field
+                    name="partner_shipping_id"
+                    string="Endkunde"
+                    filter_domain="['|', ('partner_shipping_id', 'child_of', self), ('invoice_line_ids.sale_line_ids.order_id.partner_id', 'child_of', self)]"
+                />
+                <field name="ebh_rahmennummer" />
+            </xpath>
+        </field>
+    </record>
+
     <!-- Auf der Rechnung: Rad, Rahmennummer, Fall/Schaden, Leasing/Versicherung -->
     <template id="report_invoice_document_ebh_fahrrad" inherit_id="account.report_invoice_document">
         <xpath expr="//div[@id='informations']" position="after">
