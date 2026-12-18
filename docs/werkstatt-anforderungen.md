@@ -125,6 +125,8 @@ Quellen: Cycly (Werkstatt, Auftrag, Kalender, Reparatur-Annahme), Zeitmechanik (
    - Fahrräder: Liste bleibt im Hauptteil (kein eigener Reiter), darunter direkt ein
      vollständiges Formular „Neues Rad“, damit Räder nicht halb gefüllt bleiben.
    - Knöpfe oben bei Kunden: Meetings, Einkäufe, Los-/Seriennummern weg.
+   - Unten ein Reiter „Aufträge“ mit allen Aufträgen des Kunden (wie der Knopf
+     „Verkauf“ oben) – Reiter sind präsenter als die Knöpfe oben.
    - Rechte Leiste wie bei Aufträgen (Neue Notiz, Aktion planen, Verlauf). Regel gegen
      verstreute Infos: Auftragsbezogenes steht im Auftrag, Personbezogenes beim Kunden;
      beim Kunden rechts zusätzlich die offenen Aufträge mit ihrem „Was steht an“ (nur
