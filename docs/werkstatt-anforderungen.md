@@ -106,6 +106,24 @@ Quellen: Cycly (Werkstatt, Auftrag, Kalender, Reparatur-Annahme), Zeitmechanik (
    Motor, Elektronik, Akku, Software, Licht, Helme, Pumpen, Marken wie VanMoof/Prophete …).
    In Cycly nett gemacht, aber wenig genutzt, weil es nicht im Bewusstsein ist – also auch
    besprechen, wie es im Alltag präsenter wird. Bei Gelegenheit mit Wolfgang besprechen.
+13. **Kundenformular aufräumen, Kunden/Lieferanten trennen** (Wolfgang 18.12.2026, Bau geplant
+   Nacht 18./19.12.):
+   - Menüpunkte „Kunden“ und „Lieferanten“ getrennt, Anlegen direkt als Kunde bzw.
+     Lieferant; Auswahl „Kunde / Lieferant“ im Formular, beides möglich → in beiden Listen.
+   - Kunden schlank: oben Name (Vor-/Nachname wie Cycly, für die Anrede), Adresse,
+     Mobil, Festnetz, Mail. Weg bzw. nur für Lieferanten: Einkauf, Lager,
+     Incoterms, Vertriebsmitarbeiter, „ungewöhnlicher Rechnungsbetrag/-datum“
+     (Odoo-Warnung für Eingangsrechnungen). Steuerinfos bleiben (Hersteller-Abrechnung).
+     Verknüpfte Kontakte bleiben, aber unauffällig.
+   - Rechnungsversand für Kunden vorbelegen: per Mail, ZUGFeRD (erzeugt Odoo selbst,
+     keine Kosten), SEPA-QR-Code auf der Rechnung.
+   - Werbeeinwilligung je Kanal (Mail, WhatsApp, ggf. SMS/Brief) mit Protokoll: wann,
+     wie (Laden, Formular, Webshop), wer – Änderungen im Verlauf. Ersetzt das
+     Feld „Keine Werbung“.
+   - Schlagwörter sichtbar fürs Marketing.
+   - Aus Cycly zusätzlich: Geburtsdatum (Cycly hat eine Geburtstagsliste), Kundengruppe
+     Privat / Geschäft / igL §13b (→ Steuerposition), Akquise (wie gefunden, Vermittler).
+   - Fahrräder auf der Kundenseite neu und besser darstellen.
 9. **Rad-Durchlauf und Außenlager:** Ein Rad einmal komplett durchspielen –
    Bestellung beim Lieferanten (ohne Veloconnect), Wareneingang mit Rahmennummer,
    Außenlager/Umlagerung, Aufbau als interner Auftrag (Karl), Verkauf, Rad-Akte.
