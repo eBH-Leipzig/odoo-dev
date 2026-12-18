@@ -131,7 +131,16 @@ class EbhVcArtikel(models.TransientModel):
             ]
         if self.auftrag_id:
             self.auftrag_id.order_line = [
-                (0, 0, {"product_id": produkt.id, "product_uom_qty": self.menge})
+                (
+                    0,
+                    0,
+                    {
+                        "product_id": produkt.id,
+                        "product_uom_qty": self.menge,
+                        # Nachbestellung dort, wo gesucht wurde
+                        "ebh_lieferant_id": self.partner_id.commercial_partner_id.id,
+                    },
+                )
             ]
         return {"type": "ir.actions.act_window_close"}
 

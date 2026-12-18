@@ -128,6 +128,7 @@
                 expr="//field[@name='order_line']/list/column[@name='product_and_description']"
                 position="after"
             >
+                <field name="ebh_billiger" optional="show" class="text-warning" />
                 <field
                     name="ebh_kunde_id"
                     optional="show"
@@ -167,6 +168,26 @@
             <xpath expr="//field[@name='categ_id']" position="after">
                 <field name="ebh_grundsortiment" />
                 <field name="ebh_sollmenge" invisible="not ebh_grundsortiment" />
+            </xpath>
+        </field>
+    </record>
+
+    <record id="ebh_sale_order_form_lieferant" model="ir.ui.view">
+        <field name="name">sale.order.form.ebh.lieferant</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form" />
+        <field name="arch" type="xml">
+            <xpath
+                expr="//field[@name='order_line']/list/column[@name='sol_qty']"
+                position="before"
+            >
+                <field name="ebh_lieferant_auswahl_ids" column_invisible="1" />
+                <field
+                    name="ebh_lieferant_id"
+                    optional="hide"
+                    options="{'no_create': True, 'no_open': True}"
+                    placeholder="günstigster"
+                />
             </xpath>
         </field>
     </record>

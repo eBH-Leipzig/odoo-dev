@@ -341,3 +341,78 @@ class TestNachbestellenBeiAuftrag(TransactionCase):
         zeile = self.env["purchase.order.line"].new({"ebh_kunde_id": kunde.id})
         zeile._onchange_ebh_kunde_id()
         self.assertEqual(zeile.ebh_auftrag_id, auftrag)
+
+
+class TestLieferantJePosition(TransactionCase):
+    """Lieferant in der Auftragsposition und Hinweis „Billiger bei …“."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        route = cls.env.ref("stock.route_warehouse0_mto").with_context(
+            active_test=False
+        )
+        route.active = True
+        cls.wh = cls.env["stock.warehouse"].search(
+            [("company_id", "=", cls.env.company.id)], limit=1
+        )
+        (route.rule_ids | cls.wh.mto_pull_id).write(
+            {"active": True, "procure_method": "mts_else_mto"}
+        )
+        cls.kunde = cls.env["res.partner"].create({"name": "Test Kunde LP"})
+        cls.hartje = cls.env["res.partner"].create(
+            {"name": "Test Hartje LP", "is_company": True}
+        )
+        cls.grofa = cls.env["res.partner"].create(
+            {"name": "Test Grofa LP", "is_company": True}
+        )
+        cls.belag = cls.env["product.product"].create(
+            {
+                "name": "Test Bremsbelag CBP-530",
+                "type": "consu",
+                "is_storable": True,
+                "route_ids": [(4, route.id)],
+                "seller_ids": [
+                    (0, 0, {"partner_id": cls.hartje.id, "price": 5.39}),
+                    (0, 0, {"partner_id": cls.grofa.id, "price": 4.90}),
+                ],
+            }
+        )
+
+    def _belag_verkaufen(self, lieferant=None):
+        auftrag = self.env["sale.order"].create(
+            {
+                "partner_id": self.kunde.id,
+                "warehouse_id": self.wh.id,
+                "order_line": [
+                    (
+                        0,
+                        0,
+                        {
+                            "product_id": self.belag.id,
+                            "product_uom_qty": 2,
+                            "ebh_lieferant_id": lieferant and lieferant.id,
+                        },
+                    )
+                ],
+            }
+        )
+        auftrag.action_confirm()
+        return self.env["purchase.order.line"].search(
+            [("product_id", "=", self.belag.id), ("state", "=", "draft")]
+        )
+
+    def test_nachbestellung_beim_gewaehlten_lieferanten(self):
+        """Happy Path: Lieferant der Position gewinnt, Hinweis nennt den billigeren."""
+        zeile = self._belag_verkaufen(self.hartje)
+        self.assertEqual(zeile.order_id.partner_id, self.hartje)
+        self.assertEqual(zeile.price_unit, 5.39)
+        self.assertTrue(
+            zeile.ebh_billiger.startswith("Billiger bei Test Grofa LP: 4,90")
+        )
+
+    def test_ohne_lieferant_der_guenstigste(self):
+        """Edge Case: leer → Odoo nimmt den günstigsten, kein Hinweis."""
+        zeile = self._belag_verkaufen()
+        self.assertEqual(zeile.order_id.partner_id, self.grofa)
+        self.assertFalse(zeile.ebh_billiger)

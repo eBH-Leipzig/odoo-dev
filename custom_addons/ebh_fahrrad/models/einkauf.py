@@ -20,6 +20,42 @@ class ProductProduct(models.Model):
         help="So viele Räder dieser Variante sollen da sein (Grundsortiment).",
     )
 
+    def _ebh_billiger_bei(self, partner, preis, menge=1.0, waehrung=None):
+        """Günstigerer Lieferant als `partner` zum Preis `preis`? → Text oder "".
+
+        Nur ein Hinweis, keine EK-Optimierung: gültige Lieferanten-Einträge
+        (Datum, Mindestmenge), Preis nach Rabatt, in der Währung der Bestellung.
+        """
+        self.ensure_one()
+        firma = self.env.company
+        waehrung = waehrung or firma.currency_id
+        heute = fields.Date.context_today(self)
+        eigener = partner.commercial_partner_id if partner else partner
+        bester = None
+        for info in self._prepare_sellers():
+            if eigener and info.partner_id.commercial_partner_id == eigener:
+                continue
+            if info.date_start and info.date_start > heute:
+                continue
+            if info.date_end and info.date_end < heute:
+                continue
+            if info.min_qty and info.min_qty > menge:
+                continue
+            ek = info.currency_id._convert(
+                info.price_discounted, waehrung, firma, heute
+            )
+            if not ek:
+                continue
+            if bester is None or ek < bester[1]:
+                bester = (info.partner_id, ek)
+        if bester and bester[1] < preis - 0.005:
+            return _(
+                "Billiger bei %(lieferant)s: %(preis)s",
+                lieferant=bester[0].commercial_partner_id.display_name,
+                preis=f"{bester[1]:.2f} {waehrung.symbol}".replace(".", ","),
+            )
+        return ""
+
 
 class ResPartner(models.Model):
     _inherit = "res.partner"
@@ -229,6 +265,12 @@ class EbhBestellvorschlag(models.TransientModel):
                 basis["menge"] += fehlt
                 if basis["grund"] == "kein":
                     basis["grund"] = "grundsortiment"
+            eigen = p._select_seller(partner_id=partner.commercial_partner_id)
+            billiger = (
+                p._ebh_billiger_bei(partner, eigen.price_discounted) if eigen else ""
+            )
+            if billiger:
+                basis["info"] = " · ".join(t for t in (basis["info"], billiger) if t)
             werte.append(basis)
         # Auffüllen bis zur Schwelle – nur wenn es überhaupt etwas zu bestellen gibt
         schwelle = partner.commercial_partner_id.ebh_bestell_schwelle
@@ -325,6 +367,14 @@ class EbhBestellvorschlagZeile(models.TransientModel):
 class StockMove(models.Model):
     _inherit = "stock.move"
 
+    def _prepare_procurement_values(self):
+        """Lieferant aus der Auftragsposition (z. B. Veloconnect-Suche) mitgeben."""
+        werte = super()._prepare_procurement_values()
+        lieferant = self.sale_line_id.ebh_lieferant_id
+        if lieferant:
+            werte["procurement_partner"] = lieferant.commercial_partner_id
+        return werte
+
     def _prepare_procurement_qty(self):
         """Nachbestellen bei Auftrag: auch das Außenlager zählt als „da“.
 
@@ -388,6 +438,12 @@ class PurchaseOrderLine(models.Model):
 
     _inherit = "purchase.order.line"
 
+    ebh_billiger = fields.Char(
+        string="Billiger bei",
+        compute="_compute_ebh_billiger",
+        help="Hinweis, wenn ein anderer Lieferant den Artikel günstiger führt "
+        "(laut Lieferanten-Einträgen am Artikel).",
+    )
     ebh_auftrag_id = fields.Many2one(
         "sale.order",
         string="Für Auftrag",
@@ -411,6 +467,23 @@ class PurchaseOrderLine(models.Model):
     )
 
     @api.depends("sale_line_id")
+    @api.depends("product_id", "price_unit", "discount", "product_qty", "partner_id")
+    def _compute_ebh_billiger(self):
+        for zeile in self:
+            if not zeile.product_id or zeile.display_type:
+                zeile.ebh_billiger = False
+                continue
+            netto = zeile.price_unit * (1 - (zeile.discount or 0) / 100)
+            zeile.ebh_billiger = (
+                zeile.product_id._ebh_billiger_bei(
+                    zeile.order_id.partner_id,
+                    netto,
+                    zeile.product_qty or 1,
+                    zeile.order_id.currency_id,
+                )
+                or False
+            )
+
     def _compute_ebh_auftrag_id(self):
         for zeile in self:
             if zeile.sale_line_id:
@@ -499,3 +572,40 @@ class PurchaseOrderLine(models.Model):
                 message_type="comment",
                 subtype_xmlid="mail.mt_note",
             )
+
+
+class SaleOrderLineLieferant(models.Model):
+    """Lieferant je Auftragsposition: wohin die Nachbestellung geht.
+
+    Leer = Odoo wählt selbst (günstigster EK, dann Reihenfolge am Artikel).
+    Gesetzt z. B. vom Veloconnect-Dialog: der Lieferant, bei dem gesucht wurde.
+    """
+
+    _inherit = "sale.order.line"
+
+    ebh_lieferant_auswahl_ids = fields.Many2many(
+        "res.partner", compute="_compute_ebh_lieferant_auswahl_ids"
+    )
+    ebh_lieferant_id = fields.Many2one(
+        "res.partner",
+        string="Lieferant",
+        copy=False,
+        domain="[('id', 'in', ebh_lieferant_auswahl_ids)]",
+        help="Bei wem nachbestellt wird, wenn der Artikel fehlt. Leer = der "
+        "günstigste Lieferant am Artikel.",
+    )
+
+    @api.depends("product_id")
+    def _compute_ebh_lieferant_auswahl_ids(self):
+        for zeile in self:
+            zeile.ebh_lieferant_auswahl_ids = (
+                zeile.product_id.seller_ids.partner_id.commercial_partner_id
+            )
+
+    @api.onchange("product_id")
+    def _onchange_product_id_ebh_lieferant(self):
+        if (
+            self.ebh_lieferant_id
+            and self.ebh_lieferant_id not in self.ebh_lieferant_auswahl_ids
+        ):
+            self.ebh_lieferant_id = False
