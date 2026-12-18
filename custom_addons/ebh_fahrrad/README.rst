@@ -31,8 +31,11 @@ Voraussetzungen in der Datenbank:
 Räder im Lager (ab 20.0.1.4.0)
 ==============================
 
-* **Wareneingang:** „Seriennummern generieren“ vergibt EBH-Nummern, die Nummer
-  kommt auf den Karton. Rahmennummer bleibt leer.
+* **Wareneingang:** „Einbuchen“ vergibt fehlende EBH-Nummern selbst (von Hand
+  eingetragene bleiben) und schreibt sie in den Verlauf; die Nummer kommt auf
+  den Karton. Rahmennummer bleibt leer.
+* Knöpfe statt „Validieren“: Einbuchen (Eingang), Ausliefern (Lieferung),
+  Umlagern (intern).
 * **Angebot/Auftrag:** nur das Modell, keine Nummer nötig.
 * **Aufbau:** Im Auftrag an der Rad-Position „Rad (EBH-Nr.)“ wählen (nur Räder
   dieses Modells im Bestand) und die Rahmennummer eintragen. Die Lieferung nimmt

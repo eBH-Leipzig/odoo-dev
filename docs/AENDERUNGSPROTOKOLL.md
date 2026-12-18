@@ -224,5 +224,6 @@ Rad einmal durchgespielt (Bestellung bei Lemmo → Wareneingang Außenlager → 
 | Art | Änderung | Details |
 |---|---|---|
 | [MODUL] | `ebh_fahrrad` 20.0.1.4.0 | Artikel in Fahrrad-Kategorien automatisch: Lagerbestand, Seriennummer, Nummernkreis EBH-. Auftragsposition: „Rad (EBH-Nr.)“ (nur Räder des Modells im Bestand) + Rahmennummer → Lieferung nimmt genau dieses Rad, Hinweis wenn es noch im Außenlager steht; ein Rad nur in einem offenen Auftrag, Menge 1. Menü „Fahrräder › Räder im Bestand“ (EBH-Nr., Modell, Lager, Rahmennummer, Aufgebaut; Rahmennummer direkt nachtragen). Rahmennummer eindeutig, Korrektur zieht in die Rad-Akte. 6 neue Tests |
+| [MODUL] | `ebh_fahrrad` 20.0.1.5.0 | Wareneingang: „Einbuchen“ vergibt fehlende EBH-Nummern automatisch (Liste im Verlauf des Eingangs), kein „Seriennummern generieren“ mehr nötig. Knopf „Validieren“ heißt jetzt Einbuchen / Ausliefern / Umlagern. 1 neuer Test |
 | [TEST] | DEV | P00001 (2 × TEST eBike bei Lemmo), AUS/IN/00001 (EBH-0001/0002), WH/INT/00001, Montageauftrag S00011, Verkauf S00012 mit Rad-Akte. Lieferant Lemmo mit EK 1.800 € am TEST-Rad |
 | [EINST] | DEV | Partner aus der Einrichtung als Firma markiert (das Skript macht das schon) |

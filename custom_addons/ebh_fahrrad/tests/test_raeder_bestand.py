@@ -126,3 +126,41 @@ class TestRaederBestand(TransactionCase):
         self.assertIn(offen, lots)
         self.assertFalse(offen.ebh_aufgebaut)
         self.assertTrue(aufgebaut.ebh_aufgebaut)
+
+    def test_wareneingang_vergibt_ebh_nummern(self):
+        """Einbuchen ohne Seriennummern: Odoo vergibt EBH-Nummern selbst."""
+        lieferant = self.env["res.partner"].create({"name": "Test Lieferant Räder"})
+        eingang = self.env["stock.picking"].create(
+            {
+                "picking_type_id": self.warehouse.in_type_id.id,
+                "partner_id": lieferant.id,
+                "move_ids": [
+                    (
+                        0,
+                        0,
+                        {
+                            "product_id": self.modell_x.id,
+                            "product_uom_qty": 3,
+                            "location_id": self.ref("stock.stock_location_suppliers"),
+                            "location_dest_id": self.warehouse.lot_stock_id.id,
+                        },
+                    )
+                ],
+            }
+        )
+        eingang.action_confirm()
+        # eine Nummer von Hand eingetragen, der Rest bleibt leer
+        eingang.move_line_ids[0].lot_name = "EBH-HAND"
+        eingang.button_validate()
+        self.assertEqual(eingang.state, "done")
+        lots = eingang.move_line_ids.lot_id
+        self.assertEqual(len(lots), 3)
+        self.assertIn("EBH-HAND", lots.mapped("name"))
+        automatisch = lots.filtered(lambda x: x.name != "EBH-HAND")
+        self.assertTrue(all(n.startswith("EBH-") for n in automatisch.mapped("name")))
+        self.assertFalse(any(lots.mapped("ebh_aufgebaut")))
+        nachricht = eingang.message_ids.filtered(
+            lambda m: "EBH-Nummern vergeben" in (m.body or "")
+        )
+        self.assertTrue(nachricht)
+        self.assertNotIn("EBH-HAND", nachricht.body)

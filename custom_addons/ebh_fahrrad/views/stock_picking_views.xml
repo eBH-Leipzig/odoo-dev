@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- „Validieren“ verständlich benennen: Einbuchen / Ausliefern / Umlagern -->
+    <record id="ebh_picking_form_knoepfe" model="ir.ui.view">
+        <field name="name">stock.picking.form.ebh.knoepfe</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form" />
+        <field name="arch" type="xml">
+            <xpath
+                expr="//header/button[@name='button_validate'][hasclass('oe_highlight')]"
+                position="replace"
+            >
+                <button
+                    name="button_validate"
+                    string="Einbuchen"
+                    type="object"
+                    class="oe_highlight"
+                    groups="stock.group_stock_user"
+                    data-hotkey="v"
+                    invisible="validate_button_style != 'primary' or picking_type_code != 'incoming'"
+                />
+                <button
+                    name="button_validate"
+                    string="Ausliefern"
+                    type="object"
+                    class="oe_highlight"
+                    groups="stock.group_stock_user"
+                    data-hotkey="v"
+                    invisible="validate_button_style != 'primary' or picking_type_code != 'outgoing'"
+                />
+                <button
+                    name="button_validate"
+                    string="Umlagern"
+                    type="object"
+                    class="oe_highlight"
+                    groups="stock.group_stock_user"
+                    data-hotkey="v"
+                    invisible="validate_button_style != 'primary' or picking_type_code != 'internal'"
+                />
+                <button
+                    name="button_validate"
+                    string="Buchen"
+                    type="object"
+                    class="oe_highlight"
+                    groups="stock.group_stock_user"
+                    data-hotkey="v"
+                    invisible="validate_button_style != 'primary' or picking_type_code in ('incoming', 'outgoing', 'internal')"
+                />
+            </xpath>
+            <xpath
+                expr="//header/button[@name='button_validate'][hasclass('btn-secondary')]"
+                position="replace"
+            >
+                <button
+                    name="button_validate"
+                    string="Einbuchen"
+                    type="object"
+                    class="btn-secondary"
+                    groups="stock.group_stock_user"
+                    data-hotkey="v"
+                    invisible="validate_button_style != 'secondary' or picking_type_code != 'incoming'"
+                />
+                <button
+                    name="button_validate"
+                    string="Ausliefern"
+                    type="object"
+                    class="btn-secondary"
+                    groups="stock.group_stock_user"
+                    data-hotkey="v"
+                    invisible="validate_button_style != 'secondary' or picking_type_code != 'outgoing'"
+                />
+                <button
+                    name="button_validate"
+                    string="Umlagern"
+                    type="object"
+                    class="btn-secondary"
+                    groups="stock.group_stock_user"
+                    data-hotkey="v"
+                    invisible="validate_button_style != 'secondary' or picking_type_code != 'internal'"
+                />
+                <button
+                    name="button_validate"
+                    string="Buchen"
+                    type="object"
+                    class="btn-secondary"
+                    groups="stock.group_stock_user"
+                    data-hotkey="v"
+                    invisible="validate_button_style != 'secondary' or picking_type_code in ('incoming', 'outgoing', 'internal')"
+                />
+            </xpath>
+        </field>
+    </record>
+</odoo>

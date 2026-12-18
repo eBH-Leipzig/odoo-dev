@@ -13,8 +13,52 @@ class StockPicking(models.Model):
         return res
 
     def button_validate(self):
+        self._ebh_nummern_vergeben()
         self._ebh_raeder_aus_auftrag()
         return super().button_validate()
+
+    def _ebh_nummern_vergeben(self):
+        """Wareneingang: fehlende EBH-Nummern für Räder selbst vergeben.
+
+        Niemand muss „Seriennummern generieren“ klicken. Von Hand eingetragene
+        Nummern bleiben. Die vergebenen Nummern stehen im Verlauf (für die
+        Kartons).
+        """
+        for picking in self.filtered(lambda p: p.picking_type_code == "incoming"):
+            vergeben = []
+            for move in picking.move_ids:
+                produkt = move.product_id
+                if (
+                    move.state in ("done", "cancel")
+                    or produkt.tracking != "serial"
+                    or not produkt.lot_sequence_id
+                    or not produkt.categ_id
+                    or not produkt.categ_id.ebh_ist_fahrrad()
+                ):
+                    continue
+                for zeile in move.move_line_ids:
+                    if zeile.lot_id or zeile.lot_name or zeile.quantity <= 0:
+                        continue
+                    anzahl = int(zeile.quantity)
+                    zeile.write(
+                        {
+                            "quantity": 1,
+                            "lot_name": produkt.lot_sequence_id.next_by_id(),
+                        }
+                    )
+                    vergeben.append(zeile.lot_name)
+                    for _i in range(anzahl - 1):
+                        neu = zeile.copy(
+                            {
+                                "quantity": 1,
+                                "lot_name": produkt.lot_sequence_id.next_by_id(),
+                            }
+                        )
+                        vergeben.append(neu.lot_name)
+            if vergeben:
+                picking.message_post(
+                    body=_("EBH-Nummern vergeben: %s", ", ".join(vergeben))
+                )
 
     def _ebh_raeder_aus_auftrag(self):
         """Im Auftrag gewähltes Rad (EBH-Nr.) in die Lieferung übernehmen.
