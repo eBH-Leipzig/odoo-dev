@@ -95,6 +95,7 @@ class TestVeloconnect(TransactionCase):
             }
         )
         cls.kunde = cls.env["res.partner"].create({"name": "Test Kunde VC"})
+        cls.kategorie = cls.env["product.category"].create({"name": "Test Teile VC"})
 
     def _post(self, text):
         return patch(
@@ -120,11 +121,16 @@ class TestVeloconnect(TransactionCase):
         self.assertEqual(dialog.uvp, 14.95)
         self.assertEqual(dialog.ean, "4024567890123")
         self.assertEqual(dialog.verfuegbarkeit, "lieferbar")
+        self.assertFalse(dialog.vorhanden_id)
+        with self.assertRaisesRegex(UserError, "Kategorie"):
+            dialog.ebh_uebernehmen()
+        dialog.kategorie_id = self.kategorie
         dialog.ebh_uebernehmen()
         zeile = auftrag.order_line
         self.assertEqual(zeile.product_uom_qty, 2)
         produkt = zeile.product_id
         self.assertEqual(produkt.barcode, "4024567890123")
+        self.assertEqual(produkt.categ_id, self.kategorie)
         self.assertEqual(produkt.list_price, 14.95)
         self.assertEqual(produkt.seller_ids.partner_id, self.hartje)
         self.assertEqual(produkt.seller_ids.product_code, "CT-4711")
@@ -138,7 +144,7 @@ class TestVeloconnect(TransactionCase):
         dialog = (
             self.env["ebh.vc.artikel"]
             .with_context(default_bestellung_id=bestellung.id)
-            .create({"suche": "CT-4711"})
+            .create({"suche": "CT-4711", "kategorie_id": self.kategorie.id})
         )
         self.assertEqual(dialog.partner_id, self.hartje, "Lieferant aus der Bestellung")
         with self._post(ARTIKEL):
@@ -155,7 +161,7 @@ class TestVeloconnect(TransactionCase):
                 "bestellung_id": anderer.id,
             }
         )
-        with self._post(ARTIKEL), self.assertRaises(UserError):
+        with self._post(ARTIKEL), self.assertRaisesRegex(UserError, "geht an"):
             dialog2.ebh_uebernehmen()
 
     def test_fehler_verstaendlich(self):
@@ -204,6 +210,7 @@ class TestVeloconnect(TransactionCase):
         self.assertFalse(dialog.geholt)
         self.assertEqual(len(dialog.treffer_ids), 2)
         dialog.treffer_ids.filtered(lambda t: t.nummer == "08174279").ebh_nehmen()
+        dialog.kategorie_id = self.kategorie
         self.assertTrue(dialog.geholt)
         self.assertEqual(dialog.nummer, "08174279")
         self.assertFalse(dialog.treffer_ids)

@@ -51,6 +51,15 @@ class EbhVcArtikel(models.TransientModel):
     verfuegbarkeit = fields.Char(string="Verfügbarkeit", readonly=True)
     menge_lieferbar = fields.Float(string="Menge lieferbar", readonly=True)
     lieferdatum = fields.Char(string="Lieferbar ab", readonly=True)
+    vorhanden_id = fields.Many2one(
+        "product.product", string="Schon vorhanden", readonly=True
+    )
+    kategorie_id = fields.Many2one(
+        "product.category",
+        string="Kategorie",
+        help="Für neue Artikel: daran hängen Nachbestellen und bei Fahrrädern die "
+        "EBH-Nummer.",
+    )
 
     @api.depends("treffer_ids", "treffer_gesamt")
     def _compute_treffer_hinweis(self):
@@ -84,7 +93,14 @@ class EbhVcArtikel(models.TransientModel):
         }
 
     def _daten_setzen(self, daten):
-        self.write(dict({k: daten.get(k) for k in FELDER}, geholt=True))
+        vorhanden, _info = self.partner_id._ebh_vc_vorhanden(daten)
+        self.write(
+            dict(
+                {k: daten.get(k) for k in FELDER},
+                geholt=True,
+                vorhanden_id=vorhanden.id,
+            )
+        )
 
     def ebh_holen(self):
         """Knopf „Suchen“: eine genaue Nummer → gleich übernehmen, sonst Liste."""
@@ -112,8 +128,12 @@ class EbhVcArtikel(models.TransientModel):
             self.ebh_holen()
             if not self.geholt:
                 raise UserError(_("Bitte erst einen Treffer auswählen."))
+        if not self.vorhanden_id and not self.kategorie_id:
+            raise UserError(_("Neuer Artikel: bitte eine Kategorie wählen."))
         daten = {k: self[k] for k in FELDER}
-        produkt = self.partner_id.ebh_vc_artikel_anlegen(self.nummer, daten)
+        produkt = self.partner_id.ebh_vc_artikel_anlegen(
+            self.nummer, daten, self.kategorie_id.id
+        )
         if self.bestellung_id:
             if (
                 self.bestellung_id.partner_id.commercial_partner_id
