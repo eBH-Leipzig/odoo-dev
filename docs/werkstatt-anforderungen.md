@@ -138,6 +138,10 @@ Quellen: Cycly (Werkstatt, Auftrag, Kalender, Reparatur-Annahme), Zeitmechanik (
      verstreute Infos: Auftragsbezogenes steht im Auftrag, Personbezogenes beim Kunden;
      beim Kunden rechts zusätzlich die offenen Aufträge mit ihrem „Was steht an“ (nur
      lesen, Klick öffnet den Auftrag).
+14. **Suche wie in Cycly** (Wolfgang 18.12.2026): Cycly-Suche ansehen – dort reichen
+   Fragmente aus allem (Name, Teile von Nummern, Rahmennummer, Telefon, Mail …) und sie
+   findet es. Ziel: eine ähnliche „eine Suche für alles“ in Odoo (Kunden, Aufträge,
+   Räder, Artikel). Später gemeinsam anschauen.
 9. **Rad-Durchlauf und Außenlager:** Ein Rad einmal komplett durchspielen –
    Bestellung beim Lieferanten (ohne Veloconnect), Wareneingang mit Rahmennummer,
    Außenlager/Umlagerung, Aufbau als interner Auftrag (Karl), Verkauf, Rad-Akte.
