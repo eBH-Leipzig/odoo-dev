@@ -99,6 +99,13 @@ Quellen: Cycly (Werkstatt, Auftrag, Kalender, Reparatur-Annahme), Zeitmechanik (
    aus Bestätigung“ – bauen, wenn die KI-Funktionen mit Sandra drankommen. Bestellen im
    Portal durch ClaudIA nur mit Freigabe direkt vor dem Absenden – vorerst nicht geplant,
    Sandra bestellt selbst; der Bestellvorschlag ist ihre Einkaufsliste.
+12. **Artikelauswahl mit Kacheln** (Wolfgang 18.12.2026): eine halbwegs hübsche Auswahl
+   der Artikel im Auftrag (und an der Kasse), ähnlich der Cycly-„Übersicht“: große Kacheln
+   mit Symbol je Gruppe (Services & Inspektionen, Zubehör montieren, Bremsanlage, Kette /
+   Tretlager, Schaltung, Laufräder, Lenker / Vorbau, Gepäckträger / Schutzbleche, Sattel,
+   Motor, Elektronik, Akku, Software, Licht, Helme, Pumpen, Marken wie VanMoof/Prophete …).
+   In Cycly nett gemacht, aber wenig genutzt, weil es nicht im Bewusstsein ist – also auch
+   besprechen, wie es im Alltag präsenter wird. Bei Gelegenheit mit Wolfgang besprechen.
 9. **Rad-Durchlauf und Außenlager:** Ein Rad einmal komplett durchspielen –
    Bestellung beim Lieferanten (ohne Veloconnect), Wareneingang mit Rahmennummer,
    Außenlager/Umlagerung, Aufbau als interner Auftrag (Karl), Verkauf, Rad-Akte.
