@@ -113,14 +113,21 @@
                 </div>
             </xpath>
 
-            <!-- Reiter „Aufträge“ vorne -->
-            <xpath expr="//notebook/page[1]" position="before">
-                <page
-                    string="Aufträge"
-                    name="ebh_auftraege"
-                    invisible="not ebh_ist_kunde"
-                    autofocus="autofocus"
-                >
+            <!-- Fahrräder-Tabelle: Knopf „Auftrag“ je Rad -->
+            <xpath expr="//list[@name='ebh_kunde_raeder']" position="inside">
+                <button
+                    name="ebh_auftrag_anlegen"
+                    type="object"
+                    string="Auftrag"
+                    icon="fa-wrench"
+                    class="btn-link"
+                    title="Neuen Auftrag für diesen Kunden mit diesem Rad öffnen"
+                />
+            </xpath>
+
+            <!-- Reiter: Fahrräder · Aufträge · Ansprechpartner · Formalia -->
+            <xpath expr="//page[@name='ebh_fahrraeder']" position="after">
+                <page string="Aufträge" name="ebh_auftraege" invisible="not ebh_ist_kunde">
                     <field name="sale_order_ids" readonly="1">
                         <list
                             create="0"
@@ -181,6 +188,23 @@
             <xpath expr="//page[@name='contact_addresses']" position="attributes">
                 <attribute name="string">Ansprechpartner</attribute>
                 <attribute name="autofocus" />
+            </xpath>
+            <!-- Formalia = Verkauf &amp; Einkauf + Rechnungsstellung -->
+            <xpath expr="//page[@name='sales_purchases']" position="attributes">
+                <attribute name="string">Formalia</attribute>
+            </xpath>
+            <xpath expr="//page[@name='sales_purchases']" position="inside">
+                <xpath expr="//page[@name='accounting']/group" position="move" />
+            </xpath>
+            <xpath expr="//page[@name='sales_purchases']/group[last()]" position="attributes">
+                <attribute name="invisible">not is_company and parent_id</attribute>
+            </xpath>
+            <xpath expr="//page[@name='accounting']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <!-- Notizen stehen rechts im Verlauf, nicht doppelt -->
+            <xpath expr="//page[@name='internal_notes']" position="attributes">
+                <attribute name="invisible">1</attribute>
             </xpath>
             <!-- Privatkunden: keine Stelle, Website, USt-IdNr. -->
             <xpath expr="//field[@name='function']" position="attributes">

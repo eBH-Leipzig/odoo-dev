@@ -52,6 +52,7 @@ class EbhFahrrad(models.Model):
     marke_id = fields.Many2one(
         "ebh.fahrrad.marke", string="Marke", tracking=True, index=True
     )
+    modell_name = fields.Char(related="modell_id.name", string="Modellname")
     modell_id = fields.Many2one(
         "ebh.fahrrad.modell",
         string="Modell",

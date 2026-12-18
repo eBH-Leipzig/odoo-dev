@@ -15,23 +15,21 @@
                     <field name="ebh_fahrrad_count" widget="statinfo" string="Fahrräder" />
                 </button>
             </xpath>
-            <!-- Fahrräder direkt im Hauptteil (kein Reiter): Liste + Formular „Neues Rad“ -->
-            <xpath expr="//notebook" position="before">
-                <div class="o_ebh_kunde_raeder mt-3 mb-3" name="ebh_fahrraeder" invisible="is_company and not ebh_fahrrad_ids">
-                    <h5 class="mb-2">Fahrräder</h5>
+            <!-- Erster Reiter: Fahrräder des Kunden + Formular „Neues Rad“ -->
+            <xpath expr="//notebook/page[1]" position="before">
+                <page
+                    string="Fahrräder"
+                    name="ebh_fahrraeder"
+                    autofocus="autofocus"
+                    invisible="is_company and not ebh_fahrrad_ids"
+                >
                     <field name="ebh_fahrrad_ids" nolabel="1" invisible="not ebh_fahrrad_ids">
-                        <list editable="bottom" create="0">
-                            <field name="marke_id" options="{'no_quick_create': True}" />
-                            <field name="modell_id" options="{'no_quick_create': True}" />
-                            <field name="bezeichnung" optional="show" />
-                            <field name="farbe" optional="show" />
-                            <field name="rahmengroesse" optional="hide" />
+                        <list create="0" name="ebh_kunde_raeder">
+                            <field name="marke_id" />
+                            <field name="modell_name" string="Modell" />
                             <field name="rahmennummer" />
-                            <field name="zusatznummer" optional="hide" />
-                            <field name="ebh_nummer" optional="show" readonly="1" />
-                            <field name="km_letzter" string="km" optional="show" readonly="1" />
-                            <field name="leasing_partner_id" optional="show" />
-                            <field name="versicherung_partner_id" optional="hide" />
+                            <field name="leasing_partner_id" string="Leasing" />
+                            <field name="versicherung_partner_id" string="Versicherung" />
                         </list>
                     </field>
                     <div class="o_ebh_neues_rad border rounded p-2 mt-2 bg-light">
@@ -73,7 +71,7 @@
                             icon="fa-plus"
                         />
                     </div>
-                </div>
+                </page>
             </xpath>
         </field>
     </record>

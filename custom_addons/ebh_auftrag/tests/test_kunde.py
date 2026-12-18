@@ -82,3 +82,14 @@ class TestKunde(TransactionCase):
         self.assertEqual(
             self.env["ebh.fertig.melden"].ebh_standard_kanal(auftrag), "sms"
         )
+
+    def test_auftrag_aus_rad_beim_kunden(self):
+        kunde = self.env["res.partner"].create({"name": "Test Rad Auftrag"})
+        rad = self.env["ebh.fahrrad"].create(
+            {"partner_id": kunde.id, "rahmennummer": "RN-AUFTRAG-1"}
+        )
+        aktion = rad.ebh_auftrag_anlegen()
+        auftrag = self.env["sale.order"].with_context(**aktion["context"]).create({})
+        self.assertEqual(auftrag.partner_id, kunde)
+        self.assertEqual(auftrag.ebh_fahrrad_id, rad)
+        self.assertTrue(auftrag.ebh_ist_werkstatt)

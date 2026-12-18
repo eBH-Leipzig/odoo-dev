@@ -163,3 +163,22 @@ class ResPartner(models.Model):
         return ["ebh_mobil"] + [
             f for f in super()._phone_get_number_fields() if f != "ebh_mobil"
         ]
+
+
+class EbhFahrrad(models.Model):
+    _inherit = "ebh.fahrrad"
+
+    def ebh_auftrag_anlegen(self):
+        """Neuen Auftrag für den Kunden mit diesem Rad öffnen (Knopf beim Kunden)."""
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "res_model": "sale.order",
+            "views": [[False, "form"]],
+            "target": "current",
+            "context": {
+                "default_partner_id": self.partner_id.id,
+                "default_ebh_fahrrad_id": self.id,
+                "default_ebh_ist_werkstatt": True,
+            },
+        }
