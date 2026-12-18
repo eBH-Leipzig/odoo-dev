@@ -148,6 +148,14 @@ Quellen: Cycly (Werkstatt, Auftrag, Kalender, Reparatur-Annahme), Zeitmechanik (
    Telefonnummer: schon nach ein paar Ziffern der richtige Kunde (Leerzeichen, Striche,
    +49/0 egal). Ergebnisliste gemischt: Kunden **und** gleich ihre Aufträge darunter,
    alles direkt anklickbar (Klick auf Kunde → Kunde, Klick auf Auftrag → Auftrag).
+15. **Artikelstamm und Lieferanten am Artikel** (Wolfgang 18.12.2026, aufheben bis wir
+   uns mit Artikeln beschäftigen): Beim Artikel die Lieferanten pflegen, je Lieferant
+   seine Daten (Artikelnummer beim Lieferanten, Herstellerartikelnummer, EK, …); ein
+   Artikel kann mehrere Lieferanten haben. Offene Frage dazu: wohin mit der
+   Herstellernummer aus Veloconnect (am Lieferanten-Eintrag und/oder am Artikel, damit
+   man in Odoo auch darüber findet)? Odoo hat dafür schon die Lieferanten-Tabelle am
+   Artikel (Lieferant, Artikelnummer, Bezeichnung, Preis, mehrere Lieferanten möglich);
+   Veloconnect füllt sie heute mit Hartje-Nummer und EK.
 9. **Rad-Durchlauf und Außenlager:** Ein Rad einmal komplett durchspielen –
    Bestellung beim Lieferanten (ohne Veloconnect), Wareneingang mit Rahmennummer,
    Außenlager/Umlagerung, Aufbau als interner Auftrag (Karl), Verkauf, Rad-Akte.
