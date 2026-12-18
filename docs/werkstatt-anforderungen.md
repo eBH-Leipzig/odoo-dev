@@ -164,6 +164,15 @@ Quellen: Cycly (Werkstatt, Auftrag, Kalender, Reparatur-Annahme), Zeitmechanik (
    (GetItemDetailsList); Ergebnis als Liste „geändert / nicht gefunden / unklar
    (mehrere Treffer)“, Unklares löst ClaudIA oder wir. Verkaufspreise werden dabei
    nicht angefasst.
+   **Gleichwertige Lieferantenartikel zusammenfassen** (Wolfgang 18.12.2026): Ein
+   Artikel bei uns kann von mehreren Lieferanten als verschiedene Artikel kommen, z. B.
+   Bremsbelag „CBP-530“: bei Hartje Eigenmarke CONTEC, bei einem anderen Lieferanten
+   eine andere Eigenmarke mit anderer EAN. Für uns ist es ein Artikel („CBP-530“).
+   Folgen: EAN und Herstellernummer gehören dann eher zum Lieferanten-Eintrag als zum
+   Artikel (ein Artikel → mehrere EANs); Matching bei Veloconnect/Abgleich muss auch die
+   EANs der Lieferanten-Einträge prüfen; an der Kasse/im Wareneingang muss jede dieser
+   EANs den Artikel finden. Welche Lieferantenartikel gleichwertig sind, schlägt
+   ClaudIA vor, wir bestätigen.
 9. **Rad-Durchlauf und Außenlager:** Ein Rad einmal komplett durchspielen –
    Bestellung beim Lieferanten (ohne Veloconnect), Wareneingang mit Rahmennummer,
    Außenlager/Umlagerung, Aufbau als interner Auftrag (Karl), Verkauf, Rad-Akte.
