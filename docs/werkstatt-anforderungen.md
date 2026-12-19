@@ -199,6 +199,11 @@ Quellen: Cycly (Werkstatt, Auftrag, Kalender, Reparatur-Annahme), Zeitmechanik (
      Leitung; Daten in Frankreich. Deutsche Ortsnetze (716 Zonen) und Portierung laut
      Axivox-Seite möglich. Offen: Leipzig 0341 bestätigen, Preis je Nummer,
      Gesprächspreise, Testmöglichkeit, Ansage zur Aufzeichnung (Datenschutz).
+     Preise (Website): 10 €/Monat je gleichzeitigem Gespräch, mind. 2 (= 240 €/Jahr),
+     mit Gesprächen verrechnet; eingehend 0,04 €/Min (oder Flatrate 20 € je Leitung);
+     Jahresvertrag. Wolfgang will testen: eine Nummer buchen, sipgate zeitweise
+     umleiten – Jahresvertrag dafür „frech“. Vorher bei Axivox Testzeitraum ohne
+     Jahresvertrag erfragen. Umleitung kostet doppelt (sipgate ausgehend + Axivox ein).
    - Alternative: 3CX (Odoo-Anbindung eingebaut, KI nur mit AI-Edition, muss betrieben
      werden).
 
