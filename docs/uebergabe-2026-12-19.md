@@ -14,7 +14,10 @@ Erst die Cycly-Suche ansehen (nur lesen).
 
 **Erledigt 19.12.2026 (Nacht):** Suchfeld oben in der Leiste gebaut (`ebh_auftrag`
 20.0.1.18.0, siehe Änderungsprotokoll). Wartet auf Rückmeldung von Wolfgang nach dem
-Ausprobieren auf DEV.
+Ausprobieren auf DEV. Wolfgang hat es ausprobiert („sehr schön geworden“); Suchfeld
+danach weiß gemacht (20.0.1.18.1, war auf der dunklen Leiste kaum zu sehen).
+Offen, nächster Chat: im Klappmenü eigene Gruppe „Partner & Lieferanten“ statt alles
+unter „Kunden“ mit Schild? Wolfgang fragen, dann ggf. mit anderen Kleinigkeiten bündeln.
 
 ## Veloconnect – Stand (Modul `ebh_veloconnect` 20.0.1.5.1)
 
