@@ -148,6 +148,9 @@ Quellen: Cycly (Werkstatt, Auftrag, Kalender, Reparatur-Annahme), Zeitmechanik (
    Telefonnummer: schon nach ein paar Ziffern der richtige Kunde (Leerzeichen, Striche,
    +49/0 egal). Ergebnisliste gemischt: Kunden **und** gleich ihre Aufträge darunter,
    alles direkt anklickbar (Klick auf Kunde → Kunde, Klick auf Auftrag → Auftrag).
+   **Gebaut 19.12.2026** (`ebh_auftrag` 20.0.1.18.0): Suchfeld oben in der Leiste, Details
+   im Änderungsprotokoll. Offen: Rechnungen und Kassenbons als eigene Gruppe (wenn die
+   Kasse läuft), Tastenkürzel zum Hineinspringen, ggf. mehr Treffer je Gruppe.
    **Stand 19.12.2026:** Hartje angebunden (Abruf, Suche, Bestellung prüfen).
    Echte Bestellung per Veloconnect noch nicht getestet – erst wenn Hartje nach der
    Weihnachtspause erreichbar ist (falls etwas doppelt ankommt); dann eine echte

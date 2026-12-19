@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <t t-name="ebh_auftrag.Suche">
+        <div class="o_ebh_suche d-flex align-items-center position-relative me-2">
+            <i class="oi o_ebh_suche_lupe" data-icon="search" role="img" aria-label="Suche" />
+            <input
+                type="search"
+                class="o_ebh_suche_feld form-control form-control-sm"
+                placeholder="Suche: Name, Telefon, Auftrag, Rahmennr., Artikel …"
+                autocomplete="off"
+                t-ref="this.eingabe"
+                t-on-input="(ev) => this.beiEingabe(ev)"
+                t-on-keydown="(ev) => this.beiTaste(ev)"
+                t-on-focus="() => this.beiFokus()"
+                t-on-blur="() => this.beiFokusWeg()"
+            />
+            <div
+                t-if="this.state.offen and this.state.text.trim().length >= 2"
+                class="o_ebh_suche_liste shadow"
+                t-on-mousedown="(ev) => ev.preventDefault()"
+            >
+                <div t-if="this.state.laedt and !this.zeilen.length" class="o_ebh_suche_hinweis">Suche …</div>
+                <div t-if="this.nichtsGefunden" class="o_ebh_suche_hinweis">Nichts gefunden.</div>
+
+                <t t-if="this.state.ergebnis.kunden.length">
+                    <div class="o_ebh_suche_gruppe">Kunden</div>
+                    <t t-foreach="this.state.ergebnis.kunden" t-as="kunde" t-key="kunde.id">
+                        <div
+                            t-att-class="'o_ebh_suche_zeile o_ebh_suche_kunde' + (this.istAktiv('res.partner', kunde.id) ? ' o_ebh_aktiv' : '')"
+                            t-on-click="() => this.oeffnen('res.partner', kunde.id)"
+                        >
+                            <div class="o_ebh_suche_name">
+                                <t t-out="kunde.name" />
+                                <span t-if="kunde.lieferant" class="badge text-bg-light ms-1" t-out="kunde.art" />
+                            </div>
+                            <div class="o_ebh_suche_info" t-out="kunde.zeile" />
+                        </div>
+                        <t t-foreach="kunde.auftraege" t-as="auftrag" t-key="auftrag.id">
+                            <div
+                                t-att-class="'o_ebh_suche_zeile o_ebh_suche_unter' + (this.istAktiv('sale.order', auftrag.id) ? ' o_ebh_aktiv' : '')"
+                                t-on-click="() => this.oeffnen('sale.order', auftrag.id)"
+                            >
+                                <span class="o_ebh_suche_name" t-out="auftrag.name" />
+                                <span class="o_ebh_suche_info ms-2" t-out="auftrag.zeile" />
+                            </div>
+                        </t>
+                        <div
+                            t-if="kunde.weitere"
+                            t-att-class="'o_ebh_suche_zeile o_ebh_suche_unter o_ebh_suche_weitere' + (this.istAktiv('weitere', kunde.id) ? ' o_ebh_aktiv' : '')"
+                            t-on-click="() => this.alleAuftraege(kunde)"
+                        >
+                            + <t t-out="kunde.weitere" /> weitere Aufträge
+                        </div>
+                    </t>
+                </t>
+
+                <t t-if="this.state.ergebnis.auftraege.length">
+                    <div class="o_ebh_suche_gruppe">Aufträge</div>
+                    <t t-foreach="this.state.ergebnis.auftraege" t-as="auftrag" t-key="auftrag.id">
+                        <div
+                            t-att-class="'o_ebh_suche_zeile' + (this.istAktiv('sale.order', auftrag.id) ? ' o_ebh_aktiv' : '')"
+                            t-on-click="() => this.oeffnen('sale.order', auftrag.id)"
+                        >
+                            <div class="o_ebh_suche_name"><t t-out="auftrag.name" /> · <t t-out="auftrag.kunde" /></div>
+                            <div class="o_ebh_suche_info" t-out="auftrag.zeile" />
+                        </div>
+                    </t>
+                </t>
+
+                <t t-if="this.state.ergebnis.raeder.length">
+                    <div class="o_ebh_suche_gruppe">Räder</div>
+                    <t t-foreach="this.state.ergebnis.raeder" t-as="rad" t-key="rad.id">
+                        <div
+                            t-att-class="'o_ebh_suche_zeile' + (this.istAktiv('ebh.fahrrad', rad.id) ? ' o_ebh_aktiv' : '')"
+                            t-on-click="() => this.oeffnen('ebh.fahrrad', rad.id)"
+                        >
+                            <div class="o_ebh_suche_name" t-out="rad.name" />
+                            <div class="o_ebh_suche_info" t-out="rad.zeile" />
+                        </div>
+                    </t>
+                </t>
+
+                <t t-if="this.state.ergebnis.artikel.length">
+                    <div class="o_ebh_suche_gruppe">Artikel</div>
+                    <t t-foreach="this.state.ergebnis.artikel" t-as="artikel" t-key="artikel.id">
+                        <div
+                            t-att-class="'o_ebh_suche_zeile' + (this.istAktiv('product.product', artikel.id) ? ' o_ebh_aktiv' : '')"
+                            t-on-click="() => this.oeffnen('product.product', artikel.id)"
+                        >
+                            <div class="o_ebh_suche_name" t-out="artikel.name" />
+                            <div class="o_ebh_suche_info" t-out="artikel.zeile" />
+                        </div>
+                    </t>
+                </t>
+            </div>
+        </div>
+    </t>
+</templates>

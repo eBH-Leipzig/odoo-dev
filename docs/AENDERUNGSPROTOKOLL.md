@@ -253,3 +253,14 @@ Rad einmal durchgespielt (Bestellung bei Lemmo → Wareneingang Außenlager → 
 | [EINST] | DEV + Skript `nachbestellen()` | Kategorie „Neue Artikel“ (Ablage, ausgeblendet, mit Route Nachbestellen bei Auftrag); Brennabor-Testrad aus S00010 dorthin |
 | [MODUL] | `ebh_veloconnect` 20.0.1.5.0 | Bestellung (Einkauf) bei Veloconnect-Lieferanten: „Veloconnect prüfen“ (Warenkorb beim Lieferanten anlegen, Preise/Verfügbarkeit in den Verlauf, Warenkorb wieder verwerfen – nichts bestellt) und „Per Veloconnect bestellen“ (nur auf Klick mit Rückfrage; Testmodus = Test-Bestellung, sonst Bestellnummer des Lieferanten und Bestellung bestätigt). 2 neue Tests |
 | [EINST] | DEV | Alle 30 Lieferanten aus Cycly als Kontakte (Partner & Lieferant): Adresse, Telefon, Mail, Website, unsere Kundennummer (Notiz); vorhandene (Deruiz, Hartje, Lemmo, Lindlau, Prophete, VanMoof) ergänzt. Veloconnect aktiv mit Adresse (Liste veloconnect.de) und Benutzer aus Cycly bei ABUS, bc/bike-components, Böttcher, GROFA, Hartje, iko/Corratec, Lindlau, MAGURA, Paul Lange, Scott (Testmodus an); BBF (`https://bbf.veloapi.de/ITriData.asmx/Connector`, BBF-Rundmail 29.10.2026) und Texlock (`https://erp.tex-lock.com/veloconnect`, Zugangsmail 01.10.2026) ebenso. Passwörter trägt Wolfgang selbst ein |
+
+## 19.12.2026 (Nacht) – Suche für alles (Agenda Punkt 14), durch Claude
+
+Vorbild angesehen (nur gelesen): Cycly-Suchfeld oben – Treffer nach Gruppen (Kunden,
+Aufträge, Rechnungen, Lieferanten, Produkte, Fahrzeuge), je bis 10, Kunde mit Adresse,
+Auftrag mit Datum/Status/Betrag/Kunde; Telefonnummer findet den Kunden.
+Abweichung nach Wunsch Wolfgang: Aufträge des Kunden stehen direkt unter dem Kunden.
+
+| Art | Änderung | Details |
+|---|---|---|
+| [MODUL] | `ebh_auftrag` 20.0.1.18.0 | Suchfeld oben in der Leiste (jede Seite): Bruchstücke in beliebiger Reihenfolge („mar sch“, „sch mar“), Groß/klein, Umlaute und Akzente egal („scho“ und „schoe“ finden „Schöneberger“), Telefon nach ein paar Ziffern (Leerzeichen, Striche, +49/0049/0 egal; Mobil und Festnetz). Ergebnis: **Kunden** (Name, Firma, Adresse, Mail, Telefon, Kundennr.) je mit 3 Aufträgen darunter (offene zuerst, dann neueste; „+ n weitere Aufträge“ öffnet alle), **Aufträge** über Nummer, Referenz, Fallnummer, Rahmennummer, **Räder** über Rahmennummer (anders getippt), weitere Nummer, EBH-Nummer, Marke/Modell, **Artikel** über Name, Artikelnummer, EAN. Alles anklickbar, Pfeiltasten + Enter, Esc schließt. Neues gespeichertes Feld `ebh_suchtext` am Kontakt (Trigramm-Index). Öffentliche Methode `ebh.suche.ebh_suchen(text)` für ClaudIA. 7 neue Tests |

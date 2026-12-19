@@ -12,6 +12,10 @@ Schöneberger“); Telefonnummer nach wenigen Ziffern (Leerzeichen, Striche, +49
 Ergebnisliste gemischt: Kunden und darunter gleich ihre Aufträge, alles anklickbar.
 Erst die Cycly-Suche ansehen (nur lesen).
 
+**Erledigt 19.12.2026 (Nacht):** Suchfeld oben in der Leiste gebaut (`ebh_auftrag`
+20.0.1.18.0, siehe Änderungsprotokoll). Wartet auf Rückmeldung von Wolfgang nach dem
+Ausprobieren auf DEV.
+
 ## Veloconnect – Stand (Modul `ebh_veloconnect` 20.0.1.5.1)
 
 - Am Lieferanten (Formalia › Veloconnect): Adresse, Benutzer, Passwort, Testmodus,

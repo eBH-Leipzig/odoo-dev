@@ -1,0 +1,82 @@
+// Suche für alles, oben in der Leiste
+.o_ebh_suche {
+    .o_ebh_suche_lupe {
+        position: absolute;
+        left: 0.5rem;
+        opacity: 0.6;
+        pointer-events: none;
+    }
+    .o_ebh_suche_feld {
+        width: 16rem;
+        padding-left: 1.8rem;
+        color: inherit;
+        background-color: rgba(127, 127, 127, 0.18);
+        border-color: transparent;
+        &::placeholder {
+            color: inherit;
+            opacity: 0.6;
+        }
+        transition: width 0.15s;
+        &:focus {
+            width: 26rem;
+        }
+    }
+    .o_ebh_suche_liste {
+        position: absolute;
+        top: 100%;
+        right: 0;
+        width: 34rem;
+        max-width: 95vw;
+        max-height: 75vh;
+        overflow-y: auto;
+        z-index: 1050;
+        margin-top: 0.25rem;
+        background: var(--o-view-background-color, #fff);
+        color: var(--body-color, #212529);
+        border: 1px solid var(--border-color, #dee2e6);
+        border-radius: 0.375rem;
+        padding: 0.25rem 0;
+    }
+    .o_ebh_suche_gruppe {
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        opacity: 0.6;
+        padding: 0.5rem 0.75rem 0.15rem;
+    }
+    .o_ebh_suche_zeile {
+        padding: 0.3rem 0.75rem;
+        cursor: pointer;
+        &:hover,
+        &.o_ebh_aktiv {
+            background: rgba(113, 75, 103, 0.12);
+        }
+    }
+    .o_ebh_suche_unter {
+        padding-left: 2rem;
+        font-size: 0.85rem;
+    }
+    .o_ebh_suche_weitere {
+        opacity: 0.7;
+        font-style: italic;
+    }
+    .o_ebh_suche_name {
+        font-weight: 500;
+    }
+    .o_ebh_suche_info {
+        font-size: 0.8rem;
+        opacity: 0.7;
+    }
+    .o_ebh_suche_hinweis {
+        padding: 0.5rem 0.75rem;
+        opacity: 0.7;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .o_ebh_suche .o_ebh_suche_feld,
+    .o_ebh_suche .o_ebh_suche_feld:focus {
+        width: 9rem;
+    }
+}
