@@ -196,7 +196,8 @@ Quellen: Cycly (Werkstatt, Auftrag, Kalender, Reparatur-Annahme), Zeitmechanik (
    - **Axivox prüfen:** Cloud-Anlage mit Odoo-Anbindung (auch Community, Odoo 16–20),
      Notiz mit Zusammenfassung je Anruf am Kontakt, auch von Tischtelefonen (Snom,
      Yealink), KI ohne Aufpreis, Abrechnung pro Gespräch + 10 €/Monat je gleichzeitiger
-     Leitung; Daten in Frankreich. Offen: deutsche Nummern/Portierung Leipzig,
+     Leitung; Daten in Frankreich. Deutsche Ortsnetze (716 Zonen) und Portierung laut
+     Axivox-Seite möglich. Offen: Leipzig 0341 bestätigen, Preis je Nummer,
      Gesprächspreise, Testmöglichkeit, Ansage zur Aufzeichnung (Datenschutz).
    - Alternative: 3CX (Odoo-Anbindung eingebaut, KI nur mit AI-Edition, muss betrieben
      werden).
