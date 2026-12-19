@@ -184,6 +184,23 @@ Quellen: Cycly (Werkstatt, Auftrag, Kalender, Reparatur-Annahme), Zeitmechanik (
    Bestellung beim Lieferanten (ohne Veloconnect), Wareneingang mit Rahmennummer,
    Außenlager/Umlagerung, Aufbau als interner Auftrag (Karl), Verkauf, Rad-Akte.
 
+16. **Telefonie: Gesprächsnotizen in Odoo** (Wolfgang 19.12.2026, später – nach dem
+   Go-live, Anbieterwechsel ist Sache von Luke): Zu Kundengesprächen eine
+   KI-Zusammenfassung (ggf. Transkript) automatisch beim Kunden in Odoo.
+   - Wichtig: Im Laden wird an den **Tischtelefonen** telefoniert. Ein Wechsel auf
+     App/Handys wurde probiert; alle sind nach Tagen bis Wochen zurück zum Festnetz
+     (Klang, liegen besser in der Hand). Lösung muss also Tischtelefone können.
+   - sipgate: KI-Zusammenfassungen nur in der sipgate App (Business-Tarif nötig, war
+     gekündigt) – Tischtelefone nicht abgedeckt. Eigenbau (Call Recorder + eigene
+     Abschrift) ist Wolfgang zu kompliziert/wartungsintensiv.
+   - **Axivox prüfen:** Cloud-Anlage mit Odoo-Anbindung (auch Community, Odoo 16–20),
+     Notiz mit Zusammenfassung je Anruf am Kontakt, auch von Tischtelefonen (Snom,
+     Yealink), KI ohne Aufpreis, Abrechnung pro Gespräch + 10 €/Monat je gleichzeitiger
+     Leitung; Daten in Frankreich. Offen: deutsche Nummern/Portierung Leipzig,
+     Gesprächspreise, Testmöglichkeit, Ansage zur Aufzeichnung (Datenschutz).
+   - Alternative: 3CX (Odoo-Anbindung eingebaut, KI nur mit AI-Edition, muss betrieben
+     werden).
+
 ## Entscheidungen 17.12.2026
 
 - **Teilabrechnung:** Wolfgang hat mit Sandra gesprochen – bleibt vorerst wie
