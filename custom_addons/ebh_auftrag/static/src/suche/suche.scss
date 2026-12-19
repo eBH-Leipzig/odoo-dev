@@ -3,18 +3,19 @@
     .o_ebh_suche_lupe {
         position: absolute;
         left: 0.5rem;
-        opacity: 0.6;
+        z-index: 1;
+        color: #6c757d;
         pointer-events: none;
     }
     .o_ebh_suche_feld {
         width: 16rem;
         padding-left: 1.8rem;
-        color: inherit;
-        background-color: rgba(127, 127, 127, 0.18);
-        border-color: transparent;
+        // Gut sichtbar auf jeder Leistenfarbe: weißes Feld, dunkle Schrift
+        color: #212529;
+        background-color: #fff;
+        border: 1px solid #ced4da;
         &::placeholder {
-            color: inherit;
-            opacity: 0.6;
+            color: #6c757d;
         }
         transition: width 0.15s;
         &:focus {
